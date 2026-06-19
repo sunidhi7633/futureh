@@ -11,7 +11,7 @@ whitenoise==6.11.0
 # Database (PostgreSQL in production)
 psycopg2-binary==2.9.11
 geoip2
-user-agents==0.4.0
+user-agents==2.2.0
 # Config & environment
 django-environ==0.12.0
 python-decouple==3.8
