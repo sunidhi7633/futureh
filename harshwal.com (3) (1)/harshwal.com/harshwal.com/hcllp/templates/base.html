@@ -248,13 +248,15 @@
     {% block extra_js %}{% endblock %}
     <script>
     (function(){
-        function getCookie(n){var v=document.cookie.match('(^|;)\\s*'+n+'\\s*=\\s*([^;]+)');return v?v.pop():'';}
+        // Read the CSRF token from the template, NOT the cookie:
+        // CSRF_COOKIE_HTTPONLY=True deliberately blocks JS from reading the cookie.
+        var CSRF_TOKEN = "{{ csrf_token }}";
         document.addEventListener('click',function(e){
             var el=e.target.closest('a,button');
             if(!el)return;
             fetch("{% url 'track_click' %}",{
                 method:'POST',
-                headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+                headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},
                 body:JSON.stringify({
                     element:el.tagName,
                     text:(el.innerText||'').trim().slice(0,100),
