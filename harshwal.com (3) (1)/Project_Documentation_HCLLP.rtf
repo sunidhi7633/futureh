@@ -1,0 +1,231 @@
+{\rtf1\ansi\deff0
+{\fonttbl{\f0 Calibri;}{\f1 Consolas;}}
+\fs24
+\b Harshwal & Company LLP Web Platform - Project Documentation\b0\par
+\par
+\b 1. Document Purpose\b0\par
+This document summarizes the current project from the codebase perspective for business understanding, technical onboarding, and delivery documentation. It covers business objectives, functional scope, technical architecture, requirements, backend stack, APIs, deployment setup, and repository details. Where formal requirements were not explicitly documented in the repository, they have been inferred from the implemented system behavior.\par
+\par
+\b 2. Business Objective\b0\par
+The project is a business website and content platform for Harshwal & Company LLP that supports lead generation, service discovery, industry-specific marketing pages, recruitment content, thought leadership publishing, and administrative content operations.\par
+\par
+Primary business goals inferred from the system:\par
+- Present the firm's service offerings across audit, tax, accounting, IT, cybersecurity, consulting, and industry verticals.\par
+- Generate qualified leads through contact forms, RFP submissions, and chatbot-assisted engagement.\par
+- Allow non-developer business users to manage website content through a secured custom admin interface.\par
+- Provide tailored landing pages for services, industries, careers, GSA contract information, team, and footer/legal pages.\par
+- Track visitor behavior and conversion activity for operational and marketing insight.\par
+\par
+\b 3. Functional Scope\b0\par
+The current platform includes the following major modules:\par
+\par
+\b Public-facing website modules\b0\par
+- Homepage and sample homepage UI\par
+- Service listing, service category pages, and service detail pages\par
+- Industry detail pages\par
+- Contact page and office location listings\par
+- Careers page and job listings\par
+- Team page and team member profiles\par
+- Blog / news listing and article detail pages\par
+- GSA PSS contract page\par
+- Footer-managed static pages such as Privacy Policy, Terms of Use, and Membership / Certification\par
+\par
+\b Business operations / lead capture modules\b0\par
+- Contact submission capture\par
+- RFP submission capture\par
+- Chatbot session management and chatbot lead capture\par
+- Visitor tracking and click tracking\par
+- Hot-lead detection for repeated visits to service pages\par
+\par
+\b Admin and content management modules\b0\par
+- Custom admin UI for content editing\par
+- Custom secured Django admin route\par
+- OTP-based two-factor authentication for admin access\par
+- CRUD flows for industries, services, careers, team, contact offices, footer pages, GSA data, and news\par
+- Generic single-model editing screens for legacy and static page content\par
+\par
+\b 4. Business Requirements\b0\par
+\b Functional Requirements\b0\par
+- The system shall render public marketing pages for services, industries, careers, team, contact, GSA, and legal pages.\par
+- The system shall support both legacy service templates and dynamic service pages.\par
+- The system shall allow administrators to create, edit, activate, order, and delete industries.\par
+- The system shall allow administrators to create, edit, and manage dynamic service records and their related content sections.\par
+- The system shall allow administrators to publish and manage blog / news articles.\par
+- The system shall allow administrators to manage contact page content and office locations.\par
+- The system shall allow administrators to manage careers content, jobs, team members, and page-specific sections.\par
+- The system shall expose chatbot endpoints for sending messages, clearing sessions, and processing FAQ content.\par
+- The system shall capture visitor sessions, visitor logs, click logs, contact submissions, RFP submissions, and chatbot leads.\par
+- The system shall provide analytics views within the admin panel.\par
+- The system shall support SEO metadata per page or content entity where applicable.\par
+- The system shall support rich-text content editing with embedded media for selected modules.\par
+\par
+\b Non-Functional Requirements\b0\par
+- Security: public site gated by simple authentication in some environments, hardened admin URLs, OTP-based admin verification, Django Axes lockout, HTTPS-ready security settings.\par
+- Availability: production settings indicate deployment intended for persistent web hosting with PostgreSQL and Redis.\par
+- Performance: Redis caching, WhiteNoise static asset serving, and local in-memory fallback caching are used.\par
+- Maintainability: modular Django app structure with separate apps for industries, services, contact, careers, team, chatbot, footer, and admin UI.\par
+- Content agility: non-developers should be able to update most site content through admin tools without code changes.\par
+- Observability: visitor, click, lead, and admin-related activity is surfaced in dashboard and analytics views.\par
+- SEO and accessibility: multiple models include slug, meta title, meta description, and image alt text fields.\par
+\par
+\b 5. Technical Architecture\b0\par
+\b Architectural Style\b0\par
+The system is a server-rendered Django monolith with multiple Django apps organized by business domain. It uses Django templates for the frontend, Django models for persistence, and a custom admin UI for business operations.\par
+\par
+\b High-level layers\b0\par
+- Presentation layer: Django templates, static CSS/JS, Bootstrap, jQuery, Font Awesome\par
+- Application layer: Django views, forms, middleware, context processors, admin UI flows\par
+- Domain/data layer: Django ORM models across multiple apps\par
+- Integration layer: email notifications, Anthropic-powered chatbot integration, GeoIP lookup, CKEditor uploads\par
+- Persistence and caching: PostgreSQL, Redis in production, local memory cache in base/dev setups\par
+\par
+\b Main Django apps\b0\par
+- \b core\b0 : homepage, legacy service pages, service routing, blog/news pages, analytics models, visitor logging\par
+- \b dynamic_services\b0 : dynamic service model and related service content sections\par
+- \b industries\b0 : industry pages, content blocks, news cards, product cards, FAQs\par
+- \b contact\b0 : contact page settings, office locations, submissions\par
+- \b careers\b0 : careers content and jobs\par
+- \b team\b0 : team page settings and team members\par
+- \b gsacontract\b0 : GSA PSS contract content\par
+- \b footer\b0 : footer-linked content pages\par
+- \b chatbot\b0 : chat widget, session/message models, lead capture, FAQ processing\par
+- \b admin_ui\b0 : custom admin panel, OTP flow, CRUD views, analytics dashboards\par
+\par
+\b Request flow summary\b0\par
+1. User request enters Django URL routing.\par
+2. Middleware applies access control, session logic, visitor tracking, and analytics logging.\par
+3. App-specific view loads content through Django ORM.\par
+4. View renders a Django template with model-backed content.\par
+5. Admin users manage content via custom admin UI or secured Django admin.\par
+\par
+\b 6. Backend Technology Stack\b0\par
+\b Core backend technologies\b0\par
+- Language: Python\par
+- Framework: Django\par
+- Django version observed in codebase and traces: Django 5.2.9\par
+- Runtime observed from deployed error trace: Python 3.10.x\par
+\par
+\b Supporting backend libraries and capabilities\b0\par
+- \b django-decouple\b0 for environment-variable configuration\par
+- \b ckeditor / ckeditor_uploader\b0 for rich text editing and media embedding\par
+- \b django-axes\b0 for admin authentication protection / lockout control\par
+- \b whitenoise\b0 for static file serving in deployment\par
+- \b anthropic\b0 for chatbot LLM integration\par
+- \b geoip2\b0 for geographic enrichment of visitor tracking\par
+- \b user_agents\b0 for browser/device classification\par
+\par
+\b Frontend technologies in the same project\b0\par
+- Django Templates\par
+- HTML/CSS\par
+- JavaScript\par
+- Bootstrap 5\par
+- jQuery\par
+- Font Awesome\par
+\par
+\b 7. Database Design and Persistence\b0\par
+\b Primary database\b0\par
+- PostgreSQL is configured in both development and production settings as the main relational database.\par
+\par
+\b Caching\b0\par
+- Base/dev configuration uses Django local memory cache.\par
+- Production configuration uses Redis through \f1 django.core.cache.backends.redis.RedisCache\f0 .\par
+\par
+\b Storage\b0\par
+- Static assets: WhiteNoise-backed staticfiles storage in production\par
+- Media uploads: local filesystem media directory via Django FileSystemStorage\par
+\par
+\b Example domain entities\b0\par
+- Services and service page content\par
+- Industries and industry content sections\par
+- Contact submissions and office locations\par
+- Career jobs and page content\par
+- Team members and page settings\par
+- Blog / news content\par
+- Visitor logs, visitor sessions, click logs\par
+- Chat sessions, chat messages, chat leads\par
+\par
+\b 8. API and Integration Surface\b0\par
+This project is primarily a server-rendered web application and not a pure REST API platform. However, it exposes several application endpoints and integrations.\par
+\par
+\b Internal / site endpoints\b0\par
+- Chatbot widget endpoint\par
+- Chatbot send-message API\par
+- Chatbot clear-session API\par
+- Chatbot FAQ reprocessing API\par
+- Click-tracking endpoint\par
+- Admin search index JSON endpoint\par
+\par
+\b Chatbot API endpoints\b0\par
+- \f1 /chatbot/chat-widget/\f0\par
+- \f1 /chatbot/api/send-message/\f0\par
+- \f1 /chatbot/api/clear-session/\f0\par
+- \f1 /chatbot/api/process-faq/\f0\par
+\par
+\b External integrations\b0\par
+- Anthropic API for chatbot response generation\par
+- SMTP email for admin notifications and OTP delivery\par
+- GeoLite2 City database for GeoIP enrichment\par
+- CKEditor upload subsystem for content editing\par
+\par
+\b 9. Security and Access Control\b0\par
+- Scrambled admin URL prefixes are used for both Django admin and custom admin UI.\par
+- The default \f1 /admin/\f0 and \f1 /admin-panel/\f0 paths are intentionally blocked.\par
+- Admin access requires staff authentication and session-based OTP verification.\par
+- Trusted device cookies are supported for admin OTP convenience.\par
+- Django Axes is configured for lockout and brute-force mitigation.\par
+- CSRF, secure cookie, referrer policy, HSTS, and related hardening are configured for production.\par
+- Public site access may be gated with a simple environment-based username/password middleware in some environments.\par
+\par
+\b 10. Deployment Setup\b0\par
+\b Confirmed from codebase\b0\par
+- The project contains both WSGI and ASGI entry points.\par
+- Production settings are defined under \f1 hcllp/settings/prod.py\f0 .\par
+- PostgreSQL is the intended production database.\par
+- Redis is the intended production cache.\par
+- WhiteNoise is used for static file handling.\par
+- HTTPS-aware settings are enabled for production behind a reverse proxy.\par
+\par
+\b Deployment inference\b0\par
+Based on the settings and the runtime trace, the project appears to be deployed on a Linux server or VM with a Python virtual environment rather than through Docker. No Dockerfile, docker-compose file, or Kubernetes manifests were found in the repository snapshot reviewed. The production settings also suggest a reverse proxy such as Nginx terminating TLS in front of Django. This reverse-proxy detail is inferred from code comments and security headers, not directly proven by infrastructure files in the repository.\par
+\par
+\b Likely deployment components\b0\par
+- Linux host / VM\par
+- Python virtual environment\par
+- Django application process\par
+- PostgreSQL database\par
+- Redis cache\par
+- Reverse proxy for HTTPS and request routing\par
+\par
+\b 11. Code Repository Access\b0\par
+The local Git remote currently points to:\par
+\f1 https://github.com/harshwaladvisory/future_Harshwal_Project\f0\par
+\par
+Repository access observations:\par
+- A Git remote named \f1 origin\f0 is configured for the project.\par
+- Access permissions, branching policy, and deployment credentials are not stored in the repository snapshot reviewed.\par
+- If project onboarding is needed for a new team member, GitHub organization/repository access will need to be granted separately by an authorized maintainer.\par
+\par
+\b 12. Current Architecture Strengths\b0\par
+- Strong content-management orientation for business users\par
+- Broad coverage of business functions in a single platform\par
+- Dynamic pages for services and industries reduce developer dependency\par
+- Built-in analytics and lead tracking support business follow-up\par
+- Security-conscious admin routing and OTP-based access control\par
+\par
+\b 13. Current Technical Risks / Considerations\b0\par
+- Several requirements are implemented implicitly in code rather than maintained in a formal product specification.\par
+- Some admin flows are custom and require careful regression testing because they rely on manual formset JavaScript and custom CRUD logic.\par
+- Production infrastructure is partly inferred from settings; an operations runbook would still be useful.\par
+- Schema drift risk exists if migrations are not consistently applied across environments.\par
+- The chatbot depends on external API availability and prompt/configuration quality.\par
+\par
+\b 14. Recommended Next Documentation Deliverables\b0\par
+- Data model / ERD for major business entities\par
+- Deployment runbook with environment variables and migration steps\par
+- Admin user guide for content editors\par
+- API reference for chatbot and tracking endpoints\par
+- Release checklist covering migrations, static files, cache, and smoke tests\par
+\par
+\b 15. Summary\b0\par
+This project is a Django-based business website and admin-managed content platform for Harshwal & Company LLP. It combines marketing pages, lead capture, industry/service content management, analytics, and chatbot-assisted engagement into a single monolithic web application. The backend stack centers on Django, PostgreSQL, Redis, CKEditor, and WhiteNoise, with custom admin flows and OTP-protected operations. The repository remote is configured to GitHub, while the deployment pattern appears to be VM-based with HTTPS reverse-proxy support.\par
+}

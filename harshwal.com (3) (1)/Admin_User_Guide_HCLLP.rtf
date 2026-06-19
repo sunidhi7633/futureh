@@ -1,0 +1,365 @@
+{\rtf1\ansi\deff0
+{\fonttbl{\f0 Calibri;}{\f1 Consolas;}}
+\fs24
+\b Harshwal & Company LLP - Admin User Guide\b0\par
+\par
+\b 1. Purpose of This Guide\b0\par
+This guide is for admin users and content managers. It explains how to use the admin panel, where each section reflects on the website, and what to check when a change does not appear on the frontend.\par
+\par
+\b 2. Admin Panel Overview\b0\par
+The custom admin panel is used to manage most website content. From the codebase, the main editable areas are:\par
+- Dashboard\par
+- Services\par
+- Industries\par
+- News / Blogs\par
+- Contact page and office locations\par
+- Careers\par
+- Team\par
+- GSA PSS Contract\par
+- Footer pages such as Privacy Policy, Terms of Use, and Membership / Certification\par
+- Generic page editors for some legacy content sections\par
+- Analytics, visitor sessions, click logs, chatbot leads, and contact submissions\par
+\par
+\b 3. How Content Reflection Works\b0\par
+Most website pages in this project work in the following way:\par
+1. Admin enters or updates content in the admin panel.\par
+2. The content is saved into the database.\par
+3. The frontend website page reads the database content using Django views and templates.\par
+4. The public page updates automatically when the saved data is valid and active.\par
+\par
+If a change does not reflect on the website, the usual reasons are:\par
+- The record was not actually saved.\par
+- The item is not marked active.\par
+- The slug or URL key is incorrect or conflicting.\par
+- The record belongs to the wrong group/category.\par
+- A migration is missing in the deployed database.\par
+- The page is using a different model or legacy template than expected.\par
+\par
+\b 4. General Rules for Admin Users\b0\par
+Before saving any page or item, always verify:\par
+- Required fields are filled.\par
+- \b Is Active\b0 is enabled if the item should appear on the website.\par
+- The slug is correct if the page uses a custom URL.\par
+- The item is assigned to the correct group or category.\par
+- Images or video links are uploaded in the proper field.\par
+- The save success message appears after submitting.\par
+\par
+\b 5. Section-by-Section Admin Guide\b0\par
+\par
+\b A. Services\b0\par
+\b Admin sections\b0\par
+- All Services\par
+- Add Service\par
+- Service Hero\par
+- Service Content Sections\par
+- Service Rich Sections\par
+- Service Slider Items\par
+- Service FAQs\par
+\par
+\b What this controls on the website\b0\par
+- Main services index page: \f1 /services/\f0\par
+- Service category pages: \f1 /services/category/<category-slug>/\f0\par
+- Dynamic service detail pages: \f1 /services/<slug>/\f0\par
+\par
+\b How to add a service\b0\par
+1. Go to \b Add Service\b0 .\par
+2. Fill in name, slug, category, active status, order, and SEO fields.\par
+3. Save the service.\par
+4. After saving, add hero content, sections, slider items, FAQs, and any rich content.\par
+\par
+\b Where it reflects\b0\par
+- The service detail page opens at \f1 /services/<slug>/\f0 .\par
+- If category is assigned correctly, it also appears in the matching category page.\par
+\par
+\b Important admin checks\b0\par
+- Category must be valid.\par
+- Slug must be unique.\par
+- \b Is Active\b0 must be enabled.\par
+- If the deployed server shows an error about missing \f1 category\f0 column, the database migration has not been applied.\par
+\par
+\b B. Industries\b0\par
+\b Admin sections\b0\par
+- All Industries\par
+- Add Industry\par
+- Industry content blocks\par
+- Industry gallery / insight cards\par
+- Industry product cards\par
+- Industry FAQs\par
+\par
+\b What this controls on the website\b0\par
+- Industry detail pages: \f1 /industries/<slug>/\f0\par
+- Industry navigation menu items in the website navbar\par
+\par
+\b How to add an industry\b0\par
+1. Go to \b Add Industry\b0 .\par
+2. Fill in name, slug, group, active status, hero, CTA, SEO, and order.\par
+3. Add content blocks, gallery cards, products, and FAQs if needed.\par
+4. Save the industry.\par
+\par
+\b Where it reflects\b0\par
+- Public page: \f1 /industries/<slug>/\f0\par
+- Navbar Industries menu, based on the selected group\par
+\par
+\b Industry groups used by the website\b0\par
+- Government\par
+- Tribal\par
+- Who We Serve\par
+- Small Business\par
+- Healthcare\par
+- Gaming & Hospitality\par
+\par
+\b Important admin checks\b0\par
+- \b Is Active\b0 must be enabled or the page will not appear.\par
+- Group must be correct or the item may not show in the expected menu section.\par
+- Slug must be unique.\par
+- The Save button must show a success message.\par
+- If inline cards, products, or FAQs are removed, save after removal so the database is updated.\par
+\par
+\b C. News / Blogs\b0\par
+\b Admin sections\b0\par
+- All News Articles\par
+- Add News Article\par
+- News Hero Settings\par
+\par
+\b What this controls on the website\b0\par
+- Blog listing page: \f1 /blogs/\f0\par
+- Blog detail page: \f1 /blogs/<slug>/\f0\par
+- Legacy redirects from \f1 /news/\f0 to \f1 /blogs/\f0\par
+\par
+\b How to add a blog article\b0\par
+1. Go to \b Add News Article\b0 .\par
+2. Fill in title, slug, date, description, body, image, active status, and SEO fields.\par
+3. Save the article.\par
+\par
+\b Where it reflects\b0\par
+- It appears on the blog listing if active.\par
+- It opens on the article detail page using its slug.\par
+\par
+\b Important admin checks\b0\par
+- \b Is Active\b0 must be enabled.\par
+- Slug must be unique.\par
+- News Hero Settings only affect the listing page hero, not each article body.\par
+\par
+\b D. Contact Page\b0\par
+\b Admin sections\b0\par
+- Contact Page Settings\par
+- Office Locations\par
+- Contact Submissions\par
+- Chat Leads\par
+\par
+\b What this controls on the website\b0\par
+- Contact page: \f1 /contact/\f0\par
+- Office cards and office media on the contact page\par
+- Admin visibility of leads and submissions\par
+\par
+\b How to update the contact page\b0\par
+- Use \b Contact Page Settings\b0 for hero title, subtitle, background media, notification email, and SEO.\par
+- Use \b Office Locations\b0 to add/edit office blocks shown below the contact form.\par
+\par
+\b Where it reflects\b0\par
+- Hero and settings reflect on the top of the contact page.\par
+- Active office locations reflect in the office listing on the same page.\par
+\par
+\b Important admin checks\b0\par
+- Office locations must be active to appear.\par
+- Contact submissions and chat leads are records for admin follow-up; they do not create public pages.\par
+\par
+\b E. Careers\b0\par
+\b Admin sections\b0\par
+- Careers Hero Settings\par
+- Career Rich Content\par
+- Why Work Items\par
+- Career Jobs\par
+- Career Slider Items\par
+\par
+\b What this controls on the website\b0\par
+- Careers page: \f1 /careers/\f0\par
+\par
+\b How to update careers content\b0\par
+- Update the hero section using \b Careers Hero Settings\b0 .\par
+- Add rich content blocks for explanatory sections.\par
+- Add \b Why Work\b0 items for highlights/benefits.\par
+- Add jobs to display active openings.\par
+- Add slider items if the design uses them.\par
+\par
+\b Where it reflects\b0\par
+- All active careers content appears on the single careers page.\par
+- Jobs appear only if marked active and ordered properly.\par
+\par
+\b Important admin checks\b0\par
+- Job postings must be active.\par
+- Ordering affects the sequence shown on the page.\par
+\par
+\b F. Team\b0\par
+\b Admin sections\b0\par
+- Team Hero Settings\par
+- Team Members\par
+- Team Grid\par
+- Drive Section Settings\par
+\par
+\b What this controls on the website\b0\par
+- Team page: \f1 /our-team/\f0\par
+\par
+\b How to update team content\b0\par
+- Use \b Team Hero Settings\b0 for page hero content.\par
+- Add/edit team members in \b Team Members\b0 .\par
+- Add bottom grid content in \b Team Grid\b0 .\par
+- Update drive/promo section in \b Drive Section Settings\b0 .\par
+\par
+\b Where it reflects\b0\par
+- Active team members reflect on the public team page.\par
+- Grid and drive settings reflect in the lower sections of the same page.\par
+\par
+\b Important admin checks\b0\par
+- Team members must be active to appear publicly.\par
+\par
+\b G. GSA PSS Contract\b0\par
+\b Admin sections\b0\par
+- GSA Hero Settings\par
+- GSA Main Content\par
+- GSA Pricing\par
+- GSA Labor Categories and Labor Fields\par
+\par
+\b What this controls on the website\b0\par
+- GSA contract page: \f1 /gsa-pss-contract/\f0\par
+\par
+\b How to update GSA content\b0\par
+- Update hero and main content using their dedicated forms.\par
+- Update pricing rows, columns, and values in the pricing section.\par
+- Manage labor detail groups and labor fields for expandable content.\par
+\par
+\b Where it reflects\b0\par
+- Hero, pricing matrix, contract information, and labor details all reflect on the single GSA page.\par
+\par
+\b Important admin checks\b0\par
+- Pricing matrix depends on both rows and columns existing.\par
+- Labor details depend on group and field ordering.\par
+\par
+\b H. Footer Pages\b0\par
+\b Admin sections\b0\par
+- Footer Hero\par
+- Footer Sections\par
+\par
+\b What this controls on the website\b0\par
+- Privacy Policy: \f1 /privacy-policy/\f0\par
+- Terms of Use: \f1 /terms-of-use/\f0\par
+- Membership & Certification: \f1 /membership-certification/\f0\par
+- Some service category landing pages are also tied to footer-managed page types.\par
+\par
+\b How to update footer pages\b0\par
+- Edit hero/title/SEO in the hero section.\par
+- Add or edit structured content blocks in the page's sections area.\par
+\par
+\b Where it reflects\b0\par
+- Each page type reflects to its own public URL.\par
+- Some footer service-category pages also show dynamic services filtered by category.\par
+\par
+\b Important admin checks\b0\par
+- Footer service-category pages depend on dynamic services having the correct category set.\par
+\par
+\b I. Generic Model Editor / Legacy Content\b0\par
+\b Admin sections\b0\par
+- Site Settings\par
+- About Section (Homepage)\par
+- Service Header (Homepage)\par
+- Why Choose Us\par
+- About Us Page\par
+- Hero Slides\par
+- Financial Audit Page\par
+- Legacy service templates and other single-model editors\par
+\par
+\b What this controls on the website\b0\par
+- Homepage sections\par
+- About page\par
+- Specific legacy service pages under \f1 /services/<slug>/\f0\par
+\par
+\b How to update\b0\par
+- Open the relevant model editor.\par
+- Select an existing record or create a new one if supported.\par
+- Save the record and preview using the provided link when available.\par
+\par
+\b Where it reflects\b0\par
+- The reflection depends on the specific model.\par
+- Legacy service page content typically reflects on a matching service slug template.\par
+\par
+\b Important admin checks\b0\par
+- Some pages are singleton-style and usually expect only one main record.\par
+- Some legacy pages use static templates plus database-backed text; updating the wrong model will not affect the expected page.\par
+\par
+\b J. Analytics and Lead Monitoring\b0\par
+\b Admin sections\b0\par
+- Analytics\par
+- Visitor Sessions\par
+- Visitor Logs\par
+- Click Logs\par
+- Contact Submissions\par
+- Chat Leads\par
+- RFP Submissions\par
+\par
+\b What this controls on the website\b0\par
+- These do not directly change frontend content.\par
+- These areas help admin users understand visitor activity and manage leads.\par
+\par
+\b 6. Reflection Map Summary\b0\par
+\b Admin section -> public location\b0\par
+- Services -> \f1 /services/\f0 , \f1 /services/category/<category>/\f0 , \f1 /services/<slug>/\f0\par
+- Industries -> \f1 /industries/<slug>/\f0 and Industries navbar menu\par
+- News / Blogs -> \f1 /blogs/\f0 and \f1 /blogs/<slug>/\f0\par
+- Contact Settings / Offices -> \f1 /contact/\f0\par
+- Careers -> \f1 /careers/\f0\par
+- Team -> \f1 /our-team/\f0\par
+- GSA -> \f1 /gsa-pss-contract/\f0\par
+- Footer pages -> \f1 /privacy-policy/\f0 , \f1 /terms-of-use/\f0 , \f1 /membership-certification/\f0\par
+- Homepage models -> \f1 /\f0\par
+- About Us page model -> \f1 /about/\f0\par
+\par
+\b 7. Common Troubleshooting Guide\b0\par
+\b Problem: I saved data but it is not showing on the website\b0\par
+Check the following:\par
+- Is the item active?\par
+- Did the form show a save success message?\par
+- Is the slug correct?\par
+- Is the category or group correct?\par
+- Is the page reading from the correct model?\par
+- Is the change on the local machine only, while the live server uses another database?\par
+\par
+\b Problem: Industry is added but not visible in the navbar\b0\par
+Check:\par
+- \b Is Active\b0 is enabled\par
+- Group is one of the supported website groups\par
+- Slug saved correctly\par
+\par
+\b Problem: Service does not appear in a category page\b0\par
+Check:\par
+- Category value is correct\par
+- \b Is Active\b0 is enabled\par
+- The service saved successfully\par
+- Database migrations are up to date\par
+\par
+\b Problem: Admin page crashes with a missing column error\b0\par
+This usually means the code expects a new field but the server database has not applied the migration. Ask the technical team to run Django migrations on the deployment environment.\par
+\par
+\b Problem: Remove/Delete in complex admin forms does not seem to work\b0\par
+After removing inline items such as cards, products, blocks, or FAQs, always save the parent form so the deletion is persisted in the database.\par
+\par
+\b 8. Best Practice for Admin Users\b0\par
+- Save in small steps when editing a large page.\par
+- Preview the page after each major change.\par
+- Use clear slugs and avoid duplicate naming.\par
+- Keep \b Is Active\b0 enabled only for content intended to be public.\par
+- Maintain ordering values carefully to control display sequence.\par
+- Use image alt text and SEO fields where available.\par
+\par
+\b 9. Admin Quick Checklist Before Publishing\b0\par
+- Title / name entered\par
+- Slug correct\par
+- Group or category correct\par
+- Active enabled\par
+- Images uploaded\par
+- SEO title / description reviewed\par
+- Save success message shown\par
+- Public page preview checked\par
+\par
+\b 10. Final Note\b0\par
+This website is a database-driven Django platform. In most cases, if admin users save valid data in the correct section, the website reflects it automatically on the connected frontend page. The most important checks are active status, correct slug, correct category/group, and successful save.\par
+}
