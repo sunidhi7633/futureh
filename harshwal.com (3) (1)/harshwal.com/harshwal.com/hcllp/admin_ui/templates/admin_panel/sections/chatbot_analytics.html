@@ -233,11 +233,15 @@
 </section>
 
 {% block extra_js %}
+{# Chart data serialized safely as JSON (json_script escapes </script>, <, &) #}
+{{ daily|json_script:"daily-data" }}
+{{ service_breakdown|json_script:"services-data" }}
+{{ hour_counts|json_script:"hours-data" }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 (function () {
     /* ── Daily line chart ── */
-    const daily = {{ daily|safe }};
+    const daily = JSON.parse(document.getElementById('daily-data').textContent);
     new Chart(document.getElementById('dailyChart'), {
         type: 'line',
         data: {
@@ -267,7 +271,7 @@
     });
 
     /* ── Service breakdown horizontal bar ── */
-    const services = {{ service_breakdown|safe }};
+    const services = JSON.parse(document.getElementById('services-data').textContent);
     const svcColors = {
         'audit':       'rgb(40,28,89)',
         'tax':         'rgb(78,141,156)',
@@ -303,7 +307,7 @@
     });
 
     /* ── Hour-of-day bar chart ── */
-    const hourCounts = {{ hour_counts|safe }};
+    const hourCounts = JSON.parse(document.getElementById('hours-data').textContent);
     const hourLabels = Array.from({length: 24}, function(_, i) {
         var ampm = i < 12 ? 'am' : 'pm';
         var h = i % 12 || 12;

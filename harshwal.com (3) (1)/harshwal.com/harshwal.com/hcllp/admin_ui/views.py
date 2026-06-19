@@ -458,8 +458,12 @@ def _send_otp_email(user, code: str) -> bool:
     text_body = render_to_string("admin_panel/emails/otp_code.txt", ctx)
     html_body = render_to_string("admin_panel/emails/otp_code.html", ctx)
 
+    # Local-dev convenience ONLY: surface the code on the server console so
+    # testing doesn't require a working mailbox. Uses print() (stdout) — never
+    # the logging system — so the OTP is never written to a persistent log
+    # file. In production (DEBUG=False) this does nothing at all.
     if getattr(settings, "DEBUG", False):
-        logger.warning("ADMIN OTP for %s: %s  (shown in dev only — remove in prod)", user.username, ctx["code"])
+        print(f"[DEV] Admin OTP for {user.username}: {ctx['code']}")
 
     try:
         msg = EmailMultiAlternatives(

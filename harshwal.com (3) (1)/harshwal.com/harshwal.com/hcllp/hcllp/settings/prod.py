@@ -57,6 +57,13 @@ SECURE_HSTS_SECONDS = config("SECURE_HSTS_SECONDS", default=31536000, cast=int)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 
+# Stop browsers MIME-sniffing responses away from the declared Content-Type.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+# Don't leak full URLs to third-party sites via the Referer header.
+SECURE_REFERRER_POLICY = "same-origin"
+# Deny framing of our pages (clickjacking protection).
+X_FRAME_OPTIONS = "DENY"
+
 # ------------------------------------------------------------------
 # Logging — also to file, WARNING+ surfaces in console
 # ------------------------------------------------------------------

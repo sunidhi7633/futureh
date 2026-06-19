@@ -1,4 +1,6 @@
 {% load static %}
+{# Ensures the csrftoken cookie is set on every page that shows the widget #}
+{% csrf_token %}
 <div id="hcllp-chatbot">
     <button id="chat-toggle" class="chat-toggle">
         <i class="fas fa-comment-dots"></i>
@@ -544,6 +546,7 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'X-CSRFToken': (document.cookie.match(/(^|;)\s*csrftoken\s*=\s*([^;]+)/) || []).pop() || '',
                     },
                     body: JSON.stringify({
                         message: message,

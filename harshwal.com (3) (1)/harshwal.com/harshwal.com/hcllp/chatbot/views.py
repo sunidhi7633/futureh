@@ -2,11 +2,11 @@ import json
 import logging
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils.crypto import get_random_string
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from .chatbot_service import chatbot_service, extract_contact
@@ -15,6 +15,40 @@ from .models import ChatLead, ChatMessage, ChatSession
 
 
 logger = logging.getLogger(__name__)
+
+
+# ── Abuse protection ────────────────────────────────────────────────────────
+MAX_MESSAGE_LEN = 2000        # reject oversized prompts (token / cost abuse)
+RATE_LIMIT_MAX = 20           # max messages ...
+RATE_LIMIT_WINDOW = 60        # ... per this many seconds, per client IP
+
+
+def _client_ip(request):
+    # Mirror SimpleAuthMiddleware: trust only the proxy-appended XFF entry,
+    # so the rate limit can't be bypassed by spoofing X-Forwarded-For.
+    num_proxies = getattr(settings, 'TRUSTED_PROXY_COUNT', 1)
+    xff = request.META.get('HTTP_X_FORWARDED_FOR', '')
+    if xff and num_proxies > 0:
+        parts = [p.strip() for p in xff.split(',') if p.strip()]
+        if len(parts) >= num_proxies:
+            return parts[-num_proxies]
+    return request.META.get('REMOTE_ADDR') or 'unknown'
+
+
+def _rate_limited(request) -> bool:
+    """Fixed-window rate limiter backed by the Django cache (Redis in prod)."""
+    key = f'chatbot_rl:{_client_ip(request)}'
+    count = cache.get(key)
+    if count is None:
+        cache.set(key, 1, RATE_LIMIT_WINDOW)
+        return False
+    if count >= RATE_LIMIT_MAX:
+        return True
+    try:
+        cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, RATE_LIMIT_WINDOW)
+    return False
 
 
 def _save_lead_and_notify(session, message, email, phone, service):
@@ -64,17 +98,28 @@ def chat_widget(request):
 
 
 @require_http_methods(["POST"])
-@csrf_exempt
 def send_message(request):
+    # Public endpoint — rate-limited per IP to prevent abuse / API bill drain.
+    if _rate_limited(request):
+        return JsonResponse(
+            {'error': 'Too many messages. Please wait a moment and try again.'},
+            status=429,
+        )
     try:
         data = json.loads(request.body)
-        message = data.get('message', '')
+        message = (data.get('message') or '').strip()
         session_id = data.get('session_id')
 
-        logger.info('send_message: session_id=%s message_len=%s', session_id, len(message or ''))
+        logger.info('send_message: session_id=%s message_len=%s', session_id, len(message))
 
         if not message:
             return JsonResponse({'error': 'Message is required'}, status=400)
+
+        if len(message) > MAX_MESSAGE_LEN:
+            return JsonResponse(
+                {'error': f'Message is too long (max {MAX_MESSAGE_LEN} characters).'},
+                status=400,
+            )
 
         page_context = data.get('page_context', '')[:500]
 
@@ -125,8 +170,10 @@ def send_message(request):
 
 
 @require_http_methods(["POST"])
-@csrf_exempt
 def clear_session(request):
+    # CSRF-protected. Only clears the conversation messages — the session row
+    # and any captured lead are preserved, so a "clear chat" can never destroy
+    # sales leads. The 32-char random session_id acts as the ownership token.
     try:
         data = json.loads(request.body)
         session_id = data.get('session_id')
@@ -134,31 +181,32 @@ def clear_session(request):
         logger.info('clear_session: session_id=%s', session_id)
 
         if session_id:
-            ChatSession.objects.filter(session_id=session_id).delete()
+            ChatMessage.objects.filter(session__session_id=session_id).delete()
 
         return JsonResponse({'success': True})
-    except Exception as e:
+    except Exception:
         logger.exception('clear_session failed')
-        return JsonResponse({'error': str(e)}, status=500)
+        return JsonResponse({'error': 'Internal error'}, status=500)
 
 
 @require_http_methods(["POST"])
-@csrf_exempt
 def process_faq(request):
-    try:
-        data = json.loads(request.body) if request.body else {}
-        pdf_path = data.get('pdf_path')
-        if not pdf_path:
-            pdf_path = str((faq_processor.default_pdf_path))
+    # Staff-only: rebuilds the chatbot FAQ index from the bundled PDF.
+    # CSRF protection is intentionally NOT disabled here.
+    if not (request.user.is_authenticated and request.user.is_staff):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
 
-        logger.info('process_faq: pdf_path=%s', pdf_path)
+    try:
+        # Always use the bundled FAQ PDF — never a caller-supplied path,
+        # to prevent arbitrary server-side file reads / path traversal.
+        pdf_path = str(faq_processor.default_pdf_path)
+        logger.info('process_faq: rebuilding index from bundled PDF')
 
         success = faq_processor.process_faq_pdf(pdf_path)
         return JsonResponse({
             'success': success,
-            'pdf_path': pdf_path,
             'faq_count': len(faq_processor.faq_items),
         })
-    except Exception as e:
+    except Exception:
         logger.exception('process_faq failed')
-        return JsonResponse({'error': str(e)}, status=500)
+        return JsonResponse({'error': 'Internal error'}, status=500)

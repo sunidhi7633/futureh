@@ -18,7 +18,7 @@ DEBUG = config("DEBUG", default=False, cast=bool)
 
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS",
-    default="127.0.0.1,localhost ,https://fanfare-gathering-conflict.ngrok-free.dev",
+    default="127.0.0.1,localhost",
     cast=Csv(),
 )
 
@@ -165,6 +165,11 @@ CHATBOT_CALENDLY_NUDGE_AFTER = config(
 ADMIN_URL_PREFIX = config("ADMIN_URL_PREFIX", default="admin-panel")
 DJANGO_ADMIN_PREFIX = config("DJANGO_ADMIN_PREFIX", default="django-admin")
 ADMIN_SITE_CLASS = "hcllp.admin.SecuredAdminSite"
+
+# Number of trusted reverse proxies (e.g. nginx) in front of the app.
+# Used to read the real client IP from X-Forwarded-For without trusting
+# client-spoofable values. Set to 2 if you also sit behind Cloudflare, etc.
+TRUSTED_PROXY_COUNT = config("TRUSTED_PROXY_COUNT", default=1, cast=int)
 
 # ------------------------------------------------------------------
 # Caches

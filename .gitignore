@@ -1,1 +1,21 @@
 myenv/
+
+# Virtualenvs
+venv/
+venv_312/
+env/
+.venv/
+
+# Secrets — never commit real environment files
+.env
+*.env
+!.env.example
+
+# Django runtime artifacts
+*.log
+logs/
+db.sqlite3
+media/
+staticfiles/
+__pycache__/
+*.pyc

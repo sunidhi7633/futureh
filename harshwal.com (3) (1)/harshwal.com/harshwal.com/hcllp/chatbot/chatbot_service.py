@@ -212,10 +212,10 @@ class ChatbotService:
             logger.error("Failed to initialize Claude client: %s", e)
             self.client = None
 
-        # ── FIX 1: Pick ONE fast model, no fallback loop ──────────────────────
-        # claude-haiku is 3-5x faster than sonnet and cheap.
-        # Set ANTHROPIC_MODEL in your Django settings to override.
-        self.model = getattr(settings, "ANTHROPIC_MODEL", "claude-sonnet-4-5-20251001")
+        # Default to the latest Opus model. Override via ANTHROPIC_MODEL in
+        # Django settings (e.g. "claude-haiku-4-5" for a cheaper/faster option,
+        # or "claude-sonnet-4-6" for a balance).
+        self.model = getattr(settings, "ANTHROPIC_MODEL", "claude-opus-4-8")
 
         # ── FIX 2: Build index once at startup, not per request ───────────────
         try:
@@ -384,14 +384,19 @@ class ChatbotService:
         messages.append({'role': 'user', 'content': user_message})
 
         if not self.client:
+            logger.warning(
+                "Chatbot is serving fallback replies: ANTHROPIC_API_KEY is not "
+                "set, so Claude is never called. Set it in the environment."
+            )
             return self._fallback(context)
 
         try:
             t0 = time.time()
             response = self.client.messages.create(
                 model=self.model,
-                max_tokens=400,       # FIX 5: was 800 — 400 is plenty for chat
-                temperature=0.3,      # FIX 6: lower temp = faster, more consistent
+                max_tokens=400,       # 400 tokens is plenty for a chat reply
+                # NOTE: no `temperature` — the current models (Opus 4.8 / 4.7,
+                # Sonnet 4.6) reject it with a 400. Steer tone via the prompt.
                 system=system_prompt,
                 messages=messages,
             )
@@ -399,8 +404,24 @@ class ChatbotService:
             logger.info("Claude response in %.2fs (model=%s)", elapsed, self.model)
             return response.content[0].text
 
-        except Exception as e:
-            logger.error("Claude API error: %s", repr(e))
+        # Specific Anthropic errors first, so a broken setup is obvious in logs.
+        except anthropic.AuthenticationError:
+            logger.error("Claude AUTH error (401): ANTHROPIC_API_KEY is missing or invalid.")
+            return self._fallback(context)
+        except anthropic.NotFoundError:
+            logger.error("Claude MODEL error (404): model %r not found — check ANTHROPIC_MODEL.", self.model)
+            return self._fallback(context)
+        except anthropic.RateLimitError:
+            logger.warning("Claude RATE LIMIT (429): quota exceeded — slow down or raise the plan limit.")
+            return self._fallback(context)
+        except anthropic.APIConnectionError as e:
+            logger.error("Claude CONNECTION error (network/DNS/timeout): %s", e)
+            return self._fallback(context)
+        except anthropic.APIStatusError as e:
+            logger.error("Claude API error (HTTP %s): %s", getattr(e, "status_code", "?"), e)
+            return self._fallback(context)
+        except Exception:
+            logger.exception("Unexpected Claude error")
             return self._fallback(context)
 
     def _fallback(self, context: str = "") -> str:

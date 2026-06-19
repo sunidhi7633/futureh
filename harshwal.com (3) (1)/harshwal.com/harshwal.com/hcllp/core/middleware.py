@@ -2,6 +2,7 @@ import logging
 
 from decouple import config
 from django.conf import settings
+from django.core.cache import cache
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login as auth_login
@@ -14,6 +15,10 @@ class SimpleAuthMiddleware:
     ENABLED   = config('SITE_GATE_ENABLED', default=True, cast=bool)
     USERNAME  = config('SITE_GATE_USERNAME', default='harshwal')
     PASSWORD  = config('SITE_GATE_PASSWORD', default='')
+
+    # Brute-force protection for the gate login (per client IP).
+    GATE_MAX_ATTEMPTS    = config('SITE_GATE_MAX_ATTEMPTS', default=5, cast=int)
+    GATE_LOCKOUT_SECONDS = config('SITE_GATE_LOCKOUT_SECONDS', default=900, cast=int)
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -44,6 +49,15 @@ class SimpleAuthMiddleware:
 
         # Handle login POST
         if request.method == 'POST' and request.POST.get('_login_form'):
+            ip = self._get_client_ip(request)
+
+            # Brute-force lockout: too many failures from this IP → refuse.
+            if self._gate_is_locked(ip):
+                request.session['login_error'] = (
+                    'Too many failed attempts. Please try again later.'
+                )
+                return self.show_login(request)
+
             username = (request.POST.get('username') or '').strip()
             password = request.POST.get('password') or ''
 
@@ -51,12 +65,15 @@ class SimpleAuthMiddleware:
             if user is not None:
                 auth_login(request, user)
                 request.session['authenticated'] = True
+                self._gate_reset(ip)
                 return redirect('/')
 
             if username == self.USERNAME and password == self.PASSWORD:
                 request.session['authenticated'] = True
+                self._gate_reset(ip)
                 return redirect('/')
 
+            self._gate_record_failure(ip)
             request.session['login_error'] = 'Invalid username or password.'
 
         # Check if logged in
@@ -141,9 +158,20 @@ class SimpleAuthMiddleware:
             _mw_log.error("_log_visit failed for %s: %s", request.path, exc, exc_info=True)
 
     def _get_client_ip(self, request):
-        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR', '')
-        if x_forwarded_for:
-            return x_forwarded_for.split(',')[0].strip()
+        """
+        Return the real client IP.
+
+        X-Forwarded-For is client-controllable: a malicious visitor can prepend
+        fake values on the LEFT. Only the entries appended by our own trusted
+        reverse proxy (nginx) are reliable. With N trusted proxies in front, the
+        real client is the Nth value counting from the RIGHT.
+        """
+        num_proxies = getattr(settings, 'TRUSTED_PROXY_COUNT', 1)
+        xff = request.META.get('HTTP_X_FORWARDED_FOR', '')
+        if xff and num_proxies > 0:
+            parts = [p.strip() for p in xff.split(',') if p.strip()]
+            if len(parts) >= num_proxies:
+                return parts[-num_proxies]
         return request.META.get('REMOTE_ADDR')
 
     def _is_private_ip(self, ip):
@@ -242,6 +270,26 @@ class SimpleAuthMiddleware:
                 )
         except Exception:
             pass
+
+    # ── Site-gate brute-force protection (per client IP) ──────────────────
+    def _gate_cache_key(self, ip):
+        return f'site_gate_fail:{ip or "unknown"}'
+
+    def _gate_is_locked(self, ip):
+        return cache.get(self._gate_cache_key(ip), 0) >= self.GATE_MAX_ATTEMPTS
+
+    def _gate_record_failure(self, ip):
+        key = self._gate_cache_key(ip)
+        if cache.get(key) is None:
+            cache.set(key, 1, self.GATE_LOCKOUT_SECONDS)
+        else:
+            try:
+                cache.incr(key)
+            except ValueError:
+                cache.set(key, 1, self.GATE_LOCKOUT_SECONDS)
+
+    def _gate_reset(self, ip):
+        cache.delete(self._gate_cache_key(ip))
 
     def show_login(self, request):
         get_token(request)

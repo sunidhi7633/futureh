@@ -1,11 +1,10 @@
 from django.apps import apps
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
+from django.utils.http import url_has_allowed_host_and_scheme
 import json
 
 
-@csrf_exempt
 @require_POST
 def track_click(request):
     try:
@@ -141,7 +140,13 @@ def _send_rfp_emails_async(submission):
 def submit_rfp(request):
     """Dedicated RFP POST endpoint — works from any page on the site."""
     form = RFPSubmissionForm(request.POST, request.FILES)
-    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or '/'
+    # Only redirect back to our own site — never to an attacker-supplied
+    # external URL (open-redirect / phishing protection).
+    candidate = request.POST.get('next') or request.META.get('HTTP_REFERER') or '/'
+    if url_has_allowed_host_and_scheme(candidate, allowed_hosts={request.get_host()}):
+        next_url = candidate
+    else:
+        next_url = '/'
     if form.is_valid():
         try:
             submission = form.save()

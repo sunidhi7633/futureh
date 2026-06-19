@@ -299,11 +299,14 @@
 </section>
 
 {% block extra_js %}
+{# Chart data serialized safely as JSON (json_script escapes </script>, <, &) #}
+{{ daily|json_script:"daily-data" }}
+{{ devices|json_script:"devices-data" }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 (function () {
     /* ── Daily visits line chart ── */
-    const daily = {{ daily|safe }};
+    const daily = JSON.parse(document.getElementById('daily-data').textContent);
     new Chart(document.getElementById('dailyChart'), {
         type: 'line',
         data: {
@@ -341,7 +344,7 @@
     });
 
     /* ── Device doughnut chart ── */
-    const devices = {{ devices|safe }};
+    const devices = JSON.parse(document.getElementById('devices-data').textContent);
     const dMap = {};
     devices.forEach(function(d) { dMap[d.device_type] = d.count; });
     const totalDev = (dMap['pc'] || 0) + (dMap['mobile'] || 0) + (dMap['tablet'] || 0) + (dMap[''] || 0);
