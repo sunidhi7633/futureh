@@ -1,0 +1,168 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Visitor Sessions{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-users me-2"></i> Visitor Sessions</h2>
+            <p>Every browser session tracked on the site — see the full page journey and whether the visitor converted by submitting the contact form.</p>
+        </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-4">
+            <div class="form-card text-center py-3">
+                <div style="font-size:2rem;font-weight:800;color:#6366f1;">{{ total }}</div>
+                <div class="text-muted small">Total Sessions (filtered)</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="form-card text-center py-3">
+                <div style="font-size:2rem;font-weight:800;color:#22c55e;">{{ total_converted }}</div>
+                <div class="text-muted small">Converted (filled form)</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="form-card text-center py-3">
+                <div style="font-size:2rem;font-weight:800;color:#94a3b8;">{{ total_anonymous }}</div>
+                <div class="text-muted small">Anonymous (no form)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="form-card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-5">
+                    <label class="form-label fw-bold small">Search</label>
+                    <input class="form-control" name="q" value="{{ q }}"
+                           placeholder="IP, country, city, session key, name, email…">
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold small">Type</label>
+                    <select class="form-select" name="filter">
+                        <option value="all"       {% if filter_type == 'all'       %}selected{% endif %}>All Sessions</option>
+                        <option value="converted" {% if filter_type == 'converted' %}selected{% endif %}>Converted only</option>
+                        <option value="anonymous" {% if filter_type == 'anonymous' %}selected{% endif %}>Anonymous only</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-4 d-flex gap-2">
+                    <button class="btn btn-primary btn-gradient w-100" type="submit">
+                        <i class="fas fa-filter me-1"></i> Filter
+                    </button>
+                    {% if q or filter_type != 'all' %}
+                    <a class="btn btn-outline-secondary" href="{% url 'admin_panel:visitor_sessions' %}">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="form-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Visitor</th>
+                            <th>Location</th>
+                            <th>Device</th>
+                            <th class="text-center">Pages</th>
+                            <th>First Seen</th>
+                            <th>Last Seen</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for vs in page_obj %}
+                        <tr>
+                            <td class="text-muted small">{{ vs.pk }}</td>
+                            <td>
+                                {% if vs.contact %}
+                                    <div class="fw-bold text-success">
+                                        <i class="fas fa-user-check me-1"></i>{{ vs.contact.full_name }}
+                                    </div>
+                                    <div class="small text-muted">{{ vs.contact.email }}</div>
+                                    {% if vs.contact.phone %}
+                                    <div class="small text-muted">{{ vs.contact.phone }}</div>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted"><i class="fas fa-user-secret me-1"></i>Anonymous</span>
+                                    <div class="small text-muted font-monospace">{{ vs.ip_address }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if vs.city %}{{ vs.city }},{% endif %}
+                                {{ vs.country|default:"—" }}
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {% if vs.device_type == 'mobile' %}<i class="fas fa-mobile-alt me-1"></i>
+                                    {% elif vs.device_type == 'tablet' %}<i class="fas fa-tablet-alt me-1"></i>
+                                    {% else %}<i class="fas fa-desktop me-1"></i>{% endif %}
+                                    {{ vs.device_type|default:"pc" }}
+                                </span>
+                                {% if vs.is_returning %}
+                                <span class="badge bg-info ms-1">Returning</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center fw-bold">{{ vs.page_count }}</td>
+                            <td class="text-nowrap small">{{ vs.first_seen|date:"M d, Y H:i" }}</td>
+                            <td class="text-nowrap small">{{ vs.last_seen|date:"M d, Y H:i" }}</td>
+                            <td class="text-center">
+                                {% if vs.contact %}
+                                <span class="badge bg-success">Converted</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Anonymous</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'admin_panel:visitor_session_detail' vs.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-route me-1"></i> Journey
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                <i class="fas fa-users fa-2x mb-3 d-block"></i>
+                                No sessions recorded yet. Sessions are created automatically as visitors browse the site.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                ({{ page_obj.paginator.count }} sessions)
+            </small>
+            <div class="d-flex gap-2">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}&filter={{ filter_type }}"
+                   class="btn btn-sm btn-outline-secondary">‹ Prev</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}&filter={{ filter_type }}"
+                   class="btn btn-sm btn-outline-secondary">Next ›</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

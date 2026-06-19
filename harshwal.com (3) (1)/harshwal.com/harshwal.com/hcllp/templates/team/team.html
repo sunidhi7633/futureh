@@ -1,0 +1,406 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_settings.meta_title|default:"Our Team"|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ page_settings.meta_description|default:page_settings.hero_subtitle|default:"Meet the experienced professionals behind Harshwal & Company LLP — our dedicated team of auditors, accountants, and advisors."|truncatechars:170 }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ══════════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════════ */
+.team-hero {
+    position: relative;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    background: #0b0f1a;
+}
+.team-hero .hero-bg-img,
+.team-hero .hero-bg-video {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    display: block;
+}
+.team-hero .hero-bg-iframe {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 177.78vh;
+    height: 100vh;
+    min-width: 100%;
+    min-height: 56.25vw;
+    border: none;
+    z-index: 0;
+    pointer-events: none;
+}
+.team-hero .hero-overlay {
+    position: absolute;
+    inset: 0;
+    /* background: linear-gradient(135deg, rgba(11,15,26,.82) 0%, rgba(30,27,75,.75) 100%); */
+    z-index: 1;
+}
+.team-hero .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 840px;
+    padding: 40px 24px;
+    color: #fff;
+}
+.team-hero .hero-label {
+    display: inline-block;
+    background: rgba(99,102,241,.25);
+    border: 1px solid rgba(99,102,241,.5);
+    color: #a5b4fc;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+}
+.team-hero h1 {
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.team-hero .hero-subtitle {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: rgba(255,255,255,.8);
+    margin-bottom: 0;
+    line-height: 1.6;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TEAM MEMBERS
+══════════════════════════════════════════════════════════════ */
+.team-members-section {
+    background: #fff;
+    padding: 100px 0;
+}
+.team-members-section .section-label {
+    display: inline-block;
+    background: rgba(99,102,241,.1);
+    border: 1px solid rgba(99,102,241,.25);
+    color: #6366f1;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+}
+.team-members-section .section-title {
+    font-size: clamp(1.7rem, 3vw, 2.6rem);
+    font-weight: 800;
+    color: #0b0f1a;
+    margin-bottom: 16px;
+    line-height: 1.2;
+}
+.team-members-section .section-subtitle {
+    color: #6b7280;
+    font-size: 1.05rem;
+    max-width: 520px;
+    margin: 0 auto 72px;
+    line-height: 1.6;
+}
+
+/* Member row */
+.member-row {
+    display: flex;
+    align-items: center;
+    gap: 72px;
+    padding: 64px 0;
+    border-bottom: 1px solid #f0f1f5;
+}
+.member-row:last-child { border-bottom: none; }
+.member-content { flex: 1 1 0; min-width: 0; }
+.member-img-wrap {
+    flex: 0 0 420px;
+    max-width: 420px;
+}
+.member-img-wrap img {
+    width: 100%;
+    height: 620px;
+    object-fit: cover;
+    border-radius: 20px;
+    display: block;
+    box-shadow: 0 24px 64px rgba(11,15,26,.14);
+}
+.member-position-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #6366f1, #818cf8);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+}
+.member-name {
+    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+    font-weight: 800;
+    color: #0b0f1a;
+    margin-bottom: 20px;
+    line-height: 1.2;
+}
+.member-description {
+    color: #374151;
+    font-size: 1rem;
+    line-height: 1.8;
+}
+/* CKEditor-generated content normalisation */
+.member-description p { margin-bottom: 1rem; }
+.member-description img { max-width: 100%; border-radius: 8px; }
+.member-description h2, .member-description h3, .member-description h4 {
+    font-weight: 700; color: #0b0f1a; margin: 1.5rem 0 .75rem;
+}
+
+/* Alternating: even members → image on left */
+.member-row:nth-child(even) .member-img-wrap {
+    order: -1;
+}
+
+@media (max-width: 900px) {
+    .member-row {
+        flex-direction: column;
+        gap: 32px;
+        padding: 48px 0;
+    }
+    .member-img-wrap { flex: none; max-width: 100%; width: 100%; }
+    .member-img-wrap img { height: 300px; }
+    .member-row:nth-child(even) .member-img-wrap { order: 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   WHAT DRIVES US GRID
+══════════════════════════════════════════════════════════════ */
+.drives-section {
+    /* background: #0b0f1a; */
+    padding: 100px 0;
+}
+.drives-section .section-label {
+    display: inline-block;
+    background: rgba(99,102,241,.2);
+    border: 1px solid rgba(99,102,241,.4);
+    color: #a5b4fc;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+}
+.drives-section .section-title {
+    font-size: clamp(1.7rem, 3vw, 2.6rem);
+    font-weight: 800;
+    color: #4f737d;
+    margin-bottom: 64px;
+    line-height: 1.2;
+}
+.drives-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 28px;
+}
+.drives-card {
+    background: #cbcfdf;
+    border-radius: 16px;
+    padding: 40px 32px;
+    cursor: default;
+    transition: background .3s ease, transform .25s ease, box-shadow .25s ease;
+}
+.drives-card:hover {
+    background: #000;
+    transform: translateY(-6px);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+}
+.drives-card-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0b0f1a;
+    margin-bottom: 12px;
+    transition: color .3s ease;
+    line-height: 1.3;
+}
+.drives-card-icon {
+    font-size: 2rem;
+    color: #6366f1;
+    margin-bottom: 18px;
+    transition: color .3s ease;
+}
+.drives-card:hover .drives-card-icon { color: #a5b4fc; }
+.drives-card-desc {
+    font-size: .93rem;
+    color: #4b5563;
+    line-height: 1.7;
+    margin: 0;
+    transition: color .3s ease;
+}
+.drives-card:hover .drives-card-title { color: #fff; }
+.drives-card:hover .drives-card-desc  { color: rgba(255,255,255,.75); }
+
+/* ══════════════════════════════════════════════════════════════
+   DRIVES CTA BLOCK
+══════════════════════════════════════════════════════════════ */
+.drives-cta {
+    margin-top: 72px;
+    background: linear-gradient(135deg, #0b0f1a 0%, #1e1b4b 100%);
+    border-radius: 20px;
+    padding: 56px 48px;
+    text-align: center;
+}
+.drives-cta h3 {
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 16px;
+}
+.drives-cta p {
+    color: rgba(255,255,255,.72);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto 32px;
+}
+.drives-cta .btn-drives {
+    display: inline-block;
+    background: linear-gradient(135deg, #6366f1, #818cf8);
+    color: #fff;
+    font-weight: 700;
+    font-size: .95rem;
+    padding: 14px 36px;
+    border-radius: 50px;
+    text-decoration: none;
+    /* transition: transform .2s ease, box-shadow .2s ease; */
+}
+.drives-cta .btn-drives:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(99,102,241,.45);
+    color: #fff;
+}
+@media (max-width: 600px) {
+    .drives-cta { padding: 40px 24px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% include 'partials/_navbar.html' %}
+
+<!-- ════════════════ HERO ════════════════ -->
+<section class="team-hero">
+    {% if settings %}
+        {% if settings.hero_media_type == 'video' %}
+            {% if settings.hero_video_file %}
+            <video autoplay muted loop playsinline class="hero-bg-video"
+                   {% if settings.hero_image %}poster="{{ settings.hero_image.url }}"{% endif %}>
+                <source src="{{ settings.hero_video_file.url }}" type="video/mp4">
+            </video>
+            {% elif settings.hero_video_url %}
+            <iframe class="hero-bg-iframe"
+                    src="{{ settings.hero_video_url }}?autoplay=1&mute=1&loop=1&controls=0&playlist={{ settings.hero_video_url|urlencode }}&showinfo=0&rel=0"
+                    allow="autoplay; fullscreen" allowfullscreen></iframe>
+            {% endif %}
+        {% else %}
+            {% if settings.hero_image %}
+            <img src="{{ settings.hero_image.url }}" alt="{{ settings.hero_title }}" class="hero-bg-img" loading="lazy">
+            {% endif %}
+        {% endif %}
+    {% endif %}
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <span class="hero-label">Our Team</span>
+        <h1>{% if settings %}{{ settings.hero_title }}{% else %}Our Team{% endif %}</h1>
+        {% if settings and settings.hero_subtitle %}
+        <p class="hero-subtitle">{{ settings.hero_subtitle }}</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ════════════════ TEAM MEMBERS ════════════════ -->
+{% if members %}
+<section class="team-members-section">
+    <div class="container">
+        <div class="text-center">
+            <span class="section-label">The Experts</span>
+            <h2 class="section-title">Meet Our Team</h2>
+            <!-- <p class="section-subtitle">Dedicated professionals committed to delivering excellence in every engagement.</p> -->
+        </div>
+
+        {% for member in members %}
+        <div class="member-row">
+            <div class="member-content">
+                <span class="member-position-badge">{{ member.position }}</span>
+                <h3 class="member-name">{{ member.name }}</h3>
+                {% if member.description %}
+                <div class="member-description">{{ member.description|safe }}</div>
+                {% endif %}
+            </div>
+            <div class="member-img-wrap">
+                <img src="{{ member.image.url }}" alt="{{ member.image_alt|default:member.name }}" loading="lazy">
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ════════════════ WHAT DRIVES US ════════════════ -->
+{% if grid_items %}
+<section class="drives-section">
+    <div class="container">
+        <div class="text-center">
+            <span class="section-label">Our Values</span>
+            <h2 class="section-title">{% if drive_settings %}{{ drive_settings.section_title }}{% else %}What Drives Us{% endif %}</h2>
+            {% if drive_settings and drive_settings.section_subtitle %}
+            <p style="color:#6b7280;font-size:1.05rem;max-width:520px;margin:0 auto 48px;line-height:1.6;">{{ drive_settings.section_subtitle }}</p>
+            {% endif %}
+        </div>
+        <div class="drives-grid">
+            {% for item in grid_items %}
+            <div class="drives-card">
+                {% if item.icon %}
+                <div class="drives-card-icon"><i class="{{ item.icon }}"></i></div>
+                {% endif %}
+                <div class="drives-card-title">{{ item.title }}</div>
+                {% if item.description %}
+                <p class="drives-card-desc">{{ item.description }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if drive_settings and drive_settings.cta_heading %}
+        <div class="drives-cta">
+            <h3>{{ drive_settings.cta_heading }}</h3>
+            {% if drive_settings.cta_text %}
+            <p>{{ drive_settings.cta_text }}</p>
+            {% endif %}
+            {% if drive_settings.cta_button_label and drive_settings.cta_button_link %}
+            <a href="{{ drive_settings.cta_button_link }}" class="btn-drives">{{ drive_settings.cta_button_label }}</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

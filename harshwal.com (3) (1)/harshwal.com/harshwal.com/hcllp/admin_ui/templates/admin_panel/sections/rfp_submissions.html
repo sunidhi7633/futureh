@@ -1,0 +1,125 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}RFP Submissions{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-envelope-open-text me-2"></i> RFP Submissions</h2>
+            <p>All submissions in one table (search + status filter).</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-outline-secondary" href="{% url 'admin_panel:model_edit' 'RFPSubmission' %}">
+                <i class="fas fa-pen-to-square me-2"></i> Edit (raw)
+            </a>
+        </div>
+    </div>
+
+    <div class="form-card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-6">
+                    <label class="form-label">Search</label>
+                    <input class="form-control" name="q" value="{{ q }}" placeholder="Name, company, email">
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" name="status">
+                        <option value="">All</option>
+                        {% for key, label in statuses %}
+                            <option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-md-3 d-flex gap-2">
+                    <button class="btn btn-primary btn-gradient" type="submit">
+                        <i class="fas fa-filter me-2"></i> Filter
+                    </button>
+                    <a class="btn btn-outline-secondary" href="{% url 'admin_panel:rfp_submissions' %}">
+                        Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Company</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Submitted</th>
+                            <th>Status</th>
+                            <th>Attachment</th>
+                            <th class="text-end">Open</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rfp in page_obj.object_list %}
+                            <tr>
+                                <td>#{{ rfp.id }}</td>
+                                <td>{{ rfp.first_name }} {{ rfp.last_name }}</td>
+                                <td>{{ rfp.company }}</td>
+                                <td><a href="mailto:{{ rfp.email }}">{{ rfp.email }}</a></td>
+                                <td>{{ rfp.phone }}</td>
+                                <td>{{ rfp.submitted_at|date:"Y-m-d H:i" }}</td>
+                                <td><span class="badge text-bg-secondary">{{ rfp.get_status_display }}</span></td>
+                                <td>
+                                    {% if rfp.attachment %}
+                                        <a href="{{ rfp.attachment.url }}" target="_blank" rel="noreferrer">View</a>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       href="{% url 'admin_panel:model_edit' 'RFPSubmission' %}?id={{ rfp.id }}">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="9" class="text-center text-muted py-4">No submissions found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+                <nav class="d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </div>
+                    <ul class="pagination mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?q={{ q|urlencode }}&status={{ status|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        {% endif %}
+
+                        <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?q={{ q|urlencode }}&status={{ status|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Next</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+

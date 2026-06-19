@@ -1,0 +1,195 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page.meta_title|default:"Employee Benefit Plan Audit"|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:page.hero_subtitle|default:"ERISA-compliant employee benefit plan audits ensuring your 401(k) and pension plans meet DOL and IRS regulatory requirements."|truncatechars:170 }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/employee-benefit-plan-audit.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  {% include 'partials/_navbar.html' %}
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div class="hero-breadcrumb">{{ page.hero_breadcrumb }}</div>
+        <h1>{{ page.hero_title }}</h1>
+        <p class="hero-subtitle">{{ page.hero_subtitle }}</p>
+        <a href="{{ page.hero_button_link }}" class="btn-primary">
+          {{ page.hero_button_text }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT SECTION -->
+<section class="about-section fade-up">
+  <div class="container">
+    <div class="about-grid">
+      <div>
+        <div class="section-label">{{ page.about_label }}</div>
+        <h2>{{ page.about_title }}</h2>
+        <p>{{ page.about_description }}</p>
+      </div>
+      <div class="about-image-wrap">
+        {% if page.about_image %}
+          <img src="{{ page.about_image.url }}" alt="{{ page.about_title }}">
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TYPES OF PLANS -->
+<section class="plan-types-section fade-up">
+  <div class="container">
+    <h3>{{ page.plan_types_heading }}</h3>
+    <div class="plan-types-grid">
+      {% for plan in plan_types %}
+      <div class="plan-type-card">
+        <div class="plan-type-icon">
+          {% if forloop.counter == 1 %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6"/></svg>
+          {% elif forloop.counter == 2 %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          {% elif forloop.counter == 3 %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          {% elif forloop.counter == 4 %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          {% endif %}
+        </div>
+        <h4>{{ plan.title }}</h4>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- AICPA SECTION -->
+<section class="aicpa-section fade-up">
+  <div class="container">
+    <div class="aicpa-grid">
+      <div>
+        <h2>{{ page.aicpa_title }}</h2>
+        {% if page.aicpa_paragraph1 %}<p>{{ page.aicpa_paragraph1 }}</p>{% endif %}
+        {% if page.aicpa_paragraph2 %}<p>{{ page.aicpa_paragraph2 }}</p>{% endif %}
+        {% if page.aicpa_paragraph3 %}<p>{{ page.aicpa_paragraph3 }}</p>{% endif %}
+      </div>
+      <div class="aicpa-image-wrap">
+        {% if page.aicpa_image %}
+          <img src="{{ page.aicpa_image.url }}" alt="{{ page.aicpa_title }}">
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTIONS WE PROVIDE -->
+<section class="solutions-section fade-up">
+  <div class="container">
+    <h2>{{ page.solutions_title }}</h2>
+    <div class="solutions-grid">
+      {% for solution in solutions %}
+      <div class="solution-item">
+        {% if forloop.counter == 1 %}
+          <i class="fa-solid fa-file-lines solution-icon"></i>
+        {% elif forloop.counter == 2 %}
+          <i class="fa-solid fa-chart-pie solution-icon"></i>
+        {% elif forloop.counter == 3 %}
+          <i class="fa-solid fa-clipboard-check solution-icon"></i>
+        {% elif forloop.counter == 4 %}
+          <i class="fa-solid fa-paper-plane solution-icon"></i>
+        {% elif forloop.counter == 5 %}
+          <i class="fa-solid fa-users solution-icon"></i>
+        {% elif forloop.counter == 6 %}
+          <i class="fa-solid fa-folder-open solution-icon"></i>
+        {% elif forloop.counter == 7 %}
+          <i class="fa-solid fa-scale-balanced solution-icon"></i>
+        {% elif forloop.counter == 8 %}
+          <i class="fa-solid fa-ban solution-icon"></i>
+        {% elif forloop.counter == 9 %}
+          <i class="fa-solid fa-building-columns solution-icon"></i>
+        {% endif %}
+        <p>{{ solution.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="solutions-note">{{ page.solutions_tagline }}</p>
+  </div>
+</section>
+
+<!-- WHY CHOOSE HARSHWAL -->
+<section class="why-section fade-up">
+  <div class="container">
+    <div class="why-section-inner">
+      <div>
+        <h2>{{ page.why_choose_title }}</h2>
+        <ul class="why-list">
+          {% for point in why_choose_points %}
+          <li>
+            <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg></span>
+            {{ point.text }}
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="why-paragraphs">
+          {% if page.why_choose_paragraph1 %}<p>{{ page.why_choose_paragraph1 }}</p>{% endif %}
+          {% if page.why_choose_paragraph2 %}<p>{{ page.why_choose_paragraph2 }}</p>{% endif %}
+          {% if page.why_choose_paragraph3 %}<p>{{ page.why_choose_paragraph3 }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="why-image-wrap">
+        {% if page.why_choose_image %}
+          <img src="{{ page.why_choose_image.url }}" alt="{{ page.why_choose_title }}">
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section fade-up">
+  <div class="container">
+    <h2>{{ page.pricing_title }}</h2>
+    <div class="pricing-grid">
+      {% for card in pricing_cards %}
+      <div class="pricing-card">
+        {% if card.title %}<h3>{{ card.title }}</h3>{% endif %}
+        <p>{{ card.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% if page.pricing_note %}
+    <div class="pricing-note">
+      <p>{{ page.pricing_note }}</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section fade-up" id="contact">
+  <div class="container">
+    <h2>{{ page.cta_title }}</h2>
+    <p>{{ page.cta_description }}</p>
+    <div class="cta-buttons">
+      <a href="{{ page.cta_button_link }}" class="btn-primary">{{ page.cta_button_text }}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+{% endblock %}

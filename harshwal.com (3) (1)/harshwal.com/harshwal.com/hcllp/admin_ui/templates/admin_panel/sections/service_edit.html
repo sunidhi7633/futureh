@@ -1,0 +1,264 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Edit — {{ service.name }}{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-briefcase me-2"></i> {{ service.name }}</h2>
+            <p>Manage all content for this service page: hero, content sections, rich text, slider items, and FAQs.</p>
+        </div>
+        <div class="header-actions">
+            <a href="{{ service.get_absolute_url }}" target="_blank" class="btn btn-outline-info me-2">
+                <i class="fas fa-eye me-1"></i> View Page
+            </a>
+            <a href="{% url 'admin_panel:service_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> All Services
+            </a>
+        </div>
+    </div>
+
+    <!-- Basic Info -->
+    <div class="form-card mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3"><i class="fas fa-info-circle me-2 text-primary"></i>Basic Info</h5>
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    {% for field in form %}
+                    <div class="col-md-{% if field.name == 'is_active' %}2{% elif field.name == 'order' %}2{% elif field.name == 'meta_description' %}12{% elif field.name == 'meta_title' %}6{% else %}4{% endif %}">
+                        <label class="form-label fw-bold small">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-gradient">
+                        <i class="fas fa-save me-2"></i> Save Basic Info
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Hero Section Card -->
+        <div class="col-md-12">
+            <div class="form-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="fw-bold mb-0"><i class="fas fa-image me-2 text-warning"></i>Hero Section</h5>
+                        <a href="{% url 'admin_panel:service_hero_edit' service.pk %}" class="btn btn-sm btn-outline-warning">
+                            <i class="fas fa-pen me-1"></i> Edit Hero
+                        </a>
+                    </div>
+                    {% if hero %}
+                    <div class="small text-muted">
+                        <div class="mb-1"><span class="fw-bold">Title:</span> {{ hero.title|default:"—" }}</div>
+                        <div class="mb-1"><span class="fw-bold">Subtitle:</span> {{ hero.subtitle|default:"—"|truncatewords:8 }}</div>
+                        <div class="mb-1"><span class="fw-bold">Media:</span> {{ hero.get_media_type_display }}</div>
+                        <div><span class="fw-bold">Button:</span> {{ hero.button_text|default:"—" }}</div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small">No hero configured yet. Click Edit Hero to set it up.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Rich Content Sections -->
+    <div class="form-card mt-4 mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-file-alt me-2 text-info"></i>Rich Content Sections <span class="badge bg-info ms-1">{{ rich_sections.count }}</span></h5>
+                <a href="{% url 'admin_panel:service_rich_add' service.pk %}" class="btn btn-sm btn-info" style="color:#fff;">
+                    <i class="fas fa-plus me-1"></i> Add Section
+                </a>
+            </div>
+            {% if rich_sections %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:40px;">Order</th>
+                            <th>Title</th>
+                            <th>Media</th>
+                            <th>Position</th>
+                            <th>Content preview</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sec in rich_sections %}
+                        <tr>
+                            <td class="text-muted">{{ sec.order }}</td>
+                            <td><strong>{{ sec.title|default:"—" }}</strong>{% if sec.subtitle %}<div class="text-muted" style="font-size:.78rem;">{{ sec.subtitle|truncatewords:6 }}</div>{% endif %}</td>
+                            <td>{{ sec.get_media_type_display }}</td>
+                            <td>{{ sec.get_media_position_display }}</td>
+                            <td class="text-muted">{{ sec.content|striptags|truncatewords:10 }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'admin_panel:service_rich_edit' service.pk sec.pk %}" class="btn btn-xs btn-outline-primary me-1" style="padding:2px 8px;font-size:.78rem;">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:service_rich_delete' service.pk sec.pk %}" class="btn btn-xs btn-outline-danger" style="padding:2px 8px;font-size:.78rem;">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No rich sections yet. <a href="{% url 'admin_panel:service_rich_add' service.pk %}">Add the first section &rarr;</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Content Sections -->
+    <div class="form-card mt-4 mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-layer-group me-2 text-success"></i>Content Sections <span class="badge bg-success ms-1">{{ sections.count }}</span></h5>
+                <a href="{% url 'admin_panel:service_section_add' service.pk %}" class="btn btn-sm btn-success">
+                    <i class="fas fa-plus me-1"></i> Add Section
+                </a>
+            </div>
+            {% if sections %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:40px;">Order</th>
+                            <th>Title</th>
+                            <th>Media</th>
+                            <th>Position</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sec in sections %}
+                        <tr>
+                            <td class="text-muted">{{ sec.order }}</td>
+                            <td><strong>{{ sec.title }}</strong>{% if sec.subtitle %}<div class="text-muted" style="font-size:.78rem;">{{ sec.subtitle|truncatewords:6 }}</div>{% endif %}</td>
+                            <td>{{ sec.get_media_type_display }}</td>
+                            <td>{{ sec.get_media_position_display }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'admin_panel:service_section_edit' service.pk sec.pk %}" class="btn btn-xs btn-outline-primary me-1" style="padding:2px 8px;font-size:.78rem;">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:service_section_delete' service.pk sec.pk %}" class="btn btn-xs btn-outline-danger" style="padding:2px 8px;font-size:.78rem;">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No content sections yet. <a href="{% url 'admin_panel:service_section_add' service.pk %}">Add the first section &rarr;</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Slider Items -->
+    <div class="form-card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-th-large me-2 text-purple" style="color:#6366f1;"></i>Slider / Grid Items <span class="badge ms-1" style="background:#6366f1;">{{ slider_items.count }}</span></h5>
+                <a href="{% url 'admin_panel:service_slider_add' service.pk %}" class="btn btn-sm" style="background:#6366f1;color:#fff;">
+                    <i class="fas fa-plus me-1"></i> Add Item
+                </a>
+            </div>
+            {% if slider_items %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:40px;">Order</th>
+                            <th style="width:40px;">Icon</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in slider_items %}
+                        <tr>
+                            <td class="text-muted">{{ item.order }}</td>
+                            <td class="text-center"><i class="{{ item.icon }}" style="color:#6366f1;"></i></td>
+                            <td><strong>{{ item.title }}</strong>{% if item.subtitle %}<div class="text-muted" style="font-size:.78rem;">{{ item.subtitle }}</div>{% endif %}</td>
+                            <td class="text-muted">{{ item.description|truncatewords:8 }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'admin_panel:service_slider_edit' service.pk item.pk %}" class="btn btn-xs btn-outline-primary me-1" style="padding:2px 8px;font-size:.78rem;">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:service_slider_delete' service.pk item.pk %}" class="btn btn-xs btn-outline-danger" style="padding:2px 8px;font-size:.78rem;">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No slider items yet. <a href="{% url 'admin_panel:service_slider_add' service.pk %}">Add the first item &rarr;</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- FAQs -->
+    <div class="form-card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-question-circle me-2 text-danger"></i>FAQs <span class="badge bg-danger ms-1">{{ faqs.count }}</span></h5>
+                <a href="{% url 'admin_panel:service_faq_add' service.pk %}" class="btn btn-sm btn-danger">
+                    <i class="fas fa-plus me-1"></i> Add FAQ
+                </a>
+            </div>
+            {% if faqs %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:40px;">Order</th>
+                            <th>Question</th>
+                            <th>Answer</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for faq in faqs %}
+                        <tr>
+                            <td class="text-muted">{{ faq.order }}</td>
+                            <td><strong>{{ faq.question|truncatewords:10 }}</strong></td>
+                            <td class="text-muted">{{ faq.answer|truncatewords:10 }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'admin_panel:service_faq_edit' service.pk faq.pk %}" class="btn btn-xs btn-outline-primary me-1" style="padding:2px 8px;font-size:.78rem;">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:service_faq_delete' service.pk faq.pk %}" class="btn btn-xs btn-outline-danger" style="padding:2px 8px;font-size:.78rem;">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No FAQs yet. <a href="{% url 'admin_panel:service_faq_add' service.pk %}">Add the first FAQ &rarr;</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+</section>
+{% endblock %}

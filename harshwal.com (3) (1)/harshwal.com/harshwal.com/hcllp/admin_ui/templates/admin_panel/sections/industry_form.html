@@ -1,0 +1,816 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Formset item cards ─────────────────────────────────────────────────── */
+  .formset-item {
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    background: #f8fafc;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+  .formset-item:hover { border-color: var(--primary-teal); }
+
+  .formset-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .formset-item-header .item-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .formset-item-header .item-label i { color: var(--primary-teal); }
+
+  .btn-remove-item {
+    background: none;
+    border: 1px solid #fca5a5;
+    color: #ef4444;
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-remove-item:hover { background: #fee2e2; }
+
+  .formset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+  }
+  .formset-grid .span-2 { grid-column: span 2; }
+  .formset-grid .span-narrow { max-width: 120px; }
+
+  .formset-grid label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #374151;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .formset-grid .field-wrap { display: flex; flex-direction: column; }
+
+  .btn-add-item {
+    background: none;
+    border: 2px dashed var(--primary-teal);
+    border-radius: 12px;
+    color: var(--primary-teal);
+    width: 100%;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    margin-top: 4px;
+  }
+  .btn-add-item:hover { background: rgba(78,141,156,0.08); }
+
+  /* Hidden DELETE checkbox (we handle it via button) */
+  .delete-chk { display: none; }
+
+  /* Section divider labels */
+  .section-label {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin: 20px 0 10px;
+  }
+
+  /* form-grid full-width fields */
+  .form-grid .full-width { grid-column: span 2; }
+
+  @media (max-width: 768px) {
+    .formset-grid { grid-template-columns: 1fr; }
+    .formset-grid .span-2 { grid-column: span 1; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .full-width { grid-column: span 1; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <!-- ── Header ── -->
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-industry me-2"></i> {{ page_title }}</h2>
+            <p>
+                Fill in the hero and CTA fields below, then scroll down to
+                add image+text blocks and gallery highlight cards.
+            </p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-outline-secondary" href="{% url 'admin_panel:industry_list' %}">
+                <i class="fas fa-arrow-left me-2"></i> Back
+            </a>
+            {% if industry %}
+            <a class="btn btn-outline-primary" href="{{ industry.get_absolute_url }}" target="_blank">
+                <i class="fas fa-eye me-2"></i> Preview
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="model-form" id="industry-form">
+        {% csrf_token %}
+
+        <!-- ══════════════════════════════ IDENTITY & SETTINGS ══ -->
+        <div class="form-card mb-3">
+            <div class="card-header">
+                <h3><i class="fas fa-id-card me-1"></i> Identity & Settings</h3>
+                <span class="optional-badge">Core fields</span>
+            </div>
+            <div class="card-body">
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger mb-3">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="form-grid">
+                    <!-- Name -->
+                    <div class="form-group">
+                        <label>{{ form.name.label }} <span class="text-danger">*</span></label>
+                        <div class="field-control">{{ form.name }}</div>
+                        {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors }}</div>{% endif %}
+                    </div>
+                    <!-- Slug -->
+                    <div class="form-group">
+                        <label>{{ form.slug.label }}</label>
+                        <div class="field-control">{{ form.slug }}</div>
+                        <small class="form-text">Auto-generated from name if left blank.</small>
+                        {% if form.slug.errors %}<div class="text-danger small mt-1">{{ form.slug.errors }}</div>{% endif %}
+                    </div>
+                    <!-- Group -->
+                    <div class="form-group">
+                        <label>{{ form.group.label }} <span class="text-danger">*</span></label>
+                        <div class="field-control">{{ form.group }}</div>
+                        {% if form.group.errors %}<div class="text-danger small mt-1">{{ form.group.errors }}</div>{% endif %}
+                    </div>
+                    <!-- Order -->
+                    <div class="form-group">
+                        <label>{{ form.order.label }}</label>
+                        <div class="field-control">{{ form.order }}</div>
+                        {% if form.order.errors %}<div class="text-danger small mt-1">{{ form.order.errors }}</div>{% endif %}
+                    </div>
+                    <!-- Active -->
+                    <div class="form-group form-check-group">
+                        <label class="form-check-label">{{ form.is_active.label }}</label>
+                        <div class="field-control">{{ form.is_active }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════ HERO SECTION ══ -->
+        <div class="form-card mb-3">
+            <div class="card-header">
+                <h3><i class="fas fa-image me-1"></i> Hero Section</h3>
+                <span class="optional-badge">Full-screen top banner</span>
+            </div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <!-- Hero image -->
+                    <div class="form-group full-width">
+                        <label>{{ form.hero_image.label }}</label>
+                        <div class="field-control">{{ form.hero_image }}</div>
+                        <small class="form-text">If not uploaded, a gradient fallback is shown.</small>
+                        {% if form.hero_image.errors %}<div class="text-danger small mt-1">{{ form.hero_image.errors }}</div>{% endif %}
+                    </div>
+                    <!-- Hero image alt -->
+                    <div class="form-group full-width">
+                        <label>{{ form.hero_image_alt.label }} <span class="text-muted fw-normal small">(for SEO &amp; accessibility)</span></label>
+                        <div class="field-control">{{ form.hero_image_alt }}</div>
+                        {% if form.hero_image_alt.errors %}<div class="text-danger small mt-1">{{ form.hero_image_alt.errors }}</div>{% endif %}
+                    </div>
+                    <!-- Tag -->
+                    <div class="form-group">
+                        <label>{{ form.hero_tag.label }}</label>
+                        <div class="field-control">{{ form.hero_tag }}</div>
+                        <small class="form-text">Small pill label above the title.</small>
+                        {% if form.hero_tag.errors %}<div class="text-danger small mt-1">{{ form.hero_tag.errors }}</div>{% endif %}
+                    </div>
+                    <!-- Title -->
+                    <div class="form-group">
+                        <label>{{ form.hero_title.label }} <span class="text-danger">*</span></label>
+                        <div class="field-control">{{ form.hero_title }}</div>
+                        {% if form.hero_title.errors %}<div class="text-danger small mt-1">{{ form.hero_title.errors }}</div>{% endif %}
+                    </div>
+                    <!-- Subtitle -->
+                    <div class="form-group full-width">
+                        <label>{{ form.hero_subtitle.label }}</label>
+                        <div class="field-control">{{ form.hero_subtitle }}</div>
+                        {% if form.hero_subtitle.errors %}<div class="text-danger small mt-1">{{ form.hero_subtitle.errors }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════ CTA SECTION ══ -->
+        <div class="form-card mb-3">
+            <div class="card-header">
+                <h3><i class="fas fa-bullhorn me-1"></i> Call-to-Action Section</h3>
+                <span class="optional-badge">Bottom banner</span>
+            </div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>{{ form.cta_title.label }}</label>
+                        <div class="field-control">{{ form.cta_title }}</div>
+                        {% if form.cta_title.errors %}<div class="text-danger small mt-1">{{ form.cta_title.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label>{{ form.cta_button_text.label }}</label>
+                        <div class="field-control">{{ form.cta_button_text }}</div>
+                        {% if form.cta_button_text.errors %}<div class="text-danger small mt-1">{{ form.cta_button_text.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group full-width">
+                        <label>{{ form.cta_text.label }}</label>
+                        <div class="field-control">{{ form.cta_text }}</div>
+                        {% if form.cta_text.errors %}<div class="text-danger small mt-1">{{ form.cta_text.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label>{{ form.cta_button_link.label }}</label>
+                        <div class="field-control">{{ form.cta_button_link }}</div>
+                        {% if form.cta_button_link.errors %}<div class="text-danger small mt-1">{{ form.cta_button_link.errors }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════ CONTENT BLOCKS ══ -->
+        <div class="form-card mb-3">
+            <div class="card-header">
+                <h3><i class="fas fa-th-large me-1"></i> Content Blocks (Image + Text)</h3>
+                <span class="optional-badge">Alternating layout · even = img left</span>
+            </div>
+            <div class="card-body">
+                {% if block_fs.non_form_errors %}
+                    <div class="alert alert-danger">{{ block_fs.non_form_errors }}</div>
+                {% endif %}
+
+                {{ block_fs.management_form }}
+                <div id="blocks-container">
+                    {% for bf in block_fs %}
+                    <div class="formset-item" id="block-item-{{ forloop.counter0 }}" data-formset-prefix="{{ block_fs.prefix }}">
+                        {{ bf.id }}
+                        <div class="formset-item-header">
+                            <span class="item-label">
+                                <i class="fas fa-grip-vertical"></i>
+                                Block #<span class="item-num">{{ forloop.counter }}</span>
+                            </span>
+                            <button type="button" class="btn-remove-item"
+                                    onclick="markDelete('block-item-{{ forloop.counter0 }}', '{{ bf.DELETE.html_name }}')">
+                                <i class="fas fa-times me-1"></i> Remove
+                            </button>
+                        </div>
+                        <div class="delete-chk">{{ bf.DELETE }}</div>
+                        {% if bf.non_field_errors %}
+                            <div class="alert alert-danger py-1 small mb-2">{{ bf.non_field_errors }}</div>
+                        {% endif %}
+                        <div class="formset-grid">
+                            <div class="field-wrap">
+                                <label>Title <span class="text-danger">*</span></label>
+                                {{ bf.title }}
+                                {% if bf.title.errors %}<small class="text-danger">{{ bf.title.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap">
+                                <label>Order</label>
+                                {{ bf.order }}
+                                {% if bf.order.errors %}<small class="text-danger">{{ bf.order.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap span-2">
+                                <label>Description <span class="text-danger">*</span></label>
+                                {{ bf.description }}
+                                {% if bf.description.errors %}<small class="text-danger">{{ bf.description.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap span-2">
+                                <label>Image <span class="text-danger">*</span></label>
+                                {{ bf.image }}
+                                {% if bf.image.errors %}<small class="text-danger">{{ bf.image.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap span-2">
+                                <label>Image Alt Text</label>
+                                {{ bf.image_alt }}
+                                {% if bf.image_alt.errors %}<small class="text-danger">{{ bf.image_alt.errors }}</small>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button type="button" class="btn-add-item" onclick="addFormsetRow('blocks', '{{ block_fs.prefix }}')">
+                    <i class="fas fa-plus me-1"></i> Add Another Block
+                </button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════ NEWS / GALLERY CARDS ══ -->
+        <div class="form-card mb-3">
+            <div class="card-header">
+                <h3><i class="fas fa-th me-1"></i> Gallery / Insights Cards</h3>
+                <span class="optional-badge">Masonry grid · Normal 1×1 · Tall 1×2 · Large 2×2</span>
+            </div>
+            <div class="card-body">
+                {% if news_fs.non_form_errors %}
+                    <div class="alert alert-danger">{{ news_fs.non_form_errors }}</div>
+                {% endif %}
+
+                {{ news_fs.management_form }}
+                <div id="news-container">
+                    {% for nf in news_fs %}
+                    <div class="formset-item" id="news-item-{{ forloop.counter0 }}" data-formset-prefix="{{ news_fs.prefix }}">
+                        {{ nf.id }}
+                        <div class="formset-item-header">
+                            <span class="item-label">
+                                <i class="fas fa-image"></i>
+                                Card #<span class="item-num">{{ forloop.counter }}</span>
+                            </span>
+                            <button type="button" class="btn-remove-item"
+                                    onclick="markDelete('news-item-{{ forloop.counter0 }}', '{{ nf.DELETE.html_name }}')">
+                                <i class="fas fa-times me-1"></i> Remove
+                            </button>
+                        </div>
+                        <div class="delete-chk">{{ nf.DELETE }}</div>
+                        {% if nf.non_field_errors %}
+                            <div class="alert alert-danger py-1 small mb-2">{{ nf.non_field_errors }}</div>
+                        {% endif %}
+                        <div class="formset-grid">
+                            <div class="field-wrap span-2">
+                                <label>Image <span class="text-danger">*</span></label>
+                                {{ nf.image }}
+                                {% if nf.image.errors %}<small class="text-danger">{{ nf.image.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap span-2">
+                                <label>Image Alt Text</label>
+                                {{ nf.image_alt }}
+                                {% if nf.image_alt.errors %}<small class="text-danger">{{ nf.image_alt.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap">
+                                <label>Title <span class="text-danger">*</span></label>
+                                {{ nf.title }}
+                                {% if nf.title.errors %}<small class="text-danger">{{ nf.title.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap">
+                                <label>Card Size</label>
+                                {{ nf.size }}
+                                {% if nf.size.errors %}<small class="text-danger">{{ nf.size.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap">
+                                <label>Link (optional)</label>
+                                {{ nf.link }}
+                                {% if nf.link.errors %}<small class="text-danger">{{ nf.link.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap">
+                                <label>Order</label>
+                                {{ nf.order }}
+                                {% if nf.order.errors %}<small class="text-danger">{{ nf.order.errors }}</small>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button type="button" class="btn-add-item" onclick="addFormsetRow('news', '{{ news_fs.prefix }}')">
+                    <i class="fas fa-plus me-1"></i> Add Another Card
+                </button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════ PRODUCT SHOWCASE ══ -->
+        <div class="form-card mb-3">
+            <div class="card-header">
+                <h3><i class="fas fa-box-open me-1"></i> Product / Service Showcase</h3>
+                <span class="optional-badge">Dynamic cards shown on the industry page</span>
+            </div>
+            <div class="card-body">
+                {% if product_fs.non_form_errors %}
+                    <div class="alert alert-danger">{{ product_fs.non_form_errors }}</div>
+                {% endif %}
+
+                {{ product_fs.management_form }}
+                <div id="products-container">
+                    {% for pf in product_fs %}
+                    <div class="formset-item" id="product-item-{{ forloop.counter0 }}" data-formset-prefix="{{ product_fs.prefix }}">
+                        {{ pf.id }}
+                        <div class="formset-item-header">
+                            <span class="item-label">
+                                <i class="fas fa-cube"></i>
+                                Product #<span class="item-num">{{ forloop.counter }}</span>
+                            </span>
+                            <button type="button" class="btn-remove-item"
+                                    onclick="markDelete('product-item-{{ forloop.counter0 }}', '{{ pf.DELETE.html_name }}')">
+                                <i class="fas fa-times me-1"></i> Remove
+                            </button>
+                        </div>
+                        <div class="delete-chk">{{ pf.DELETE }}</div>
+                        {% if pf.non_field_errors %}
+                            <div class="alert alert-danger py-1 small mb-2">{{ pf.non_field_errors }}</div>
+                        {% endif %}
+                        <div class="formset-grid">
+                            <div class="field-wrap">
+                                <label>Title <span class="text-danger">*</span></label>
+                                {{ pf.title }}
+                                {% if pf.title.errors %}<small class="text-danger">{{ pf.title.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap">
+                                <label>Media Type</label>
+                                {{ pf.media_type }}
+                                {% if pf.media_type.errors %}<small class="text-danger">{{ pf.media_type.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap span-2">
+                                <label>Image (if Image type)</label>
+                                {{ pf.image }}
+                                {% if pf.image.errors %}<small class="text-danger">{{ pf.image.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap span-2">
+                                <label>Image Alt Text</label>
+                                {{ pf.image_alt }}
+                                {% if pf.image_alt.errors %}<small class="text-danger">{{ pf.image_alt.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap span-2">
+                                <label>Video URL (if Video type)</label>
+                                {{ pf.video_url }}
+                                {% if pf.video_url.errors %}<small class="text-danger">{{ pf.video_url.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap span-2">
+                                <label>Description</label>
+                                {{ pf.description }}
+                                {% if pf.description.errors %}<small class="text-danger">{{ pf.description.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap">
+                                <label>Button Text</label>
+                                {{ pf.button_text }}
+                            </div>
+                            <div class="field-wrap">
+                                <label>Button Link</label>
+                                {{ pf.button_link }}
+                            </div>
+                            <div class="field-wrap">
+                                <label>Order</label>
+                                {{ pf.order }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button type="button" class="btn-add-item" onclick="addFormsetRow('products', '{{ product_fs.prefix }}')">
+                    <i class="fas fa-plus me-1"></i> Add Another Product
+                </button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════ FAQS ══ -->
+        <div class="form-card mb-3">
+            <div class="card-header">
+                <h3><i class="fas fa-question-circle me-1"></i> FAQs</h3>
+                <span class="optional-badge">Frequently Asked Questions for this industry</span>
+            </div>
+            <div class="card-body">
+                {% if faq_fs.non_form_errors %}
+                    <div class="alert alert-danger">{{ faq_fs.non_form_errors }}</div>
+                {% endif %}
+
+                {{ faq_fs.management_form }}
+                <div id="faqs-container">
+                    {% for ff in faq_fs %}
+                    <div class="formset-item" id="faq-item-{{ forloop.counter0 }}" data-formset-prefix="{{ faq_fs.prefix }}">
+                        {{ ff.id }}
+                        <div class="formset-item-header">
+                            <span class="item-label">
+                                <i class="fas fa-question"></i>
+                                FAQ #<span class="item-num">{{ forloop.counter }}</span>
+                            </span>
+                            <button type="button" class="btn-remove-item"
+                                    onclick="markDelete('faq-item-{{ forloop.counter0 }}', '{{ ff.DELETE.html_name }}')">
+                                <i class="fas fa-times me-1"></i> Remove
+                            </button>
+                        </div>
+                        <div class="delete-chk">{{ ff.DELETE }}</div>
+                        {% if ff.non_field_errors %}
+                            <div class="alert alert-danger py-1 small mb-2">{{ ff.non_field_errors }}</div>
+                        {% endif %}
+                        <div class="formset-grid">
+                            <div class="field-wrap span-2">
+                                <label>Question <span class="text-danger">*</span></label>
+                                {{ ff.question }}
+                                {% if ff.question.errors %}<small class="text-danger">{{ ff.question.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap span-2">
+                                <label>Answer <span class="text-danger">*</span></label>
+                                {{ ff.answer }}
+                                {% if ff.answer.errors %}<small class="text-danger">{{ ff.answer.errors }}</small>{% endif %}
+                            </div>
+                            <div class="field-wrap">
+                                <label>Order</label>
+                                {{ ff.order }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button type="button" class="btn-add-item" onclick="addFormsetRow('faqs', '{{ faq_fs.prefix }}')">
+                    <i class="fas fa-plus me-1"></i> Add Another FAQ
+                </button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════ SEO SECTION ══ -->
+        <div class="form-card mb-3">
+            <div class="card-header">
+                <h3><i class="fas fa-search me-1"></i> SEO Settings</h3>
+                <span class="optional-badge">Google search snippet</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">Controls what appears in Google search results. Leave blank to use the hero title/subtitle as fallback.</p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>{{ form.meta_title.label }} <span class="text-muted fw-normal small">(max 45 chars)</span></label>
+                        <div class="field-control">{{ form.meta_title }}</div>
+                        {% if form.meta_title.errors %}<div class="text-danger small mt-1">{{ form.meta_title.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group full-width">
+                        <label>{{ form.meta_description.label }} <span class="text-muted fw-normal small">(max 170 chars)</span></label>
+                        <div class="field-control">{{ form.meta_description }}</div>
+                        {% if form.meta_description.errors %}<div class="text-danger small mt-1">{{ form.meta_description.errors }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Actions ── -->
+        <div class="form-actions">
+            <a href="{% url 'admin_panel:industry_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            {% if industry %}
+            <a href="{% url 'admin_panel:industry_delete' industry.pk %}" class="btn btn-outline-danger">
+                <i class="fas fa-trash me-1"></i> Delete
+            </a>
+            {% endif %}
+            <button type="submit" class="btn-save">
+                <i class="fas fa-save me-2"></i> Save Industry
+            </button>
+        </div>
+    </form>
+
+</section>
+
+<!-- ═══════════════ Empty form templates for JS cloning ═══════════════ -->
+
+<script type="text/html" id="blocks-empty-tmpl">
+<div class="formset-item" id="block-item-__prefix__" data-formset-prefix="{{ block_fs.prefix }}" data-is-new="1">
+    {{ block_fs.empty_form.id }}
+    <div class="formset-item-header">
+        <span class="item-label">
+            <i class="fas fa-grip-vertical"></i>
+            Block #<span class="item-num">__num__</span>
+        </span>
+        <button type="button" class="btn-remove-item"
+                onclick="markDelete('block-item-__prefix__', '{{ block_fs.prefix }}-__prefix__-DELETE')">
+            <i class="fas fa-times me-1"></i> Remove
+        </button>
+    </div>
+    <input type="checkbox" name="{{ block_fs.prefix }}-__prefix__-DELETE" id="id_{{ block_fs.prefix }}-__prefix__-DELETE" class="delete-chk">
+    <div class="formset-grid">
+        <div class="field-wrap">
+            <label>Title <span class="text-danger">*</span></label>
+            {{ block_fs.empty_form.title }}
+        </div>
+        <div class="field-wrap">
+            <label>Order</label>
+            {{ block_fs.empty_form.order }}
+        </div>
+        <div class="field-wrap span-2">
+            <label>Description <span class="text-danger">*</span></label>
+            {{ block_fs.empty_form.description }}
+        </div>
+        <div class="field-wrap span-2">
+            <label>Image <span class="text-danger">*</span></label>
+            {{ block_fs.empty_form.image }}
+        </div>
+        <div class="field-wrap span-2">
+            <label>Image Alt Text</label>
+            {{ block_fs.empty_form.image_alt }}
+        </div>
+    </div>
+</div>
+</script>
+
+<script type="text/html" id="news-empty-tmpl">
+<div class="formset-item" id="news-item-__prefix__" data-formset-prefix="{{ news_fs.prefix }}" data-is-new="1">
+    {{ news_fs.empty_form.id }}
+    <div class="formset-item-header">
+        <span class="item-label">
+            <i class="fas fa-image"></i>
+            Card #<span class="item-num">__num__</span>
+        </span>
+        <button type="button" class="btn-remove-item"
+                onclick="markDelete('news-item-__prefix__', '{{ news_fs.prefix }}-__prefix__-DELETE')">
+            <i class="fas fa-times me-1"></i> Remove
+        </button>
+    </div>
+    <input type="checkbox" name="{{ news_fs.prefix }}-__prefix__-DELETE" id="id_{{ news_fs.prefix }}-__prefix__-DELETE" class="delete-chk">
+    <div class="formset-grid">
+        <div class="field-wrap span-2">
+            <label>Image <span class="text-danger">*</span></label>
+            {{ news_fs.empty_form.image }}
+        </div>
+        <div class="field-wrap span-2">
+            <label>Image Alt Text</label>
+            {{ news_fs.empty_form.image_alt }}
+        </div>
+        <div class="field-wrap">
+            <label>Title <span class="text-danger">*</span></label>
+            {{ news_fs.empty_form.title }}
+        </div>
+        <div class="field-wrap">
+            <label>Card Size</label>
+            {{ news_fs.empty_form.size }}
+        </div>
+        <div class="field-wrap">
+            <label>Link (optional)</label>
+            {{ news_fs.empty_form.link }}
+        </div>
+        <div class="field-wrap">
+            <label>Order</label>
+            {{ news_fs.empty_form.order }}
+        </div>
+    </div>
+</div>
+</script>
+<script type="text/html" id="products-empty-tmpl">
+<div class="formset-item" id="product-item-__prefix__" data-formset-prefix="{{ product_fs.prefix }}" data-is-new="1">
+    {{ product_fs.empty_form.id }}
+    <div class="formset-item-header">
+        <span class="item-label">
+            <i class="fas fa-cube"></i>
+            Product #<span class="item-num">__num__</span>
+        </span>
+        <button type="button" class="btn-remove-item"
+                onclick="markDelete('product-item-__prefix__', '{{ product_fs.prefix }}-__prefix__-DELETE')">
+            <i class="fas fa-times me-1"></i> Remove
+        </button>
+    </div>
+    <input type="checkbox" name="{{ product_fs.prefix }}-__prefix__-DELETE" id="id_{{ product_fs.prefix }}-__prefix__-DELETE" class="delete-chk">
+    <div class="formset-grid">
+        <div class="field-wrap">
+            <label>Title <span class="text-danger">*</span></label>
+            {{ product_fs.empty_form.title }}
+        </div>
+        <div class="field-wrap">
+            <label>Media Type</label>
+            {{ product_fs.empty_form.media_type }}
+        </div>
+        <div class="field-wrap span-2">
+            <label>Image</label>
+            {{ product_fs.empty_form.image }}
+        </div>
+        <div class="field-wrap span-2">
+            <label>Image Alt Text</label>
+            {{ product_fs.empty_form.image_alt }}
+        </div>
+        <div class="field-wrap span-2">
+            <label>Video URL</label>
+            {{ product_fs.empty_form.video_url }}
+        </div>
+        <div class="field-wrap span-2">
+            <label>Description</label>
+            {{ product_fs.empty_form.description }}
+        </div>
+        <div class="field-wrap">
+            <label>Button Text</label>
+            {{ product_fs.empty_form.button_text }}
+        </div>
+        <div class="field-wrap">
+            <label>Button Link</label>
+            {{ product_fs.empty_form.button_link }}
+        </div>
+        <div class="field-wrap">
+            <label>Order</label>
+            {{ product_fs.empty_form.order }}
+        </div>
+    </div>
+</div>
+</script>
+
+<script type="text/html" id="faqs-empty-tmpl">
+<div class="formset-item" id="faq-item-__prefix__" data-formset-prefix="{{ faq_fs.prefix }}" data-is-new="1">
+    {{ faq_fs.empty_form.id }}
+    <div class="formset-item-header">
+        <span class="item-label">
+            <i class="fas fa-question"></i>
+            FAQ #<span class="item-num">__num__</span>
+        </span>
+        <button type="button" class="btn-remove-item"
+                onclick="markDelete('faq-item-__prefix__', '{{ faq_fs.prefix }}-__prefix__-DELETE')">
+            <i class="fas fa-times me-1"></i> Remove
+        </button>
+    </div>
+    <input type="checkbox" name="{{ faq_fs.prefix }}-__prefix__-DELETE" id="id_{{ faq_fs.prefix }}-__prefix__-DELETE" class="delete-chk">
+    <div class="formset-grid">
+        <div class="field-wrap span-2">
+            <label>Question <span class="text-danger">*</span></label>
+            {{ faq_fs.empty_form.question }}
+        </div>
+        <div class="field-wrap span-2">
+            <label>Answer <span class="text-danger">*</span></label>
+            {{ faq_fs.empty_form.answer }}
+        </div>
+        <div class="field-wrap">
+            <label>Order</label>
+            {{ faq_fs.empty_form.order }}
+        </div>
+    </div>
+</div>
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Add a new formset row ──────────────────────────────────────────────────────
+function addFormsetRow(containerId, prefix) {
+    const totalInput = document.getElementById('id_' + prefix + '-TOTAL_FORMS');
+    const idx = parseInt(totalInput.value, 10);
+
+    const tmpl = document.getElementById(containerId + '-empty-tmpl');
+    let html = tmpl.innerHTML
+        .replace(/__prefix__/g, idx)
+        .replace(/__num__/g, idx + 1);
+
+    const container = document.getElementById(containerId + '-container');
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = html.trim();
+    container.appendChild(wrapper.firstElementChild);
+
+    totalInput.value = idx + 1;
+    renumberFormset(containerId + '-container');
+}
+
+// ── Remove a formset row instantly ────────────────────────────────────────────
+// New rows (data-is-new="1"): simply remove from DOM and decrement TOTAL_FORMS.
+// Existing rows (saved in DB): hide the card and inject a hidden DELETE input
+// so Django deletes the record when the form is saved.
+function markDelete(itemId, deleteName) {
+    const item = document.getElementById(itemId);
+    if (!item) return;
+
+    const containerId = item.parentElement && item.parentElement.id;
+    const prefix = item.dataset.formsetPrefix;
+
+    if (item.dataset.isNew === '1') {
+        // New row — remove from DOM and keep TOTAL_FORMS accurate
+        const totalInput = document.getElementById('id_' + prefix + '-TOTAL_FORMS');
+        item.remove();
+        if (totalInput) {
+            totalInput.value = Math.max(parseInt(totalInput.value, 10) - 1, 0);
+        }
+    } else {
+        // Existing row — hide it and ensure DELETE checkbox is checked
+        const chk = document.querySelector('[name="' + deleteName + '"]');
+        if (chk) {
+            chk.checked = true;
+        } else {
+            // Fallback: inject a hidden input in case the checkbox wasn't rendered
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = deleteName;
+            hidden.value = 'on';
+            item.appendChild(hidden);
+        }
+        item.style.display = 'none';
+    }
+
+    renumberFormset(containerId);
+}
+
+// ── Renumber visible items ─────────────────────────────────────────────────────
+function renumberFormset(containerId) {
+    if (!containerId) return;
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    let num = 1;
+    container.querySelectorAll('.formset-item').forEach(function(itm) {
+        if (itm.style.display === 'none') return;
+        const label = itm.querySelector('.item-num');
+        if (label) label.textContent = num++;
+    });
+}
+</script>
+{% endblock %}

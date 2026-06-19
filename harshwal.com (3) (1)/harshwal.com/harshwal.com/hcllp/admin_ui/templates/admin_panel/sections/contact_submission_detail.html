@@ -1,0 +1,256 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Submission — {{ sub.full_name }}{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-envelope-open-text me-2"></i> Submission #{{ sub.pk }}</h2>
+            <p>Received {{ sub.submitted_at|date:"F d, Y" }} at {{ sub.submitted_at|date:"H:i" }} UTC</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-outline-light" href="{% url 'admin_panel:contact_submissions' %}">
+                <i class="fas fa-arrow-left me-1"></i> All Submissions
+            </a>
+        </div>
+    </div>
+
+    <!-- ── ROW: Contact details + Visitor session side by side ── -->
+    <div class="row g-4 mb-4">
+
+        <!-- Contact Details -->
+        <div class="col-12 col-lg-6">
+            <div class="form-card h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3 text-info"><i class="fas fa-user me-2"></i>Contact Details</h5>
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr><th style="width:140px;">First Name</th><td>{{ sub.first_name }}</td></tr>
+                            <tr><th>Last Name</th><td>{{ sub.last_name }}</td></tr>
+                            <tr><th>Job Title</th><td>{{ sub.job_title }}</td></tr>
+                            <tr><th>Entity</th><td>{{ sub.entity_name }}</td></tr>
+                            <tr><th>State</th><td>{{ sub.get_state_display }}</td></tr>
+                            <tr><th>Postal Code</th><td>{{ sub.postal_code }}</td></tr>
+                            <tr><th>Email</th>
+                                <td><a href="mailto:{{ sub.email }}" class="text-info">{{ sub.email }}</a></td></tr>
+                            <tr><th>Phone</th>
+                                <td><a href="tel:{{ sub.phone }}">{{ sub.phone }}</a></td></tr>
+                            <tr><th>Status</th>
+                                <td>
+                                    {% if sub.is_read %}
+                                        <span class="badge bg-secondary">Read</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">New</span>
+                                    {% endif %}
+                                </td></tr>
+                            <tr><th>Submitted</th><td>{{ sub.submitted_at|date:"F d, Y H:i" }} UTC</td></tr>
+                        </tbody>
+                    </table>
+
+                    <hr style="border-color:#2d3748;">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-comment-alt me-2 text-primary"></i>Message</h5>
+                    <div style="background:#1e293b;border-left:4px solid #6366f1;border-radius:0 10px 10px 0;
+                                padding:18px 22px;color:#cbd5e1;line-height:1.75;white-space:pre-wrap;font-size:.95rem;">{{ sub.message }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visitor Session Summary -->
+        <div class="col-12 col-lg-6">
+            <div class="form-card h-100" {% if visitor_session %}style="border-left:4px solid #6366f1;"{% endif %}>
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3" style="color:#a5b4fc;">
+                        <i class="fas fa-route me-2"></i>Visitor Session
+                        {% if visitor_session %}
+                        <a href="{% url 'admin_panel:visitor_session_detail' visitor_session.pk %}"
+                           class="btn btn-sm btn-outline-primary ms-2" style="font-size:.72rem;">
+                            <i class="fas fa-external-link-alt me-1"></i>Full Detail
+                        </a>
+                        {% endif %}
+                    </h5>
+
+                    {% if visitor_session %}
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr><th style="width:44%;" class="text-muted fw-normal">IP Address</th>
+                                <td class="font-monospace">{{ visitor_session.ip_address|default:"—" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Location</th>
+                                <td>
+                                    {% if visitor_session.city %}{{ visitor_session.city }}, {% endif %}
+                                    {{ visitor_session.country|default:"—" }}
+                                </td></tr>
+                            <tr><th class="text-muted fw-normal">Device</th>
+                                <td>
+                                    {% if visitor_session.device_type == 'mobile' %}<i class="fas fa-mobile-alt me-1"></i>
+                                    {% elif visitor_session.device_type == 'tablet' %}<i class="fas fa-tablet-alt me-1"></i>
+                                    {% else %}<i class="fas fa-desktop me-1"></i>{% endif %}
+                                    {{ visitor_session.device_type|default:"pc"|capfirst }}
+                                </td></tr>
+                            <tr><th class="text-muted fw-normal">Browser</th>
+                                <td class="small">{{ visitor_session.browser|default:"—" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">OS</th>
+                                <td class="small">{{ visitor_session.os|default:"—" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Referrer</th>
+                                <td class="small text-break">{{ visitor_session.referrer|default:"Direct / None" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Returning Visitor</th>
+                                <td>
+                                    {% if visitor_session.is_returning %}
+                                        <span class="badge bg-info">Yes — came back</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">First Visit</span>
+                                    {% endif %}
+                                </td></tr>
+                            <tr><th class="text-muted fw-normal">First Seen</th>
+                                <td class="small">{{ visitor_session.first_seen|date:"M d, Y H:i" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Last Seen</th>
+                                <td class="small">{{ visitor_session.last_seen|date:"M d, Y H:i" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Total Pages</th>
+                                <td><strong>{{ visitor_session.page_count }}</strong></td></tr>
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-unlink fa-2x mb-3 d-block" style="opacity:.4;"></i>
+                        <p class="mb-1">No visitor session linked to this submission.</p>
+                        <small>Sessions are linked automatically when a visitor browses the site before submitting. This submission may have been received before tracking was enabled.</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Page Journey Timeline ── -->
+    <div class="form-card mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-1" style="color:#a5b4fc;">
+                <i class="fas fa-map-signs me-2"></i>Page Journey Before Submitting
+            </h5>
+            <p class="text-muted small mb-4">Every page this visitor loaded during their session, in chronological order.</p>
+
+            {% if page_visits %}
+            <div style="position:relative;padding-left:32px;">
+                <!-- vertical spine -->
+                <div style="position:absolute;left:11px;top:0;bottom:0;width:2px;background:#2d3748;"></div>
+
+                {% for pv in page_visits %}
+                <div style="position:relative;margin-bottom:18px;">
+                    <!-- timeline dot -->
+                    <div style="position:absolute;left:-27px;top:5px;width:14px;height:14px;border-radius:50%;
+                                background:{% if forloop.last %}#22c55e{% elif forloop.first %}#6366f1{% else %}#475569{% endif %};
+                                border:2px solid #0f172a;
+                                box-shadow:0 0 0 3px {% if forloop.last %}rgba(34,197,94,.3){% elif forloop.first %}rgba(99,102,241,.3){% else %}rgba(71,85,105,.2){% endif %};">
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-start gap-2">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <!-- step number -->
+                                <span class="badge bg-secondary" style="font-size:.65rem;min-width:26px;">#{{ forloop.counter }}</span>
+
+                                {% if forloop.first %}
+                                <span class="badge" style="background:#6366f1;font-size:.65rem;">Entry Page</span>
+                                {% endif %}
+                                {% if forloop.last %}
+                                <span class="badge bg-success" style="font-size:.65rem;">
+                                    <i class="fas fa-check me-1"></i>Submitted Form Here
+                                </span>
+                                {% endif %}
+
+                                <!-- path -->
+                                <code style="color:#818cf8;font-size:.9rem;background:rgba(99,102,241,.08);
+                                             padding:2px 8px;border-radius:6px;">{{ pv.path }}</code>
+
+                                <!-- method badge if not GET -->
+                                {% if pv.method != 'GET' %}
+                                <span class="badge bg-warning text-dark" style="font-size:.65rem;">{{ pv.method }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="mt-1 text-muted" style="font-size:.8rem;">
+                                <i class="fas fa-clock me-1"></i>{{ pv.timestamp|date:"M d, Y — H:i:s" }}
+                                &nbsp;·&nbsp;
+                                {% if pv.device_type == 'mobile' %}<i class="fas fa-mobile-alt me-1"></i>
+                                {% elif pv.device_type == 'tablet' %}<i class="fas fa-tablet-alt me-1"></i>
+                                {% else %}<i class="fas fa-desktop me-1"></i>{% endif %}
+                                {{ pv.device_type|default:"pc"|capfirst }}
+                                &nbsp;·&nbsp;
+                                <i class="fas fa-map-marker-alt me-1"></i>
+                                {% if pv.city %}{{ pv.city }}, {% endif %}{{ pv.country|default:"Unknown" }}
+                                {% if pv.referrer %}
+                                &nbsp;·&nbsp;
+                                <i class="fas fa-external-link-alt me-1"></i>
+                                <span class="text-break" style="max-width:340px;display:inline-block;vertical-align:middle;">
+                                    From: {{ pv.referrer|truncatechars:80 }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <!-- Summary bar -->
+            <div class="mt-4 p-3 rounded" style="background:#1e293b;border:1px solid #2d3748;">
+                <div class="row g-3 text-center">
+                    <div class="col-6 col-md-3">
+                        <div style="font-size:1.5rem;font-weight:800;color:#818cf8;">{{ page_visits|length }}</div>
+                        <div class="text-muted small">Pages Visited</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div style="font-size:1.5rem;font-weight:800;color:#22c55e;">1</div>
+                        <div class="text-muted small">Form Submitted</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div style="font-size:1.5rem;font-weight:800;color:#38bdf8;">
+                            {% if visitor_session %}{{ visitor_session.device_type|default:"pc"|capfirst }}{% else %}—{% endif %}
+                        </div>
+                        <div class="text-muted small">Device</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div style="font-size:1.5rem;font-weight:800;color:#f59e0b;">
+                            {% if visitor_session and visitor_session.is_returning %}Returning{% else %}New{% endif %}
+                        </div>
+                        <div class="text-muted small">Visitor Type</div>
+                    </div>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="fas fa-route fa-2x mb-3 d-block" style="opacity:.3;"></i>
+                <p class="mb-1">No page visit history available for this submission.</p>
+                <small>Visit tracking began after this submission, or the visitor submitted directly without a tracked session.</small>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="d-flex gap-3 flex-wrap">
+        <a href="mailto:{{ sub.email }}" class="btn btn-gradient px-4">
+            <i class="fas fa-reply me-2"></i> Reply via Email
+        </a>
+        {% if visitor_session %}
+        <a href="{% url 'admin_panel:visitor_session_detail' visitor_session.pk %}" class="btn btn-outline-primary px-4">
+            <i class="fas fa-route me-2"></i> Full Session Detail
+        </a>
+        {% endif %}
+        <form method="post" onsubmit="return confirm('Delete this submission? This cannot be undone.');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+            <button type="submit" class="btn btn-outline-danger px-4">
+                <i class="fas fa-trash me-2"></i> Delete Submission
+            </button>
+        </form>
+        <a href="{% url 'admin_panel:contact_submissions' %}" class="btn btn-outline-secondary px-4">
+            <i class="fas fa-list me-2"></i> Back to List
+        </a>
+    </div>
+
+</section>
+{% endblock %}

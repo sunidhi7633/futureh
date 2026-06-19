@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category_label }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}Explore our {{ category_label }} — professional services from Harshwal & Company LLP.{% endblock %}
+
+{% block logo_slider %}{% endblock %}
+
+{% block content %}
+{% include 'partials/_navbar.html' %}
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="sc-hero">
+    <div class="sc-hero-overlay"></div>
+    <div class="sc-hero-content">
+        <p class="sc-hero-eyebrow">Harshwal &amp; Company LLP</p>
+        <h1>{{ category_label }}</h1>
+        <p class="sc-hero-sub">
+            Explore our full range of {{ category_label|lower }} — click any service below to learn more.
+        </p>
+    </div>
+</section>
+
+<!-- ═══════════════════ SERVICE CARDS ═══════════════════ -->
+<section class="sc-section">
+    <div class="sc-container">
+
+        {% if services %}
+        <div class="sc-grid">
+            {% for svc in services %}
+            <a class="sc-card" href="{{ svc.get_absolute_url }}">
+                <div class="sc-card-icon">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="sc-card-body">
+                    <h3>{{ svc.name }}</h3>
+                    {% if svc.hero.subtitle %}
+                    <p class="sc-card-sub">{{ svc.hero.subtitle }}</p>
+                    {% elif svc.hero.description %}
+                    <p class="sc-card-sub">{{ svc.hero.description|truncatechars:120 }}</p>
+                    {% endif %}
+                </div>
+                <span class="sc-card-link">
+                    Learn More <i class="fas fa-arrow-right ms-1"></i>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="sc-empty">
+            <i class="fas fa-folder-open"></i>
+            <p>No services found in this category yet.</p>
+            <a href="/" class="sc-btn-back">Back to Home</a>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- ═══════════════════ CTA BANNER ═══════════════════ -->
+<section class="sc-cta">
+    <div class="sc-container">
+        <div class="sc-cta-inner">
+            <h2>Ready to Work With Us?</h2>
+            <p>Let our experts provide tailored {{ category_label|lower }} solutions for your needs.</p>
+            <a href="/contact/" class="sc-btn-cta">Contact Us</a>
+        </div>
+    </div>
+</section>
+
+<style>
+/* ══════════════════════════════════════════════════
+   SERVICE CATEGORY PAGE
+══════════════════════════════════════════════════ */
+
+/* ── Hero ── */
+.sc-hero {
+    position: relative;
+    min-height: 52vh;
+    background: linear-gradient(135deg, #0b0f1a 0%, #0f2a3a 60%, #0b1e2e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+}
+.sc-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 60% 40%, rgba(35,223,229,.12) 0%, transparent 65%),
+                radial-gradient(ellipse at 30% 70%, rgba(115,64,177,.10) 0%, transparent 55%);
+}
+.sc-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.18);
+    z-index: 1;
+}
+.sc-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 760px;
+    padding: 80px 24px;
+}
+.sc-hero-eyebrow {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.55);
+    margin-bottom: 16px;
+}
+.sc-hero-content h1 {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    margin-bottom: 18px;
+    background: linear-gradient(135deg, #23dfe5 0%, #7340b1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.sc-hero-sub {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,.7);
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.65;
+}
+
+/* ── Section wrapper ── */
+.sc-section {
+    background: #f1f5f9;
+    padding: 80px 24px;
+}
+.sc-container {
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+/* ── Cards grid ── */
+.sc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+/* ── Individual card ── */
+.sc-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 32px 28px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color .25s, box-shadow .25s, transform .25s;
+    position: relative;
+    overflow: hidden;
+}
+.sc-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #23dfe5, #7340b1);
+    opacity: 0;
+    transition: opacity .25s;
+}
+.sc-card:hover {
+    border-color: #7340b1;
+    box-shadow: 0 12px 40px rgba(115,64,177,.13);
+    transform: translateY(-4px);
+    text-decoration: none;
+    color: inherit;
+}
+.sc-card:hover::before { opacity: 1; }
+
+.sc-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(35,223,229,.15), rgba(115,64,177,.15));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-shrink: 0;
+}
+.sc-card-icon i {
+    color: #7340b1;
+    font-size: 1.1rem;
+    transition: transform .25s;
+}
+.sc-card:hover .sc-card-icon i { transform: translateX(4px); }
+
+.sc-card-body { flex: 1; }
+.sc-card-body h3 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0b0f1a;
+    margin-bottom: 10px;
+    line-height: 1.3;
+}
+.sc-card-sub {
+    font-size: .93rem;
+    color: #64748b;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.sc-card-link {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 20px;
+    font-size: .88rem;
+    font-weight: 700;
+    color: #7340b1;
+    letter-spacing: .03em;
+}
+
+/* ── Empty state ── */
+.sc-empty {
+    text-align: center;
+    padding: 80px 24px;
+    color: #64748b;
+}
+.sc-empty i {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    opacity: .4;
+    display: block;
+}
+.sc-empty p { font-size: 1.1rem; margin-bottom: 24px; }
+.sc-btn-back {
+    display: inline-block;
+    background: #0b0f1a;
+    color: #fff;
+    padding: 12px 32px;
+    border-radius: 50px;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: .95rem;
+}
+
+/* ── CTA banner ── */
+.sc-cta {
+    background: linear-gradient(135deg, #0b0f1a 0%, #0f2a3a 100%);
+    padding: 80px 24px;
+}
+.sc-cta-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+}
+.sc-cta-inner h2 {
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 16px;
+    line-height: 1.15;
+}
+.sc-cta-inner p {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,.7);
+    margin-bottom: 32px;
+    line-height: 1.65;
+}
+.sc-btn-cta {
+    display: inline-block;
+    background: linear-gradient(135deg, #23dfe5, #7340b1);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 14px 40px;
+    border-radius: 50px;
+    text-decoration: none;
+    letter-spacing: .04em;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(115,64,177,.35);
+}
+.sc-btn-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(115,64,177,.5);
+    color: #fff;
+    text-decoration: none;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+    .sc-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .sc-grid { grid-template-columns: 1fr; }
+    .sc-hero-content h1 { font-size: 2rem; }
+}
+
+/* ── Scroll reveal ── */
+.sc-card {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .5s ease, transform .5s ease,
+                border-color .25s, box-shadow .25s, transform .25s;
+}
+.sc-card.sc-in { opacity: 1; transform: translateY(0); }
+.sc-card:hover { transform: translateY(-4px); }
+</style>
+
+<script>
+(function () {
+    var cards = document.querySelectorAll('.sc-card');
+    if (!cards.length) return;
+    var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+            if (e.isIntersecting) {
+                e.target.classList.add('sc-in');
+                obs.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.1 });
+    cards.forEach(function (c, i) {
+        c.style.transitionDelay = (i * 0.07) + 's';
+        obs.observe(c);
+    });
+}());
+</script>
+
+{% endblock %}

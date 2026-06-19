@@ -1,0 +1,132 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ page.get_page_type_display }} — Sections{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-list me-2"></i> {{ page.get_page_type_display }} — Sections</h2>
+            <p>Add and manage the content sections displayed on the <strong>{{ page.get_page_type_display }}</strong> page.</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'admin_panel:footer_section_add' page_type %}" class="btn btn-gradient">
+                <i class="fas fa-plus me-2"></i> Add Section
+            </a>
+            <a href="{% url 'admin_panel:footer_hero' page_type %}" class="btn btn-outline-light ms-2">
+                <i class="fas fa-star me-1"></i> Hero Settings
+            </a>
+        </div>
+    </div>
+
+    {% if sub_services %}
+    <!-- ── Sub-services under this category ── -->
+    <div class="form-card mb-4">
+        <div class="card-header">
+            <h3><i class="fas fa-briefcase me-2"></i> Services Under "{{ page.get_page_type_display }}"</h3>
+            <span class="optional-badge">{{ sub_services|length }} service{{ sub_services|length|pluralize }} — click to edit or preview</span>
+        </div>
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for svc in sub_services %}
+                <div class="d-flex align-items-center gap-1 border rounded-3 px-3 py-2" style="background:#f8fafc;">
+                    <span class="fw-bold small">{{ svc.name }}</span>
+                    {% if not svc.is_active %}
+                    <span class="badge bg-secondary ms-1" style="font-size:.65rem;">Inactive</span>
+                    {% endif %}
+                    <a href="{% url 'admin_panel:service_edit' svc.pk %}"
+                       class="btn btn-xs btn-outline-primary ms-2" style="padding:2px 8px;font-size:.75rem;"
+                       title="Edit this service in admin">
+                        <i class="fas fa-pen"></i> Edit
+                    </a>
+                    <a href="{{ svc.get_absolute_url }}" target="_blank"
+                       class="btn btn-xs btn-outline-secondary" style="padding:2px 8px;font-size:.75rem;"
+                       title="View live service page">
+                        <i class="fas fa-external-link-alt"></i> View
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="text-muted small mb-0">
+                <i class="fas fa-info-circle me-1"></i>
+                To assign a service to this category, go to
+                <a href="{% url 'admin_panel:service_list' %}">Services</a>,
+                edit the service, and set its <strong>Category</strong> field to
+                <strong>{{ page.get_page_type_display }}</strong>.
+            </p>
+        </div>
+    </div>
+    {% elif page_type == 'auditing' or page_type == 'accounting' or page_type == 'tax' or page_type == 'it' %}
+    <div class="form-card mb-4">
+        <div class="card-body text-center py-4 text-muted">
+            <i class="fas fa-briefcase fa-2x mb-3 d-block opacity-50"></i>
+            <p class="mb-2">No services assigned to <strong>{{ page.get_page_type_display }}</strong> yet.</p>
+            <p class="small mb-3">Go to <a href="{% url 'admin_panel:service_list' %}">Services</a>, edit a service, and set its <strong>Category</strong> to <strong>{{ page.get_page_type_display }}</strong>.</p>
+            <a href="{% url 'admin_panel:service_add' %}" class="btn btn-sm btn-gradient">
+                <i class="fas fa-plus me-1"></i> Add New Service
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ── Content Sections ── -->
+    <div class="form-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:70px;">Media</th>
+                            <th>Title</th>
+                            <th class="text-center">Media Position</th>
+                            <th class="text-center">Order</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sec in sections %}
+                        <tr>
+                            <td>
+                                {% if sec.image %}
+                                <img src="{{ sec.image.url }}" alt="" style="width:56px;height:42px;object-fit:cover;border-radius:8px;">
+                                {% elif sec.media_type == 'video_url' or sec.media_type == 'video_file' %}
+                                <div style="width:56px;height:42px;background:#1e293b;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#818cf8;">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                {% else %}
+                                <div style="width:56px;height:42px;background:#1e293b;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#475569;">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td class="fw-bold">{{ sec.title|default:"—" }}</td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary">{{ sec.get_media_position_display }}</span>
+                            </td>
+                            <td class="text-center">{{ sec.order }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'admin_panel:footer_section_edit' page_type sec.pk %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:footer_section_delete' page_type sec.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fas fa-file-alt fa-2x mb-3 d-block"></i>
+                                No sections yet. <a href="{% url 'admin_panel:footer_section_add' page_type %}">Add the first one.</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

@@ -1,0 +1,242 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page.meta_title|default:"Financial Audit Services"|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:page.hero_subtitle|default:"Thorough financial audits for government entities, nonprofits, and businesses. Delivering reliable, compliant audit opinions."|truncatechars:170 }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/services.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- ==========================================
+     HERO SECTION - FINANCIAL AUDIT
+     ========================================== -->
+<section class="page-hero">
+    
+    {% include 'partials/_navbar.html' %}
+    
+    <div class="page-hero-bg">
+        {% if page.hero_image %}
+            <img src="{{ page.hero_image.url }}" alt="Financial Audit Services">
+        {% endif %}
+        <div class="page-hero-overlay"></div>
+    </div>
+    
+    <div class="container">
+        <div class="page-hero-content">
+            <p class="page-hero-subtitle">{{ page.hero_subtitle }}</p>
+            <h1 class="page-hero-title">{{ page.hero_title|safe }}</h1>
+            <p class="page-hero-tagline">{{ page.hero_tagline }}</p>
+            <p class="page-hero-desc">{{ page.hero_description }}</p>
+            <div class="page-hero-buttons">
+                <a href="{{ page.hero_button_link }}" class="btn btn-white">{{ page.hero_button_text }} <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     OVERVIEW SECTION
+     ========================================== -->
+<section class="section overview-section">
+    <div class="container">
+        <div class="overview-grid">
+            <div class="overview-content">
+                <p class="section-subtitle">{{ page.overview_subtitle }}</p>
+                <h2 class="section-title-left">{{ page.overview_title }}</h2>
+                <p>{{ page.overview_paragraph1 }}</p>
+                <p>{{ page.overview_paragraph2 }}</p>
+            </div>
+            <div class="overview-image">
+                {% if page.overview_image %}
+                    <img src="{{ page.overview_image.url }}" alt="Financial Audit Overview">
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     WHAT WE DO SECTION
+     ========================================== -->
+<section class="section section-light services-detail-section">
+    <div class="container">
+        <div class="section-header">
+            <p class="section-subtitle">{{ page.services_subtitle }}</p>
+            <h2 class="section-title">{{ page.services_title }}</h2>
+        </div>
+        
+        <div class="services-detail-grid">
+            {% for card in service_cards %}
+            <div class="service-detail-card">
+                <div class="service-detail-icon">
+                    <i class="{{ card.icon }}"></i>
+                </div>
+                <h3>{{ card.title }}</h3>
+                <p>{{ card.description }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <p class="services-detail-note">{{ page.services_tagline }}</p>
+    </div>
+</section>
+
+<!-- ==========================================
+     WHY CHOOSE US SECTION
+     ========================================== -->
+<section class="section why-choose-page-section">
+    <div class="container">
+        <div class="why-choose-page-grid">
+            <div class="why-choose-page-content">
+                <p class="section-subtitle">{{ page.why_choose_subtitle }}</p>
+                <h2 class="section-title-left">{{ page.why_choose_title }}</h2>
+                
+                <div class="why-choose-page-points">
+                    {% for point in why_choose_points %}
+                    <div class="why-point">
+                        <div class="why-point-icon">
+                            <i class="{{ point.icon }}"></i>
+                        </div>
+                        <div class="why-point-text">
+                            <h4>{{ point.title }}</h4>
+                            <p>{{ point.description }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <p class="why-choose-tagline">{{ page.why_choose_tagline }}</p>
+            </div>
+            
+            <div class="why-choose-page-image">
+                {% if page.why_choose_image %}
+                    <img src="{{ page.why_choose_image.url }}" alt="Why Choose Us">
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     OUR PROCESS SECTION
+     ========================================== -->
+<section class="section process-section">
+    <div class="container">
+        <div class="section-header">
+            <p class="section-subtitle">{{ page.process_subtitle }}</p>
+            <h2 class="section-title">{{ page.process_title }}</h2>
+        </div>
+        
+        <div class="process-timeline">
+            {% for step in process_steps %}
+            <div class="process-step">
+                <div class="process-number">{{ step.step_number }}</div>
+                <div class="process-content">
+                    <h3>{{ step.title }}</h3>
+                    <p>{{ step.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <p class="process-note">{{ page.process_tagline }}</p>
+    </div>
+</section>
+
+<!-- ==========================================
+     VALUE BEYOND COMPLIANCE SECTION
+     ========================================== -->
+<section class="section section-light value-section">
+    <div class="container">
+        <div class="value-grid">
+            <div class="value-image">
+                {% if page.value_image %}
+                    <img src="{{ page.value_image.url }}" alt="Value Beyond Compliance">
+                {% endif %}
+            </div>
+            
+            <div class="value-content">
+                <p class="section-subtitle">{{ page.value_subtitle }}</p>
+                <h2 class="section-title-left">{{ page.value_title }}</h2>
+                <p>{{ page.value_intro_text }}</p>
+                
+                <ul class="value-list">
+                    {% for point in value_points %}
+                    <li><i class="fas fa-check-circle"></i> {{ point.text }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     FAQ SECTION
+     ========================================== -->
+<section class="section faq-section">
+    <div class="container">
+        <div class="section-header">
+            <p class="section-subtitle">{{ page.faq_subtitle }}</p>
+            <h2 class="section-title">{{ page.faq_title }}</h2>
+        </div>
+        
+        <div class="faq-list">
+            {% for faq in faqs %}
+            <div class="faq-item">
+                <div class="faq-question">
+                    <h3>{{ faq.question }}</h3>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>{{ faq.answer }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     CTA SECTION
+     ========================================== -->
+<section class="section cta-section" id="contact">
+    <div class="container">
+        <div class="cta-content">
+            <h2>{{ page.cta_title }}</h2>
+            <p>{{ page.cta_description }}</p>
+            <div class="cta-buttons">
+                <a href="{{ page.cta_button1_link }}" class="btn btn-white">{{ page.cta_button1_text }} <i class="fas fa-arrow-right"></i></a>
+                <a href="{{ page.cta_button2_link }}" class="btn btn-outline-white">{{ page.cta_button2_text }}</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     FAQ ACCORDION SCRIPT
+     ========================================== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const faqItems = document.querySelectorAll('.faq-item');
+    
+    faqItems.forEach(item => {
+        const question = item.querySelector('.faq-question');
+        
+        question.addEventListener('click', () => {
+            // Close other open items
+            faqItems.forEach(otherItem => {
+                if (otherItem !== item && otherItem.classList.contains('active')) {
+                    otherItem.classList.remove('active');
+                }
+            });
+            
+            // Toggle current item
+            item.classList.toggle('active');
+        });
+    });
+});
+</script>
+
+{% endblock %}

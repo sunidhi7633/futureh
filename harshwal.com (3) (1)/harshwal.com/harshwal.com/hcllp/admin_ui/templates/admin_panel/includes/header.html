@@ -1,0 +1,42 @@
+{% load static %}
+<header class="admin-header">
+    <div class="header-left">
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Open menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="page-title">
+            <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+            <p>{% block page_subtitle %}Welcome back.{% endblock %}</p>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <div class="global-search">
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="global-search" placeholder="Search anything... (Ctrl+K)" autocomplete="off">
+                <span class="search-shortcut">Ctrl K</span>
+                <div class="search-results" id="search-results"></div>
+            </div>
+        </div>
+
+        <div class="user-menu">
+            <button class="user-btn" type="button" id="userMenuBtn">
+                <div class="avatar">
+                    <div class="avatar-initials">{{ request.user.username|default:"A"|slice:":1"|upper }}</div>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">{{ request.user.username|default:"Admin" }}</span>
+                    <span class="user-role">{% if request.user.is_superuser %}Super Admin{% else %}Staff{% endif %}</span>
+                </div>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="user-dropdown" id="userDropdown">
+                <a href="{% url 'admin_panel:logout' %}">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+

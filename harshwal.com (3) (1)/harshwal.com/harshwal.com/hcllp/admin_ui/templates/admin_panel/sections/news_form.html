@@ -1,0 +1,143 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-newspaper me-2"></i> {{ page_title }}</h2>
+            <p>Fill in the article details below. Image is optional but recommended for grid display.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-outline-light" href="{% url 'admin_panel:news_list' %}">
+                <i class="fas fa-arrow-left me-1"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <!-- Current image preview -->
+        {% if article and article.image %}
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <label class="form-label fw-bold small text-muted text-uppercase">Current Image</label>
+                <div class="mt-2">
+                    <img src="{{ article.image.url }}" alt="{{ article.title }}"
+                         style="max-height:180px;border-radius:12px;object-fit:cover;max-width:100%;">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Main fields -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-file-alt me-2 text-primary"></i>Article Details</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Title *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small">Publication Date</label>
+                        {{ form.date }}
+                        {% if form.date.errors %}<div class="text-danger small mt-1">{{ form.date.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small">Display Order</label>
+                        {{ form.order }}
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end pb-1">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label fw-bold" for="{{ form.is_active.id_for_label }}">Active (visible on site)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-align-left me-2 text-primary"></i>Content</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Short Description * <span class="text-muted fw-normal">(shown on grid card)</span></label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Full Article Body <span class="text-muted fw-normal">(optional — shown on detail page)</span></label>
+                    {{ form.content }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Media & Link -->
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-photo-video me-2 text-primary"></i>Media & Link</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Cover Image</label>
+                    {{ form.image }}
+                    <div class="form-text">Recommended: 800×500px or wider. JPG / PNG / WebP.</div>
+                    {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Image Alt Text <span class="text-muted fw-normal">(for screen readers &amp; Google Image Search)</span></label>
+                    {{ form.image_alt }}
+                    <div class="form-text">Describe the image in plain language, e.g. "Tax experts reviewing financial documents at Harshwal & Company LLP".</div>
+                    {% if form.image_alt.errors %}<div class="text-danger small mt-1">{{ form.image_alt.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">External Link <span class="text-muted fw-normal">(optional — overrides detail page)</span></label>
+                    {{ form.link }}
+                    <div class="form-text">If set, clicking the card opens this URL instead of the detail page.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEO Settings -->
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-2"><i class="fas fa-search me-2 text-primary"></i>SEO Settings</h5>
+                <p class="text-muted small mb-4">Controls what Google shows in search results for this article. Leave blank to use the article title and description.</p>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Meta Title <span class="text-muted fw-normal">(max 45 chars — "| Harshwal & Company LLP" is appended automatically)</span></label>
+                    {{ form.meta_title }}
+                    {% if form.meta_title.errors %}<div class="text-danger small mt-1">{{ form.meta_title.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Meta Description <span class="text-muted fw-normal">(max 170 chars)</span></label>
+                    {{ form.meta_description }}
+                    {% if form.meta_description.errors %}<div class="text-danger small mt-1">{{ form.meta_description.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-gradient px-5">
+                <i class="fas fa-save me-2"></i> Save Article
+            </button>
+            <a href="{% url 'admin_panel:news_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{{ form.media }}
+{% endblock %}

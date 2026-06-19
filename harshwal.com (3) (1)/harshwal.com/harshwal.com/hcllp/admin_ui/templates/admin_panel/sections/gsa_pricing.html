@@ -1,0 +1,181 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}GSA Contract Table{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-table me-2"></i> Contract Table & Period</h2>
+            <p>Manage the contract period text and the dynamic pricing matrix (labor categories × contract years).</p>
+        </div>
+    </div>
+
+    <!-- ── Contract Period ── -->
+    <div class="form-card mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3"><i class="fas fa-calendar-alt me-2 text-primary"></i>Contract Period</h5>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_period">
+                <div class="d-flex gap-3 align-items-end flex-wrap">
+                    <div class="flex-grow-1">
+                        <label class="form-label fw-bold small">Period Text</label>
+                        <input type="text" name="period_text" class="form-control"
+                               value="{{ period.period_text|default:'Contract Period: July 3, 2023 through July 2, 2028' }}">
+                    </div>
+                    <button type="submit" class="btn btn-gradient">
+                        <i class="fas fa-save me-1"></i> Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Add Row / Add Column ── -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="form-card h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-plus-circle me-2 text-success"></i>Add Labor Category (Row)</h5>
+                    <form method="post" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_row">
+                        <input type="text" name="labor_category" placeholder="e.g., Partner" class="form-control" required>
+                        <button type="submit" class="btn btn-success text-nowrap">+ Add Row</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-card h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-plus-circle me-2 text-info"></i>Add Year Column</h5>
+                    <form method="post" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_column">
+                        <input type="text" name="year_label" placeholder="e.g., 07/03/23 to 07/02/24" class="form-control" required>
+                        <button type="submit" class="btn btn-info text-nowrap">+ Add Column</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden delete forms (outside the pricing form to avoid nesting) -->
+    {% for col in columns %}
+    <form id="del-col-{{ col.pk }}" method="post" style="display:none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_column">
+        <input type="hidden" name="col_id" value="{{ col.pk }}">
+    </form>
+    {% endfor %}
+    {% for row_data in matrix %}
+    <form id="del-row-{{ row_data.row.pk }}" method="post" style="display:none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_row">
+        <input type="hidden" name="row_id" value="{{ row_data.row.pk }}">
+    </form>
+    {% endfor %}
+
+    <!-- ── Pricing Matrix ── -->
+    {% if matrix %}
+    <div class="form-card mb-4">
+        <div class="card-body p-0">
+            <div class="px-4 pt-4 pb-2">
+                <h5 class="fw-bold mb-1"><i class="fas fa-dollar-sign me-2 text-warning"></i>Pricing Matrix</h5>
+                <p class="text-muted small mb-0">Edit prices inline and click "Save All Prices". Use the × buttons to delete rows/columns.</p>
+            </div>
+            <form method="post" id="pricing-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_prices">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="min-width:160px;">SIN Codes</th>
+                                <th style="min-width:180px;">Labor Category</th>
+                                {% for col in columns %}
+                                <th class="text-center" style="min-width:140px;">
+                                    <div class="d-flex align-items-center justify-content-center gap-1">
+                                        <span>{{ col.year_label }}</span>
+                                        <button type="button"
+                                                onclick="confirmDeleteCol({{ col.pk }}, '{{ col.year_label|escapejs }}')"
+                                                class="btn btn-danger btn-sm py-0 px-1 ms-1" title="Delete column">
+                                            <i class="fas fa-times" style="font-size:.65rem;"></i>
+                                        </button>
+                                    </div>
+                                </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row_data in matrix %}
+                            <tr>
+                                <td>
+                                    <textarea name="sin_codes_{{ row_data.row.pk }}"
+                                              rows="3"
+                                              placeholder="One code per line&#10;e.g., 541611"
+                                              class="form-control form-control-sm"
+                                              style="width:150px;font-size:.8rem;resize:none;">{{ row_data.row.sin_codes }}</textarea>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <strong>{{ row_data.row.labor_category }}</strong>
+                                        <button type="button"
+                                                onclick="confirmDeleteRow({{ row_data.row.pk }}, '{{ row_data.row.labor_category|escapejs }}')"
+                                                class="btn btn-outline-danger btn-sm py-0 px-1" title="Delete row">
+                                            <i class="fas fa-trash" style="font-size:.65rem;"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                                {% for cell in row_data.cells %}
+                                <td class="text-center">
+                                    <input type="text"
+                                           name="cell_{{ row_data.row.pk }}_{{ cell.col.pk }}"
+                                           value="{{ cell.price }}"
+                                           class="form-control form-control-sm text-center"
+                                           style="width:110px;margin:auto;"
+                                           placeholder="0.00">
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4">
+                    <button type="submit" class="btn btn-gradient px-5">
+                        <i class="fas fa-save me-2"></i> Save All Prices
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="form-card">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="fas fa-table fa-2x mb-3 d-block"></i>
+            No rows or columns yet. Add labor categories and year columns above to build the pricing table.
+        </div>
+    </div>
+    {% endif %}
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmDeleteCol(id, label) {
+    if (confirm('Delete column "' + label + '"?\nAll prices in this column will be permanently removed.')) {
+        document.getElementById('del-col-' + id).submit();
+    }
+}
+function confirmDeleteRow(id, label) {
+    if (confirm('Delete row "' + label + '"?\nAll prices in this row will be permanently removed.')) {
+        document.getElementById('del-row-' + id).submit();
+    }
+}
+</script>
+{% endblock %}

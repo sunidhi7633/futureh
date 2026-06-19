@@ -1,0 +1,100 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page.meta_title|default:"Sage Intacct"|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:page.hero_subtitle|default:"Certified Sage Intacct partner implementing and supporting cloud accounting for nonprofits and government organizations."|truncatechars:170 }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/sage-intacct.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  {% include 'partials/_navbar.html' %}
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div class="hero-breadcrumb">{{ page.hero_breadcrumb }}</div>
+        <h1>{{ page.hero_title }}</h1>
+        <div class="hero-subtitle">{{ page.hero_subtitle|safe }}</div>
+        <a href="{{ page.hero_button_link }}" class="btn-primary">
+          {{ page.hero_button_text }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 1: INTRODUCTION -->
+<section class="screen1-section">
+  <div class="container">
+    <div class="screen1-grid">
+      <div class="screen1-content">
+        <div class="section-label">{{ page.screen1_label }}</div>
+        <h2>{{ page.screen1_title }}</h2>
+        {% if page.screen1_paragraph1 %}<div>{{ page.screen1_paragraph1|safe }}</div>{% endif %}
+        {% if page.screen1_paragraph2 %}<div>{{ page.screen1_paragraph2|safe }}</div>{% endif %}
+      </div>
+      <div class="screen1-image-wrap">
+        {% if page.screen1_image %}
+          <img src="{{ page.screen1_image.url }}" alt="{{ page.screen1_title }}">
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 2: SAGE INTEGRATION SERVICES -->
+<section class="screen2-section">
+  <div class="container">
+    <div class="screen2-grid">
+      <div class="screen2-image-wrap">
+        {% if page.screen2_image %}
+          <img src="{{ page.screen2_image.url }}" alt="{{ page.screen2_title }}">
+        {% endif %}
+      </div>
+      <div class="screen2-content">
+        <div class="section-label">{{ page.screen2_label }}</div>
+        <h2>{{ page.screen2_title }}</h2>
+        {% if page.screen2_paragraph1 %}<div>{{ page.screen2_paragraph1|safe }}</div>{% endif %}
+        {% if page.screen2_paragraph2 %}<div>{{ page.screen2_paragraph2|safe }}</div>{% endif %}
+        {% if page.screen2_paragraph3 %}<div>{{ page.screen2_paragraph3|safe }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 3: SAGE TRAINING & SUPPORT -->
+<section class="screen3-section">
+  <div class="container">
+    <div class="screen3-grid">
+      <div class="screen3-content">
+        <div class="section-label">{{ page.screen3_label }}</div>
+        <h2>{{ page.screen3_title }}</h2>
+        {% if page.screen3_paragraph1 %}<div>{{ page.screen3_paragraph1|safe }}</div>{% endif %}
+        {% if page.screen3_paragraph2 %}<div>{{ page.screen3_paragraph2|safe }}</div>{% endif %}
+      </div>
+      <div class="screen3-image-wrap">
+        {% if page.screen3_image %}
+          <img src="{{ page.screen3_image.url }}" alt="{{ page.screen3_title }}">
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="container">
+    <h2>{{ page.cta_title }}</h2>
+    <div>{{ page.cta_description|safe }}</div>
+    <div class="cta-buttons">
+      <a href="{{ page.cta_button_link }}" class="btn-primary">{{ page.cta_button_text }}</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

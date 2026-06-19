@@ -1,0 +1,525 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_settings.meta_title|default:"Careers at Harshwal"|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ page_settings.meta_description|default:"Join the Harshwal & Company LLP team. Explore career opportunities, our culture, and open positions."|truncatechars:170 }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── HERO ── */
+.careers-hero {
+    position: relative;
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #0b0f1a;
+    overflow: hidden;
+}
+.careers-hero .hero-bg-img,
+.careers-hero .hero-bg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+.careers-hero .hero-bg-iframe {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 177.78vh; height: 100vh;
+    min-width: 100%; min-height: 56.25vw;
+    border: none; z-index: 0; pointer-events: none;
+}
+.careers-hero .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11,15,26,.65);
+    z-index: 1;
+}
+.careers-hero .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 760px;
+    padding: 40px 24px;
+    color: #fff;
+}
+.hero-label {
+    display: inline-block;
+    background: rgba(99,102,241,.2);
+    border: 1px solid rgba(99,102,241,.45);
+    color: #a5b4fc;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+.careers-hero h1 {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: #fff;
+    margin-bottom: 16px;
+}
+.careers-hero .hero-subtitle {
+    font-size: 1.1rem;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+    font-weight: 400;
+}
+.careers-hero .hero-desc {
+    font-size: .95rem;
+    color: #94a3b8;
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto 28px;
+}
+.hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #6366f1;
+    color: #fff;
+    padding: 13px 32px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: .95rem;
+    text-decoration: none;
+}
+.hero-cta:hover { background: #4f46e5; color: #fff; }
+
+/* ── RICH CONTENT SECTIONS ── */
+.rich-section {
+    padding: 72px 0;
+    background: #fff;
+}
+.rich-section:nth-child(even) { background: #f8fafc; }
+.rich-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+}
+.rich-inner.media-right { direction: rtl; }
+.rich-inner.media-right > * { direction: ltr; }
+.rich-inner.no-media { grid-template-columns: 1fr; max-width: 860px; }
+.rich-media { border-radius: 12px; overflow: hidden; }
+.rich-media img { width: 100%; display: block; object-fit: cover; }
+.rich-media iframe,
+.rich-media video { width: 100%; aspect-ratio: 16/9; display: block; border: none; }
+.rich-text-title { font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 800; color: #0f172a; margin: 0 0 8px; }
+.rich-text-subtitle { font-size: 1rem; color: #6366f1; font-weight: 600; margin: 0 0 18px; }
+.rich-text-body { color: #475569; font-size: .95rem; line-height: 1.75; }
+.rich-text-body ul, .rich-text-body ol { padding-left: 20px; }
+.rich-text-body li { margin-bottom: 6px; }
+.rich-text-body p { margin: 0 0 10px; }
+@media (max-width: 768px) {
+    .rich-inner, .rich-inner.media-right { grid-template-columns: 1fr; direction: ltr; gap: 28px; }
+}
+
+/* ── WHY WORK WITH US ── */
+.why-section {
+    padding: 80px 0;
+    background: #fff;
+}
+.why-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+.why-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 28px 22px;
+    text-align: center;
+}
+.why-icon {
+    width: 52px; height: 52px;
+    background: #eef2ff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+}
+.why-icon i { font-size: 1.3rem; color: #6366f1; }
+.why-card h3 {
+    font-size: .95rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px;
+}
+.why-card p {
+    font-size: .83rem;
+    color: #64748b;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ── OPEN POSITIONS ── */
+.jobs-section {
+    padding: 80px 0;
+    background: #f1f5f9;
+}
+.jobs-section-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+.jobs-list { display: flex; flex-direction: column; gap: 28px; margin-top: 48px; }
+.job-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 32px 36px;
+}
+.job-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+.job-thumb {
+    width: 80px; height: 80px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.job-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.job-thumb i { font-size: 1.6rem; color: #94a3b8; }
+.job-meta { flex: 1; }
+.job-badge {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #6366f1;
+    background: #eef2ff;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+.job-meta h3 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+}
+.job-section-label {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #6366f1;
+    margin: 18px 0 8px;
+}
+.job-rich-content { color: #475569; font-size: .92rem; line-height: 1.7; }
+.job-rich-content ul, .job-rich-content ol { padding-left: 20px; margin: 0; }
+.job-rich-content li { margin-bottom: 4px; }
+.job-rich-content p { margin: 0 0 6px; }
+.apply-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #6366f1;
+    color: #fff;
+    padding: 11px 28px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: .9rem;
+    text-decoration: none;
+    margin-top: 20px;
+}
+.apply-btn:hover { background: #4f46e5; color: #fff; }
+
+/* ── CONTACT CTA ── */
+.career-cta-section {
+    position: relative;
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #0f172a;
+    overflow: hidden;
+}
+.career-cta-section .cta-bg-img,
+.career-cta-section .cta-bg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+.career-cta-section .cta-bg-iframe {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 177.78vh; height: 100vh;
+    min-width: 100%; min-height: 56.25vw;
+    border: none; z-index: 0; pointer-events: none;
+}
+.career-cta-section .cta-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11,15,26,.72);
+    z-index: 1;
+}
+.career-cta-section .cta-body {
+    position: relative;
+    z-index: 2;
+    padding: 60px 24px;
+    max-width: 680px;
+}
+.career-cta-section h2 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 16px;
+}
+.career-cta-section p {
+    font-size: 1rem;
+    color: rgba(255,255,255,.78);
+    margin-bottom: 32px;
+    line-height: 1.7;
+}
+.cta-contact-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #6366f1;
+    color: #fff;
+    padding: 14px 38px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+}
+.cta-contact-btn:hover { background: #4f46e5; color: #fff; }
+
+/* ── SHARED ── */
+.section-eyebrow {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #6366f1;
+    margin-bottom: 10px;
+}
+.section-title {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 10px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 960px) {
+    .life-grid { grid-template-columns: repeat(2, 1fr); }
+    .why-grid  { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .life-grid { grid-template-columns: 1fr; }
+    .why-grid  { grid-template-columns: 1fr; }
+    .job-card  { padding: 22px 20px; }
+    .job-card-top { flex-direction: column; }
+    .careers-hero { min-height: 60vh; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{% include 'partials/_navbar.html' %}
+
+<!-- HERO -->
+<section class="careers-hero">
+    {% if settings %}
+        {% if settings.hero_media_type == 'video' %}
+            {% if settings.hero_video_file %}
+                <video autoplay muted loop playsinline class="hero-bg-video"
+                       {% if settings.hero_image %}poster="{{ settings.hero_image.url }}"{% endif %}>
+                    <source src="{{ settings.hero_video_file.url }}" type="video/mp4">
+                </video>
+            {% elif settings.hero_video_url %}
+                <iframe src="{{ settings.hero_video_url }}?autoplay=1&mute=1&loop=1&controls=0&playlist=1"
+                        class="hero-bg-iframe" allow="autoplay; encrypted-media"></iframe>
+            {% endif %}
+        {% else %}
+            {% if settings.hero_image %}
+                <img src="{{ settings.hero_image.url }}" alt="{{ settings.hero_title|default:'Careers at Harshwal' }}" class="hero-bg-img">
+            {% endif %}
+        {% endif %}
+    {% endif %}
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <span class="hero-label">Join Our Team</span>
+        <h1>{% if settings %}{{ settings.hero_title }}{% else %}Career Opportunities at Harshwal{% endif %}</h1>
+        {% if settings and settings.hero_subtitle %}
+        <p class="hero-subtitle">{{ settings.hero_subtitle }}</p>
+        {% endif %}
+        {% if settings and settings.hero_description %}
+        <div class="hero-desc">{{ settings.hero_description|linebreaks }}</div>
+        {% endif %}
+        {% if jobs %}
+        <a href="#open-positions" class="hero-cta">
+            <i class="fas fa-arrow-down"></i> View Open Positions
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+
+<!-- RICH CONTENT SECTIONS -->
+{% for section in rich_sections %}
+<section class="rich-section">
+    <div class="rich-inner {% if section.media_type == 'none' or not section.image and section.media_type == 'image' %}no-media{% elif section.media_position == 'right' %}media-right{% endif %}">
+        {% if section.media_type != 'none' %}
+        <div class="rich-media">
+            {% if section.media_type == 'image' and section.image %}
+                <img src="{{ section.image.url }}" alt="{{ section.image_alt|default:section.title }}">
+            {% elif section.media_type == 'video_url' and section.video_url %}
+                <iframe src="{{ section.video_url }}" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+            {% elif section.media_type == 'video_file' and section.video_file %}
+                <video controls>
+                    <source src="{{ section.video_file.url }}" type="video/mp4">
+                </video>
+            {% endif %}
+        </div>
+        {% endif %}
+        <div class="rich-text">
+            {% if section.title %}<h2 class="rich-text-title">{{ section.title }}</h2>{% endif %}
+            {% if section.subtitle %}<p class="rich-text-subtitle">{{ section.subtitle }}</p>{% endif %}
+            {% if section.content %}<div class="rich-text-body">{{ section.content|safe }}</div>{% endif %}
+        </div>
+    </div>
+</section>
+{% endfor %}
+
+
+<!-- WHY WORK WITH US -->
+{% if why_items %}
+<section class="why-section">
+    <div class="section-header">
+        <span class="section-eyebrow">Our Culture</span>
+        <h2>Why Work With Us?</h2>
+        <div class="section-divider"></div>
+    </div>
+    <div class="why-grid">
+        {% for item in why_items %}
+        <div class="why-card">
+            <div class="why-icon">
+                <i class="{% if item.icon %}{{ item.icon }}{% else %}fas fa-star{% endif %}"></i>
+            </div>
+            <h3>{{ item.title }}</h3>
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+
+<!-- OPEN POSITIONS -->
+{% if jobs %}
+<section class="jobs-section" id="open-positions">
+    <div class="jobs-section-inner">
+        <div class="section-header" style="text-align:left; margin-bottom:0;">
+            <span class="section-eyebrow">Opportunities</span>
+            <h2 class="section-title">Open Positions</h2>
+        </div>
+        <div class="jobs-list">
+            {% for job in jobs %}
+            <div class="job-card">
+                <div class="job-card-top">
+                    <div class="job-thumb">
+                        {% if job.image %}
+                        <img src="{{ job.image.url }}" alt="{{ job.image_alt|default:job.title }}">
+                        {% else %}
+                        <i class="fas fa-briefcase"></i>
+                        {% endif %}
+                    </div>
+                    <div class="job-meta">
+                        <span class="job-badge">Now Hiring</span>
+                        <h3>{{ job.title }}</h3>
+                    </div>
+                </div>
+                <p class="job-section-label">Qualifications</p>
+                <div class="job-rich-content">{{ job.qualifications|safe }}</div>
+                <p class="job-section-label">Requirements</p>
+                <div class="job-rich-content">{{ job.requirements|safe }}</div>
+                <a href="mailto:info@harshwal.com?subject=Application for {{ job.title|urlencode }}" class="apply-btn">
+                    <i class="fas fa-paper-plane"></i> Apply Now
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- CONTACT CTA -->
+{% if settings and settings.contact_title %}
+<section class="career-cta-section">
+    {% if settings.contact_bg_media_type == 'video' %}
+        {% if settings.contact_bg_video_file %}
+            <video autoplay muted loop playsinline class="cta-bg-video"
+                   {% if settings.contact_bg_image %}poster="{{ settings.contact_bg_image.url }}"{% endif %}>
+                <source src="{{ settings.contact_bg_video_file.url }}" type="video/mp4">
+            </video>
+        {% elif settings.contact_bg_video_url %}
+            <iframe src="{{ settings.contact_bg_video_url }}?autoplay=1&mute=1&loop=1&controls=0&playlist=1"
+                    class="cta-bg-iframe" allow="autoplay; encrypted-media"></iframe>
+        {% endif %}
+    {% else %}
+        {% if settings.contact_bg_image %}
+            <img src="{{ settings.contact_bg_image.url }}" alt="{{ settings.contact_title|default:'Careers at Harshwal & Company LLP' }}" class="cta-bg-img">
+        {% endif %}
+    {% endif %}
+    <div class="cta-overlay"></div>
+    <div class="cta-body">
+        <h2>{{ settings.contact_title }}</h2>
+        {% if settings.contact_subtitle %}
+        <p>{{ settings.contact_subtitle }}</p>
+        {% endif %}
+        <a href="{% url 'contact_page' %}" class="cta-contact-btn">
+            <i class="fas fa-envelope"></i> Contact Us
+        </a>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+    anchor.addEventListener('click', function (e) {
+        var target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+});
+</script>
+{% endblock %}

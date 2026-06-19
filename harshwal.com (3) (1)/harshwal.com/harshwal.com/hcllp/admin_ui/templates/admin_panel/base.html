@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/jpeg" href="{% static 'images/icon-logo.jpg' %}">
+    <title>Admin Panel | {% block title %}Dashboard{% endblock %}</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'admin_panel/css/admin-style.css' %}">
+    <link rel="stylesheet" href="{% static 'admin_panel/css/sidebar.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<style>
+.sidebar-logo-img {
+    max-width: 150px;   /* control width */
+    height: auto;       /* keep aspect ratio */
+    display: block;
+    margin: 0 auto;     /* center it */
+}
+</style>
+<body data-search-url="{% url 'admin_panel:search_index' %}">
+    <div class="admin-wrapper">
+        {% include 'admin_panel/includes/sidebar.html' %}
+
+        <div class="main-content">
+            {% include 'admin_panel/includes/header.html' %}
+            <main class="content-wrapper">
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }} mb-3">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'admin_panel/js/admin-main.js' %}"></script>
+    <script src="{% static 'admin_panel/js/live-search.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

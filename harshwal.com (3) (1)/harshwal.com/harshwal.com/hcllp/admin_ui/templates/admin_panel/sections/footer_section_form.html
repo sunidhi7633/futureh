@@ -1,0 +1,147 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-file-alt me-2"></i> {{ page_title }}</h2>
+            <p>Add a title, optional media, and rich body content for this section.</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'admin_panel:footer_section_list' page_type %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Back to Sections
+            </a>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {{ form.media }}
+
+        <!-- Title -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-heading me-2 text-primary"></i>Section Title</h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Title</label>
+                    {{ form.title }}
+                    <div class="form-text">Displayed as a heading above the content. Leave blank to skip.</div>
+                    {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Media -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-photo-video me-2 text-primary"></i>Media</h5>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Media Type</label>
+                        {{ form.media_type }}
+                        {% if form.media_type.errors %}<div class="text-danger small mt-1">{{ form.media_type.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div id="fp-sec-position-wrap" class="col-md-6" style="display:none;">
+                        <label class="form-label fw-bold small">Media Position</label>
+                        {{ form.media_position }}
+                        {% if form.media_position.errors %}<div class="text-danger small mt-1">{{ form.media_position.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div id="fp-sec-image-wrap" class="mb-3" style="display:none;">
+                    <label class="form-label fw-bold small">Image</label>
+                    {% if section and section.image %}
+                    <div class="mb-2">
+                        <img src="{{ section.image.url }}" alt="{{ section.image_alt|default:'' }}" style="max-height:130px;border-radius:10px;object-fit:cover;max-width:220px;">
+                    </div>
+                    {% endif %}
+                    {{ form.image }}
+                    {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>{% endif %}
+                    <div class="mt-2">
+                        <label class="form-label fw-bold small">Image Alt Text <span class="text-muted fw-normal">(for SEO &amp; accessibility)</span></label>
+                        {{ form.image_alt }}
+                        {% if form.image_alt.errors %}<div class="text-danger small mt-1">{{ form.image_alt.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div id="fp-sec-video-url-wrap" class="mb-3" style="display:none;">
+                    <label class="form-label fw-bold small">Video Embed URL</label>
+                    {{ form.video_url }}
+                    <div class="form-text">e.g. https://www.youtube.com/embed/VIDEO_ID</div>
+                    {% if form.video_url.errors %}<div class="text-danger small mt-1">{{ form.video_url.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div id="fp-sec-video-file-wrap" class="mb-3" style="display:none;">
+                    <label class="form-label fw-bold small">Video File (MP4)</label>
+                    {% if section and section.video_file %}
+                    <div class="mb-2 text-muted small">Current: {{ section.video_file.name }}</div>
+                    {% endif %}
+                    {{ form.video_file }}
+                    {% if form.video_file.errors %}<div class="text-danger small mt-1">{{ form.video_file.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div id="fp-sec-video-title-wrap" class="mb-3" style="display:none;">
+                    <label class="form-label fw-bold small">Video Title <span class="text-muted fw-normal">(for screen readers)</span></label>
+                    {{ form.video_title }}
+                    <div class="form-text">Describes the video for screen readers (title= on the iframe/video element).</div>
+                    {% if form.video_title.errors %}<div class="text-danger small mt-1">{{ form.video_title.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Order -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="fas fa-sort me-2 text-primary"></i>Display Order</h5>
+                <div style="max-width:200px;">
+                    <label class="form-label fw-bold small">Order</label>
+                    {{ form.order }}
+                    <div class="form-text">Lower number = shown first.</div>
+                    {% if form.order.errors %}<div class="text-danger small mt-1">{{ form.order.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Body Content (CKEditor) -->
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-align-left me-2 text-primary"></i>Body Content</h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Content</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-gradient px-5">
+            <i class="fas fa-save me-2"></i> Save Section
+        </button>
+    </form>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{{ form.media }}
+<script>
+(function () {
+    var sel = document.getElementById('id_footer_sec_media_type');
+    var posWrap = document.getElementById('fp-sec-position-wrap');
+    function toggle() {
+        var v = sel ? sel.value : 'none';
+        var isVideo = (v === 'video_url' || v === 'video_file');
+        document.getElementById('fp-sec-image-wrap').style.display       = (v === 'image')      ? '' : 'none';
+        document.getElementById('fp-sec-video-url-wrap').style.display   = (v === 'video_url')  ? '' : 'none';
+        document.getElementById('fp-sec-video-file-wrap').style.display  = (v === 'video_file') ? '' : 'none';
+        document.getElementById('fp-sec-video-title-wrap').style.display = isVideo              ? '' : 'none';
+        if (posWrap) posWrap.style.display = (v !== 'none') ? '' : 'none';
+    }
+    if (sel) { sel.addEventListener('change', toggle); toggle(); }
+})();
+</script>
+{% endblock %}

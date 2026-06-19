@@ -1,0 +1,420 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Homepage UI Sample | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}Sample homepage concept for Harshwal & Company LLP with a blue domain-focused service coin animation for auditing, consulting, assurance, and Tax IT.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home-sample-ui.css' %}">
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/hero-carousel.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="sample-home sample-scroll-site">
+
+    <div id="sample-scroll-prog" aria-hidden="true"></div>
+
+    {% include 'partials/_navbar.html' %}
+
+    <!-- ══════════════════════════════════════════
+         1. HERO SECTION (animated carousel) — driven by JSON slides
+         ══════════════════════════════════════════ -->
+    <section class="sample-scroll-hero hero-carousel-section" data-scroll-scene="dark">
+      {# Hero background pictures — one per slide. Each slide can have its own uploaded image; falls back to the static rotation otherwise. #}
+      {% for slide in slides %}
+        {% with idx=forloop.counter0 %}
+        <picture class="hero-main-media{% if forloop.first %} is-active{% endif %}" data-hero-media data-hero-bg="{{ idx }}">
+          {% if slide.image and slide.image.url %}
+            <img src="{{ slide.image.url }}" width="1600" height="913" alt="{{ slide.image_alt|default:slide.title }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+          {% else %}
+            {% if idx == 0 %}
+              <source srcset="{% static 'images/hero-main.webp' %}" type="image/webp">
+              <img src="{% static 'images/hero-main.jpg' %}" width="1600" height="913" alt="{{ slide.title|default:'Hero background' }}" fetchpriority="high" decoding="async">
+            {% elif idx == 1 %}
+              <source srcset="{% static 'images/hero-mission.webp' %}" type="image/webp">
+              <img src="{% static 'images/hero-mission.jpg' %}" width="1595" height="913" alt="{{ slide.title|default:'Hero background' }}" loading="lazy" decoding="async">
+            {% elif idx == 2 %}
+              <source srcset="{% static 'images/hero-partnership.webp' %}" type="image/webp">
+              <img src="{% static 'images/hero-partnership.jpg' %}" width="1595" height="913" alt="{{ slide.title|default:'Hero background' }}" loading="lazy" decoding="async">
+            {% else %}
+              <img src="{% static 'images/hero-technology.jpg' %}" width="1600" height="913" alt="{{ slide.title|default:'Hero background' }}" loading="lazy" decoding="async">
+            {% endif %}
+          {% endif %}
+        </picture>
+        {% endwith %}
+      {% endfor %}
+      <div class="hero-image-overlay" aria-hidden="true"></div>
+      <div class="hero-carousel" id="hero-carousel" aria-label="Featured Harshwal & Company LLP service highlights" tabindex="0">
+        <div class="hero-carousel-slides">
+          {% for slide in slides %}
+          <section class="hero-slide{% if forloop.first %} is-active{% endif %}" data-slide="{{ forloop.counter0 }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+            <header class="hero-slide-content">
+              {% if slide.category %}
+              <span class="hero-eyebrow" style="display:inline-block;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#67e8f9;font-weight:700;margin-bottom:14px;">{{ slide.category }}</span>
+              {% endif %}
+              <h1><span class="hero-focus">{{ slide.tagline }}</span></h1>
+              <p class="hero-tagline">{{ slide.description }}</p>
+              {% if slide.button_text or slide.button2_text %}
+              <div class="hero-cta-row" style="display:flex;flex-wrap:wrap;gap:14px;margin-top:26px;justify-content:center;">
+                {% if slide.button_text %}
+                <a class="sample-btn sample-btn-primary js-open-services-menu" href="{{ slide.button_link|default:'#' }}">{{ slide.button_text }} <i class="fas fa-arrow-right"></i></a>
+                {% endif %}
+                {% if slide.button2_text %}
+                <a class="sample-btn sample-btn-secondary js-open-services-menu" href="{{ slide.button2_link|default:'#' }}">{{ slide.button2_text }}</a>
+                {% endif %}
+              </div>
+              {% endif %}
+            </header>
+          </section>
+          {% endfor %}
+        </div>
+        <!-- Carousel Controls -->
+        <nav class="hero-carousel-nav" aria-label="Hero navigation">
+          <button class="carousel-btn carousel-prev" aria-label="Previous Slide" tabindex="0">&#10094;</button>
+          <button class="carousel-btn carousel-next" aria-label="Next Slide" tabindex="0">&#10095;</button>
+          <div class="carousel-dots" role="tablist">
+            {% for slide in slides %}
+            <button class="carousel-dot{% if forloop.first %} is-active{% endif %}" data-dot="{{ forloop.counter0 }}" aria-label="Show {{ slide.category|default:slide.title }}" role="tab"></button>
+            {% endfor %}
+          </div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         2. STATS SECTION
+         ══════════════════════════════════════════ -->
+    <section class="scroll-metrics" aria-label="Company statistics">
+        <div class="sample-section-inner scroll-metrics-grid">
+            {% if stats %}
+                {% for stat in stats %}
+                <div class="scroll-metric-card" data-reveal>
+                    <span>{{ stat.number }}</span>
+                    <p>{{ stat.label }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="scroll-metric-card" data-reveal><span data-count="20">0</span><p>Years of excellence</p></div>
+                <div class="scroll-metric-card" data-reveal style="--rv-delay:.10s"><span data-count="400">0</span><p>Clients supported</p></div>
+                <div class="scroll-metric-card" data-reveal style="--rv-delay:.20s"><span>CPA</span><p>Led advisory team</p></div>
+                <div class="scroll-metric-card" data-reveal style="--rv-delay:.30s"><span data-count="50">0</span><p>Audit &amp; compliance specialists</p></div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         3. ABOUT SECTION
+         ══════════════════════════════════════════ -->
+    {% if about %}
+    <section class="scroll-story" id="sample-scroll-about" data-scroll-scene="light">
+        <div class="sample-section-inner">
+            <div class="about-title-row">
+                <h2 class="about-full-heading">{{ about_title_1 }}</h2>
+                {% if about_title_2 %}<p class="about-title-subheading">{{ about_title_2 }}</p>{% endif %}
+            </div>
+            <div class="scroll-story-grid" style="margin-top:36px;">
+                <aside class="scroll-sticky-copy" data-reveal>
+                    {% if about.subheading %}
+                    <p style="font-size:18px;font-weight:600;color:#0f172a;font-style:italic;line-height:1.55;margin:0 0 24px;padding-left:18px;border-left:4px solid #0ea5e9;">
+                        {{ about.subheading }}
+                    </p>
+                    {% endif %}
+                    <div class="about-description-body" style="color:#1e293b;font-size:17px;line-height:1.75;margin-top:0;">
+                        {{ about.description|safe }}
+                    </div>
+                    {% if about.button_text %}
+                    <div style="margin-top:28px;">
+                        <a class="sample-btn sample-btn-primary" href="{{ about.button_link }}">
+                            {{ about.button_text }} <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    {% endif %}
+                </aside>
+                <div class="about-image-col" data-reveal style="--rv-delay:.12s">
+                    {% if about_image_url %}
+                    <div style="border-radius:34px;overflow:hidden;box-shadow:0 28px 80px rgba(15,23,42,.14);border:1px solid #dbeafe;">
+                        <img class="about-hero-img" src="{{ about_image_url }}" alt="Harshwal &amp; Company">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ══════════════════════════════════════════
+         4. SERVICES SECTION
+         ══════════════════════════════════════════ -->
+    {% if services %}
+    <section class="scroll-services" id="sample-services" data-scroll-scene="blue">
+        <div class="sample-section-inner">
+            <div class="scroll-section-head" data-reveal>
+                <h2>{% if service_section.title %}{{ service_section.title }}{% else %}Our Services{% endif %}</h2>
+                <div class="section-title-line"></div>
+                {% if service_section.subheading %}
+                <p style="font-size:18px;color:#475569;max-width:780px;margin:18px auto 0;line-height:1.6;">{{ service_section.subheading }}</p>
+                {% endif %}
+            </div>
+            <div class="scroll-service-runway">
+                {% for service in services %}
+                <article class="scroll-service-tile" data-reveal>
+                    <i class="{{ service.icon }}"></i>
+                    <h3>{{ service.title }}</h3>
+                    <p class="tile-desc">{{ service.description }}</p>
+                    <div class="tile-extra">
+                        {% if service.tagline %}
+                        <p class="tile-tagline">{{ service.tagline }}</p>
+                        {% endif %}
+                        {% if service.details %}
+                        <ul class="tile-details">
+                            {% for detail in service.details %}
+                            <li><i class="fas fa-check tile-detail-icon"></i> {{ detail }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                    <button class="sample-read-more tile-toggle" type="button">
+                        <span class="btn-label">View Services</span> <i class="fas fa-chevron-right"></i>
+                    </button>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ══════════════════════════════════════════
+         5. WHY CHOOSE US SECTION
+         ══════════════════════════════════════════ -->
+    {% if why_choose %}
+    <section class="scroll-blue-band" data-scroll-scene="dark">
+        <div class="sample-section-inner scroll-workflow">
+            <div class="scroll-section-head light" data-reveal>
+                <h2>{{ why_choose.title }}</h2>
+                {% if why_choose.description %}
+                <p>{{ why_choose.description }}</p>
+                {% endif %}
+            </div>
+            <div class="scroll-timeline">
+                {% if why_choose.point1_title %}
+                <article data-reveal>
+                    <span></span>
+                    <strong>{{ why_choose.point1_title }}</strong>
+                    <p>{{ why_choose.point1_text }}</p>
+                </article>
+                {% endif %}
+                {% if why_choose.point2_title %}
+                <article data-reveal>
+                    <span></span>
+                    <strong>{{ why_choose.point2_title }}</strong>
+                    <p>{{ why_choose.point2_text }}</p>
+                </article>
+                {% endif %}
+                {% if why_choose.point3_title %}
+                <article data-reveal>
+                    <span></span>
+                    <strong>{{ why_choose.point3_title }}</strong>
+                    <p>{{ why_choose.point3_text }}</p>
+                </article>
+                {% endif %}
+                {% if why_choose.point4_title %}
+                <article data-reveal>
+                    <span></span>
+                    <strong>{{ why_choose.point4_title }}</strong>
+                    <p>{{ why_choose.point4_text }}</p>
+                </article>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ══════════════════════════════════════════
+         6. BLOG / INSIGHTS SECTION
+         ══════════════════════════════════════════ -->
+    {% include 'partials/_blog_slider.html' %}
+
+
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ── Scroll progress bar ── */
+    var prog = document.getElementById('sample-scroll-prog');
+    function updateProg() {
+        var max = document.body.scrollHeight - window.innerHeight;
+        if (max <= 0) return;
+        prog.style.transform = 'scaleX(' + Math.min(window.scrollY / max, 1) + ')';
+    }
+    window.addEventListener('scroll', updateProg, { passive: true });
+    updateProg();
+
+    /* ── Scroll reveal ── */
+    if ('IntersectionObserver' in window) {
+        var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting) {
+                    e.target.classList.add('is-visible');
+                    obs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.13 });
+
+        document.querySelectorAll('[data-reveal]').forEach(function (el) {
+            obs.observe(el);
+        });
+    } else {
+        document.querySelectorAll('[data-reveal]').forEach(function (el) {
+            el.classList.add('is-visible');
+        });
+    }
+
+    /* ── Scroll-scene tinting ── */
+    var home = document.querySelector('.sample-home');
+    var sections = document.querySelectorAll('[data-scroll-scene]');
+    if ('IntersectionObserver' in window && home) {
+        var bgObs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting) {
+                    home.setAttribute('data-section', e.target.getAttribute('data-scroll-scene'));
+                }
+            });
+        }, { threshold: 0.36 });
+        sections.forEach(function (s) { bgObs.observe(s); });
+    }
+
+    /* ── Parallax cards and hero image motion driven by scroll ── */
+    var parallaxItems = document.querySelectorAll('[data-parallax]');
+    var heroMediaItems = document.querySelectorAll('[data-hero-media]');
+    function updateMotion() {
+        var scrollY = window.scrollY || window.pageYOffset;
+        document.documentElement.style.setProperty('--sample-scroll-y', scrollY + 'px');
+        parallaxItems.forEach(function (el) {
+            var rect = el.getBoundingClientRect();
+            var factor = parseFloat(el.getAttribute('data-parallax')) || 0;
+            var centerOffset = (rect.top + rect.height / 2) - window.innerHeight / 2;
+            el.style.transform = 'translate3d(0,' + (centerOffset * factor) + 'px,0)';
+        });
+        if (heroMediaItems.length) {
+            var progress = Math.min(scrollY / Math.max(window.innerHeight, 1), 1);
+            heroMediaItems.forEach(function (media) {
+                media.style.transform = 'translate3d(0,' + (progress * 92) + 'px,0) scale(' + (1.05 + progress * 0.08) + ')';
+                media.style.opacity = media.classList.contains('is-active') ? String(Math.max(0.72, 1 - progress * 0.22)) : '0';
+            });
+        }
+    }
+    window.addEventListener('scroll', updateMotion, { passive: true });
+    window.addEventListener('resize', updateMotion, { passive: true });
+    updateMotion();
+
+    /* ── Hero "Our Services" button: open Services mega-menu instead of navigating ── */
+    document.querySelectorAll('.js-open-services-menu').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            openServicesMegaMenu();
+        });
+    });
+
+    function openServicesMegaMenu() {
+        document.querySelectorAll('.has-megamenu, .has-dropdown').forEach(function (item) {
+            item.classList.remove('active');
+        });
+        var servicesMegamenu = document.querySelector('.nav-menu .has-megamenu');
+        if (servicesMegamenu) {
+            servicesMegamenu.classList.add('active');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ── Service tile: open Services mega-menu in header ── */
+    document.querySelectorAll('.tile-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            openServicesMegaMenu();
+        });
+    });
+
+    /* ── About section: image first + read-more on mobile ── */
+    (function () {
+        if (window.innerWidth > 640) return;
+        var body = document.querySelector('.about-description-body');
+        if (!body) return;
+        var paras = Array.prototype.slice.call(body.querySelectorAll('p'));
+        if (paras.length <= 1) return;
+        var extra = document.createElement('div');
+        extra.className = 'about-extra-content';
+        extra.style.display = 'none';
+        for (var i = 1; i < paras.length; i++) extra.appendChild(paras[i]);
+        body.appendChild(extra);
+        var btn = document.createElement('button');
+        btn.className = 'about-read-more-btn';
+        btn.innerHTML = 'Read More <i class="fas fa-chevron-down" style="font-size:12px;"></i>';
+        btn.addEventListener('click', function () {
+            var open = extra.style.display !== 'none';
+            extra.style.display = open ? 'none' : 'block';
+            btn.innerHTML = open
+                ? 'Read More <i class="fas fa-chevron-down" style="font-size:12px;"></i>'
+                : 'Show Less <i class="fas fa-chevron-up" style="font-size:12px;"></i>';
+        });
+        body.appendChild(btn);
+    })();
+
+    /* ── Mobile metrics marquee — duplicate cards for seamless loop ── */
+    (function () {
+        if (window.innerWidth > 640) return;
+        var grid = document.querySelector('.scroll-metrics-grid');
+        if (!grid) return;
+        var origCards = Array.prototype.slice.call(grid.querySelectorAll('.scroll-metric-card'));
+        origCards.forEach(function (card) {
+            var clone = card.cloneNode(true);
+            clone.setAttribute('aria-hidden', 'true');
+            grid.appendChild(clone);
+        });
+    })();
+
+    /* ── Count-up metrics when visible ── */
+    function animateMetricEl(el) {
+        var target, suffix;
+        if (el.hasAttribute('data-count')) {
+            target = parseInt(el.getAttribute('data-count'), 10);
+            suffix = '+';
+        } else {
+            var match = el.textContent.trim().match(/^(\d+)(.*)/);
+            if (!match) return;
+            target = parseInt(match[1], 10);
+            suffix = match[2] || '';
+            el.textContent = '0' + suffix;
+        }
+        var start = performance.now();
+        var dur = 1200;
+        function frame(now) {
+            var p = Math.min((now - start) / dur, 1);
+            var eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(target * eased) + suffix;
+            if (p < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    }
+    var allCountEls = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+    document.querySelectorAll('.scroll-metric-card span:not([data-count])').forEach(function (span) {
+        if (/^\d+/.test(span.textContent.trim())) allCountEls.push(span);
+    });
+    if ('IntersectionObserver' in window) {
+        var countObs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    animateMetricEl(entry.target);
+                    countObs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.65 });
+        allCountEls.forEach(function (c) { countObs.observe(c); });
+    } else {
+        allCountEls.forEach(animateMetricEl);
+    }
+})();
+</script>
+{% endblock %}

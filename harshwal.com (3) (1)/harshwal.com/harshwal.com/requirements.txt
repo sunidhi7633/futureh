@@ -1,0 +1,63 @@
+# Core Django
+Django==5.2.9
+asgiref==3.11.0
+sqlparse==0.5.5
+tzdata==2025.3
+
+# WSGI / static files for production
+gunicorn==23.0.0
+whitenoise==6.11.0
+
+# Database (PostgreSQL in production)
+psycopg2-binary==2.9.11
+geoip2
+user-agents==0.4.0
+# Config & environment
+django-environ==0.12.0
+python-decouple==3.8
+
+# Forms / admin UI
+crispy-bootstrap5==2025.6
+django-crispy-forms==2.5
+django-ckeditor==6.7.3
+django-js-asset==3.1.2
+
+# Security
+django-axes>=6.5,<7.0
+
+# Async tasks
+celery==5.6.2
+redis==7.1.0
+billiard==4.2.4
+kombu==5.6.2
+vine==5.1.0
+amqp==5.3.1
+
+# Storage (S3 optional)
+django-storages==1.14.6
+boto3==1.42.23
+botocore==1.42.23
+s3transfer==0.16.0
+jmespath==1.0.1
+
+# Image processing
+pillow==12.1.0
+
+# Chatbot / FAQ
+anthropic==0.34.2
+PyPDF2==3.0.1
+scikit-learn==1.5.2
+
+# Utility deps
+click==8.3.1
+click-didyoumean==0.3.1
+click-plugins==1.1.1.2
+click-repl==0.3.0
+colorama==0.4.6
+packaging==25.0
+prompt_toolkit==3.0.52
+python-dateutil==2.9.0.post0
+six==1.17.0
+tzlocal==5.3.1
+urllib3==2.6.2
+wcwidth==0.2.14

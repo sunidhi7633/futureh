@@ -1,0 +1,125 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page.meta_title|default:"Indirect Cost Automation"|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:page.hero_subtitle|default:"Streamline indirect cost rate calculations for government contractors and federal grant recipients with automation solutions."|truncatechars:170 }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/indirect-cost-automation.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  {% include 'partials/_navbar.html' %}
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div class="hero-breadcrumb">{{ page.hero_breadcrumb }}</div>
+        <h1>{{ page.hero_title }}</h1>
+        <p class="hero-subtitle">{{ page.hero_subtitle }}</p>
+        <a href="{{ page.hero_button_link }}" class="btn-primary">
+          {{ page.hero_button_text }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 1: INTRODUCTION SECTION -->
+<section class="intro-section fade-up">
+  <div class="container">
+    <div class="intro-grid">
+      <div class="intro-content">
+        <div class="section-label">{{ page.intro_label }}</div>
+        <h2>{{ page.intro_title }}</h2>
+        {% if page.intro_paragraph1 %}<p>{{ page.intro_paragraph1 }}</p>{% endif %}
+        {% if page.intro_paragraph2 %}<p>{{ page.intro_paragraph2 }}</p>{% endif %}
+        {% if page.intro_paragraph3 %}<p>{{ page.intro_paragraph3 }}</p>{% endif %}
+        {% if page.intro_paragraph4 %}<p>{{ page.intro_paragraph4 }}</p>{% endif %}
+        {% if page.intro_paragraph5 %}<p>{{ page.intro_paragraph5 }}</p>{% endif %}
+      </div>
+      <div class="intro-image-wrap">
+        {% if page.intro_image %}
+          <img src="{{ page.intro_image.url }}" alt="{{ page.intro_title }}">
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 2: TECHNOLOGY STRATEGIES SECTION -->
+<section class="strategies-section fade-up">
+  <div class="container">
+    <div class="strategies-grid">
+      <div class="strategies-image-wrap">
+        {% if page.strategies_image %}
+          <img src="{{ page.strategies_image.url }}" alt="{{ page.strategies_title }}">
+        {% endif %}
+      </div>
+      <div class="strategies-content">
+        <div class="section-label">{{ page.strategies_label }}</div>
+        <h2>{{ page.strategies_title }}</h2>
+        {% if page.strategies_paragraph1 %}<p>{{ page.strategies_paragraph1 }}</p>{% endif %}
+        {% if page.strategies_paragraph2 %}<p>{{ page.strategies_paragraph2 }}</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 3: FEATURES SECTION -->
+<section class="features-section fade-up">
+  <div class="container">
+    <div class="section-label center">{{ page.features_label }}</div>
+    <h2>{{ page.features_title }}</h2>
+    <div class="features-grid">
+      {% for feature in features %}
+      <div class="feature-card">
+        <div class="feature-icon">
+          {% if forloop.counter == 1 %}
+            <i class="fa-solid fa-calculator"></i>
+          {% elif forloop.counter == 2 %}
+            <i class="fa-solid fa-robot"></i>
+          {% elif forloop.counter == 3 %}
+            <i class="fa-solid fa-wallet"></i>
+          {% elif forloop.counter == 4 %}
+            <i class="fa-solid fa-arrow-right-arrow-left"></i>
+          {% elif forloop.counter == 5 %}
+            <i class="fa-solid fa-clock"></i>
+          {% elif forloop.counter == 6 %}
+            <i class="fa-solid fa-sliders"></i>
+          {% endif %}
+        </div>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% if page.features_note %}
+    <p class="features-note">{{ page.features_note }}</p>
+    {% endif %}
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section fade-up" id="contact">
+  <div class="container">
+    <h2>{{ page.cta_title }}</h2>
+    <p>{{ page.cta_description }}</p>
+    <div class="cta-buttons">
+      <a href="{{ page.cta_button_link }}" class="btn-primary">{{ page.cta_button_text }}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+{% endblock %}

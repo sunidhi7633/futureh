@@ -1,0 +1,89 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Services{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-briefcase me-2"></i> Services</h2>
+            <p>Manage all {{ services.count }} dynamic service pages. Click a service to edit its hero, content sections, rich content, slider items, and FAQs.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-gradient" href="{% url 'admin_panel:service_add' %}">
+                <i class="fas fa-plus me-2"></i> Add Service
+            </a>
+        </div>
+    </div>
+
+    <!-- Horizontal pill grid -->
+    <div class="form-card mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3"><i class="fas fa-th me-2 text-primary"></i>Quick Access — click a service to manage it</h5>
+            <div class="d-flex flex-wrap gap-2">
+                {% for svc in services %}
+                <a href="{% url 'admin_panel:service_edit' svc.pk %}"
+                   class="btn {% if svc.is_active %}btn-outline-primary{% else %}btn-outline-secondary{% endif %} btn-sm"
+                   style="font-size:.82rem;">
+                    {{ svc.name }}{% if not svc.is_active %} <span class="badge bg-secondary ms-1" style="font-size:.65rem;">OFF</span>{% endif %}
+                </a>
+                {% empty %}
+                <p class="text-muted mb-0">No services yet. <a href="{% url 'admin_panel:service_add' %}">Add the first one &rarr;</a></p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Full table -->
+    <div class="form-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Name</th>
+                            <th>Slug</th>
+                            <th class="text-center">Order</th>
+                            <th class="text-center">Active</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for svc in services %}
+                        <tr>
+                            <td><strong>{{ svc.name }}</strong></td>
+                            <td><code class="small text-muted">{{ svc.slug }}</code></td>
+                            <td class="text-center">{{ svc.order }}</td>
+                            <td class="text-center">
+                                {% if svc.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'admin_panel:service_edit' svc.pk %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-pen"></i> Edit
+                                </a>
+                                <a href="{% url 'admin_panel:service_delete' svc.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fas fa-briefcase fa-2x mb-3 d-block"></i>
+                                No services yet. <a href="{% url 'admin_panel:service_add' %}">Add the first service &rarr;</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

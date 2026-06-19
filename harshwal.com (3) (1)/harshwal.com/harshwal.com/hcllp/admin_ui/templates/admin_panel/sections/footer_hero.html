@@ -1,0 +1,156 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ page.get_page_type_display }} — Hero Settings{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-star me-2"></i> {{ page.get_page_type_display }} — Hero Settings</h2>
+            <p>Configure the hero banner shown at the top of the public <strong>{{ page.get_page_type_display }}</strong> page.</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'admin_panel:footer_section_list' page_type %}" class="btn btn-outline-secondary">
+                <i class="fas fa-list me-1"></i> Manage Sections
+            </a>
+            {% if page_type == 'privacy' %}
+            <a href="{% url 'admin_panel:footer_hero' 'terms' %}" class="btn btn-outline-light ms-2">
+                <i class="fas fa-gavel me-1"></i> Terms of Use
+            </a>
+            {% else %}
+            <a href="{% url 'admin_panel:footer_hero' 'privacy' %}" class="btn btn-outline-light ms-2">
+                <i class="fas fa-lock me-1"></i> Privacy Policy
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <!-- Title & Subtitle -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-heading me-2 text-primary"></i>Hero Text</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Hero Title <span class="text-danger">*</span></label>
+                    {{ form.hero_title }}
+                    {% if form.hero_title.errors %}<div class="text-danger small mt-1">{{ form.hero_title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Hero Subtitle</label>
+                    {{ form.hero_subtitle }}
+                    {% if form.hero_subtitle.errors %}<div class="text-danger small mt-1">{{ form.hero_subtitle.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Media -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-photo-video me-2 text-primary"></i>Hero Background Media</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Media Type</label>
+                    {{ form.hero_media_type }}
+                    {% if form.hero_media_type.errors %}<div class="text-danger small mt-1">{{ form.hero_media_type.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div id="fp-hero-image-wrap" class="mb-3" style="display:none;">
+                    <label class="form-label fw-bold small">Background Image</label>
+                    {% if page.hero_image %}
+                    <div class="mb-2">
+                        <img src="{{ page.hero_image.url }}" alt="{{ page.hero_image_alt|default:'' }}" style="max-height:120px;border-radius:10px;object-fit:cover;max-width:220px;">
+                    </div>
+                    {% endif %}
+                    {{ form.hero_image }}
+                    {% if form.hero_image.errors %}<div class="text-danger small mt-1">{{ form.hero_image.errors.0 }}</div>{% endif %}
+                    <div class="mt-2">
+                        <label class="form-label fw-bold small">Image Alt Text <span class="text-muted fw-normal">(for SEO &amp; accessibility)</span></label>
+                        {{ form.hero_image_alt }}
+                        {% if form.hero_image_alt.errors %}<div class="text-danger small mt-1">{{ form.hero_image_alt.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div id="fp-hero-video-url-wrap" class="mb-3" style="display:none;">
+                    <label class="form-label fw-bold small">Video Embed URL</label>
+                    {{ form.hero_video_url }}
+                    <div class="form-text">e.g. https://www.youtube.com/embed/VIDEO_ID</div>
+                    {% if form.hero_video_url.errors %}<div class="text-danger small mt-1">{{ form.hero_video_url.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div id="fp-hero-video-file-wrap" class="mb-3" style="display:none;">
+                    <label class="form-label fw-bold small">Video File (MP4)</label>
+                    {% if page.hero_video_file %}
+                    <div class="mb-2 text-muted small">Current: {{ page.hero_video_file.name }}</div>
+                    {% endif %}
+                    {{ form.hero_video_file }}
+                    {% if form.hero_video_file.errors %}<div class="text-danger small mt-1">{{ form.hero_video_file.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div id="fp-hero-video-title-wrap" class="mb-3" style="display:none;">
+                    <label class="form-label fw-bold small">Video Title <span class="text-muted fw-normal">(for screen readers)</span></label>
+                    {{ form.hero_video_title }}
+                    <div class="form-text">Describes the video for screen readers (title= on the iframe/video element).</div>
+                    {% if form.hero_video_title.errors %}<div class="text-danger small mt-1">{{ form.hero_video_title.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Height -->
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-arrows-alt-v me-2 text-primary"></i>Hero Height</h5>
+                <div style="max-width:260px;">
+                    <label class="form-label fw-bold small">Height</label>
+                    {{ form.hero_height }}
+                    {% if form.hero_height.errors %}<div class="text-danger small mt-1">{{ form.hero_height.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- SEO Settings -->
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-2"><i class="fas fa-search me-2 text-primary"></i>SEO Settings</h5>
+                <p class="text-muted small mb-4">Controls what Google shows in search results. Leave blank to use page defaults.</p>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Meta Title <span class="text-muted fw-normal">(max 45 chars — "| Harshwal & Company LLP" is appended automatically)</span></label>
+                    {{ form.meta_title }}
+                    {% if form.meta_title.errors %}<div class="text-danger small mt-1">{{ form.meta_title.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Meta Description <span class="text-muted fw-normal">(max 170 chars)</span></label>
+                    {{ form.meta_description }}
+                    {% if form.meta_description.errors %}<div class="text-danger small mt-1">{{ form.meta_description.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-gradient px-5">
+            <i class="fas fa-save me-2"></i> Save Hero Settings
+        </button>
+    </form>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var sel = document.getElementById('id_footer_hero_media_type');
+    function toggle() {
+        var v = sel ? sel.value : 'none';
+        var isVideo = (v === 'video_url' || v === 'video_file');
+        document.getElementById('fp-hero-image-wrap').style.display      = (v === 'image')      ? '' : 'none';
+        document.getElementById('fp-hero-video-url-wrap').style.display  = (v === 'video_url')  ? '' : 'none';
+        document.getElementById('fp-hero-video-file-wrap').style.display = (v === 'video_file') ? '' : 'none';
+        document.getElementById('fp-hero-video-title-wrap').style.display = isVideo             ? '' : 'none';
+    }
+    if (sel) { sel.addEventListener('change', toggle); toggle(); }
+})();
+</script>
+{% endblock %}

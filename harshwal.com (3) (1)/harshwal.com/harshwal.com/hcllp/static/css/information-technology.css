@@ -1,0 +1,462 @@
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy: #0f2137;
+  --navy-dark: #0a1628;
+  --navy-mid: #162d4a;
+  --blue-accent: #123157;
+  --blue-light: #123157;
+  --white: #ffffff;
+  --off-white: #f7f9fc;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --text-primary: #1a202c;
+  --text-secondary: #4a5568;
+  --text-muted: #718096;
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  line-height: 1.7;
+  background: var(--white);
+  overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; display: block; }
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ========== HERO ========== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: auto !important;
+  height: auto !important;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('https://images.unsplash.com/photo-1518770660439-4636190af475?w=1400&q=80') center/cover;
+  z-index: 0;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgb(0 0 0 / 21%) 0%, #011844 100%);
+  z-index: 0;
+}
+.hero > .container {
+  position: relative;
+  z-index: 1;
+}
+.hero-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 200px 0 160px;
+}
+.hero-breadcrumb {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 15px;
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--white);
+  margin-bottom: 15px;
+}
+.hero-subtitle {
+  font-size: 1.4rem;
+  font-weight: 500;
+  font-style: italic;
+  color: rgba(255,255,255,0.9);
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--white);
+  color: #123157;
+  padding: 16px 34px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.btn-primary:hover { background: #f1f5f9; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(18,49,87,0.25); }
+.btn-primary svg { width: 16px; height: 16px; }
+
+/* ========== SECTION LABEL ========== */
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: 14px;
+}
+.section-label.center {
+  text-align: center;
+}
+
+/* ========== SCREEN 1: ACCOUNTING & FINANCE IT ========== */
+.screen1-section {
+  padding: 100px 0;
+  background: var(--white);
+}
+.screen1-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+.screen1-content h2 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--navy);
+  margin-bottom: 24px;
+}
+.screen1-content p {
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+.benefits-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0;
+}
+.benefits-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.benefits-list li .check-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  background: var(--navy);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.benefits-list li .check-icon svg { width: 12px; height: 12px; color: var(--white); }
+.screen1-image-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 100px;
+}
+.screen1-image-wrap img {
+  width: 100%;
+  height: 450px;
+  object-fit: cover;
+}
+
+/* ========== SCREEN 2: RIGHT ACCOUNTING IT ========== */
+.screen2-section {
+  padding: 100px 0;
+  background: var(--gray-50);
+}
+.screen2-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+.screen2-content h2 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--navy);
+  margin-bottom: 24px;
+}
+.screen2-content p {
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.8;
+  margin-bottom: 16px;
+}
+.screen2-image-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 100px;
+}
+.screen2-image-wrap img {
+  width: 100%;
+  height: 450px;
+  object-fit: cover;
+}
+
+/* ========== SCREEN 3: EXPERT SUPPORT ========== */
+.screen3-section {
+  padding: 100px 0;
+  background: var(--white);
+}
+.screen3-section h2 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 24px;
+  text-align: center;
+}
+.screen3-intro {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.8;
+  max-width: 800px;
+  margin: 0 auto 40px;
+}
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.app-card {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  padding: 20px 16px;
+  text-align: center;
+  transition: all 0.3s;
+}
+.app-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 36px rgba(0,0,0,0.06);
+  border-color: var(--blue-light);
+}
+.app-card i {
+  color: var(--blue-light);
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+.app-card span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* ========== SCREEN 4: SOFTWARE PRODUCTS ========== */
+.screen4-section {
+  padding: 100px 0;
+  background: var(--gray-50);
+}
+.screen4-section h2 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 50px;
+  text-align: center;
+}
+.software-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.software-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 36px 24px;
+  text-align: center;
+  border: 1px solid var(--gray-200);
+  transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+.software-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.08);
+  border-color: transparent;
+}
+.software-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--navy);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+}
+.software-icon i { font-size: 26px; color: var(--white); }
+.software-card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* ========== SCREEN 5: CONSULTING SERVICES ========== */
+.screen5-section {
+  padding: 100px 0;
+  background: var(--white);
+}
+.screen5-section h2 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 50px;
+  text-align: center;
+}
+.consulting-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  max-width: 1000px;
+  margin: 0 auto 40px;
+}
+.consulting-card {
+  background: var(--gray-50);
+  border-radius: 12px;
+  padding: 32px 20px;
+  text-align: center;
+  border: 1px solid var(--gray-200);
+  transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+.consulting-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.08);
+  border-color: transparent;
+  background: var(--white);
+}
+.consulting-icon {
+  width: 56px;
+  height: 56px;
+  background: var(--navy);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+.consulting-icon i { font-size: 22px; color: var(--white); }
+.consulting-card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.4;
+}
+.screen5-note {
+  text-align: center;
+  font-size: 15px;
+  color: var(--text-secondary);
+  max-width: 700px;
+  margin: 0 auto;
+  line-height: 1.8;
+}
+
+/* ========== CTA ========== */
+.cta-section {
+  padding: 80px 0;
+  background: var(--navy);
+  text-align: center;
+}
+.cta-section h2 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--white);
+  margin-bottom: 20px;
+}
+.cta-section p {
+  color: rgba(255,255,255,0.75);
+  font-size: 15px;
+  margin-bottom: 32px;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.8;
+}
+.cta-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+/* ========== ANIMATIONS ========== */
+.fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 1024px) {
+  .apps-grid { grid-template-columns: repeat(3, 1fr); }
+  .software-grid { grid-template-columns: repeat(2, 1fr); }
+  .consulting-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 991px) {
+  .hero .hero-grid { padding: 140px 0 60px !important; max-width: 550px; }
+  .hero h1 { font-size: 2.5rem !important; }
+  .hero-subtitle { font-size: 1.2rem !important; }
+  .screen1-grid, .screen2-grid { grid-template-columns: 1fr; }
+  .screen2-grid .screen2-image-wrap { order: -1; }
+  .screen1-image-wrap { position: static; }
+  .apps-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 767px) {
+  .hero { min-height: auto !important; height: auto !important; max-height: none !important; }
+  .hero .hero-grid { padding: 100px 0 40px !important; max-width: 100%; }
+  .hero h1 { font-size: 1.8rem !important; }
+  .hero-subtitle { font-size: 1rem !important; }
+  .hero-breadcrumb { font-size: 0.72rem !important; letter-spacing: 2px; }
+  .btn-primary { padding: 12px 24px; font-size: 13px; }
+  .software-grid, .consulting-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .hero .hero-grid { padding: 90px 0 30px !important; }
+  .hero h1 { font-size: 1.6rem !important; }
+  .hero-subtitle { font-size: 0.92rem !important; }
+  .apps-grid { grid-template-columns: 1fr; }
+}

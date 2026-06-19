@@ -1,0 +1,89 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page.meta_title|default:"Virtual Financial Controller"|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:page.hero_subtitle|default:"Oversight of accounting operations, reporting, and compliance for your organization through our Virtual Financial Controller service."|truncatechars:170 }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/virtual-financial-controller.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  {% include 'partials/_navbar.html' %}
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div class="hero-breadcrumb">{{ page.hero_breadcrumb }}</div>
+        {% if page.hero_tagline %}<p class="hero-tagline">{{ page.hero_tagline }}</p>{% endif %}
+        <h1>{{ page.hero_title }}</h1>
+        {% if page.hero_button_text %}
+        <a href="{{ page.hero_button_link }}" class="btn-primary">
+          {{ page.hero_button_text }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 1: INTRODUCTION -->
+<section class="screen1-section">
+  <div class="container">
+    <div class="screen1-grid">
+      <div class="screen1-content">
+        {% if page.screen1_label %}<div class="section-label">{{ page.screen1_label }}</div>{% endif %}
+        {% if page.screen1_title %}<h2>{{ page.screen1_title }}</h2>{% endif %}
+        {% if page.screen1_paragraph1 %}<p>{{ page.screen1_paragraph1 }}</p>{% endif %}
+        {% if page.screen1_paragraph2 %}<p>{{ page.screen1_paragraph2 }}</p>{% endif %}
+        {% if page.screen1_paragraph3 %}<p>{{ page.screen1_paragraph3 }}</p>{% endif %}
+        {% if page.screen1_paragraph4 %}<p>{{ page.screen1_paragraph4 }}</p>{% endif %}
+        {% if page.screen1_paragraph5 %}<p>{{ page.screen1_paragraph5 }}</p>{% endif %}
+        {% if page.screen1_paragraph6 %}<p>{{ page.screen1_paragraph6 }}</p>{% endif %}
+      </div>
+      <div class="screen1-image-wrap">
+        {% if page.screen1_image %}
+          <img src="{{ page.screen1_image.url }}" alt="{{ page.screen1_title }}">
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 2: SERVICES -->
+<section class="screen2-section">
+  <div class="container">
+    {% if page.screen2_label %}<div class="section-label center">{{ page.screen2_label }}</div>{% endif %}
+    {% if page.screen2_tagline %}<p class="screen2-tagline">{{ page.screen2_tagline }}</p>{% endif %}
+    {% if page.screen2_title %}<h2 class="section-heading">{{ page.screen2_title }}</h2>{% endif %}
+
+    {% if services %}
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: 1000px; margin: 0 auto;">
+      {% for service in services %}
+      <div style="background: #fff; border-radius: 12px; padding: 30px 20px; border: 1px solid #e2e8f0; text-align: center;">
+        <div style="width: 64px; height: 64px; background: #0f2137; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+          <i class="fa-solid fa-chart-line" style="font-size: 24px; color: #fff;"></i>
+        </div>
+        <h3 style="font-size: 16px; font-weight: 700; color: #0f2137; margin: 0;">{{ service.name }}</h3>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    {% if page.cta_title %}<h2>{{ page.cta_title }}</h2>{% endif %}
+    {% if page.cta_description %}<p>{{ page.cta_description }}</p>{% endif %}
+    {% if page.cta_button_text %}
+    <a href="{{ page.cta_button_link }}" class="btn-primary">{{ page.cta_button_text }}</a>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,175 @@
+.admin-sidebar {
+    width: 280px;
+    background: var(--gradient-sidebar);
+    color: #fff;
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+    z-index: 1000;
+    transition: width 0.25s ease, transform 0.25s ease;
+    box-shadow: var(--shadow-lg);
+}
+
+.admin-sidebar.collapsed { width: 80px; }
+
+.sidebar-header {
+    padding: 18px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.logo-container { display: flex; align-items: center; gap: 10px; }
+.logo-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 16px;
+    background: rgba(133, 199, 154, 0.92);
+    color: var(--primary-dark);
+    display: grid;
+    place-items: center;
+    font-weight: 1000;
+}
+.logo-text h2 { margin: 0; font-size: 16px; font-weight: 1000; }
+.logo-text span { color: var(--primary-light); font-weight: 900; margin-left: 6px; }
+.logo-text small { display: block; margin-top: 2px; opacity: 0.75; }
+
+.sidebar-toggle {
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border-radius: 12px;
+    padding: 8px 10px;
+}
+.sidebar-toggle:hover { background: rgba(255,255,255,0.12); }
+
+.sidebar-search { padding: 14px 14px; }
+.search-wrapper { position: relative; }
+.search-wrapper i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255,255,255,0.7);
+}
+.search-wrapper input {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border-radius: 14px;
+    padding: 10px 12px 10px 36px;
+    outline: none;
+}
+.search-wrapper input::placeholder { color: rgba(255,255,255,0.55); }
+
+.sidebar-nav { padding: 6px 10px 18px; }
+.nav-menu { list-style: none; padding: 0; margin: 0; }
+.nav-item { margin: 6px 0; }
+.nav-link {
+    color: rgba(255,255,255,0.78);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+    cursor: pointer;
+}
+.nav-link i { width: 20px; text-align: center; }
+.nav-link:hover { background: rgba(255,255,255,0.10); color: #fff; transform: translateX(2px); }
+.nav-link.active { background: rgba(133, 199, 154, 0.92); color: var(--primary-dark); font-weight: 900; }
+
+.nav-spacer { height: 18px; }
+
+.nav-group { margin: 8px 0; }
+.nav-group-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.80);
+    user-select: none;
+}
+.nav-group-header:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.nav-group-header i:first-child { width: 20px; text-align: center; }
+.nav-group-header i:last-child { margin-left: auto; transition: transform 0.2s ease; }
+.nav-group.open .nav-group-header i:last-child { transform: rotate(180deg); }
+
+.nav-group-items {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0 0 38px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease;
+}
+.nav-group.open .nav-group-items {
+    max-height: min(65vh, 560px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.nav-group-items a { font-size: 13px; padding: 8px 10px; border-radius: 12px; }
+
+/* Scrollbar styling (WebKit) */
+.nav-group.open .nav-group-items::-webkit-scrollbar {
+    width: 8px;
+}
+.nav-group.open .nav-group-items::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 8px;
+}
+.nav-group.open .nav-group-items::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.10);
+    border-radius: 8px;
+}
+
+.admin-sidebar.collapsed .logo-text,
+.admin-sidebar.collapsed .nav-link span,
+.admin-sidebar.collapsed .nav-group-header span,
+.admin-sidebar.collapsed .sidebar-search {
+    display: none;
+}
+
+/* Force-close dropdowns in collapsed state */
+.admin-sidebar.collapsed .nav-group-items {
+    max-height: 0 !important;
+    overflow: hidden !important;
+}
+.admin-sidebar.collapsed .nav-group-header i:last-child {
+    display: none;
+}
+.admin-sidebar.collapsed .nav-group-header {
+    pointer-events: none;
+    justify-content: center;
+    padding: 10px;
+}
+.admin-sidebar.collapsed .nav-group-header i:first-child {
+    margin: 0;
+    width: auto;
+}
+
+/* Logo image */
+.sidebar-logo-img {
+    height: 38px;
+    width: auto;
+    max-width: 150px;
+    object-fit: contain;
+}
+.admin-sidebar.collapsed .sidebar-logo-img {
+    display: none;
+}
+
+/* Mobile off-canvas */
+@media (max-width: 768px) {
+    .admin-sidebar { transform: translateX(-105%); }
+    .admin-sidebar.mobile-open { transform: translateX(0); }
+}
+

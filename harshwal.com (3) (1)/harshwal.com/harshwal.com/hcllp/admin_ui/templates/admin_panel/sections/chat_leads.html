@@ -1,0 +1,129 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Chat Leads{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-robot me-2"></i> Chat Leads
+                {% if total %}
+                <span class="badge bg-success ms-2" style="font-size:0.72rem;">{{ total }} total</span>
+                {% endif %}
+            </h2>
+            <p>Visitors who shared their email or phone number in the chatbot.</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="form-card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-5">
+                    <label class="form-label fw-bold small">Search</label>
+                    <input class="form-control" name="q" value="{{ q }}" placeholder="Email, phone, message…">
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold small">Service</label>
+                    <select class="form-select" name="service">
+                        <option value="">All Services</option>
+                        {% for svc in services %}
+                        <option value="{{ svc }}" {% if service_filter == svc %}selected{% endif %}>
+                            {{ svc|title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-md-4 d-flex gap-2">
+                    <button class="btn btn-primary btn-gradient w-100" type="submit">
+                        <i class="fas fa-filter me-1"></i> Filter
+                    </button>
+                    {% if q or service_filter %}
+                    <a class="btn btn-outline-secondary" href="{% url 'admin_panel:chat_leads' %}">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="form-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:34px;">#</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Service</th>
+                            <th>Message</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lead in page_obj %}
+                        <tr>
+                            <td class="text-muted small">{{ lead.pk }}</td>
+                            <td>
+                                {% if lead.email %}
+                                <a href="mailto:{{ lead.email }}" class="text-info">{{ lead.email }}</a>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if lead.phone %}
+                                <a href="tel:{{ lead.phone }}" class="text-info">{{ lead.phone }}</a>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if lead.service %}
+                                <span class="badge bg-primary">{{ lead.service|title }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">General</span>
+                                {% endif %}
+                            </td>
+                            <td style="max-width:320px;">
+                                <span class="text-muted small">{{ lead.message|truncatechars:100 }}</span>
+                            </td>
+                            <td class="text-nowrap small">{{ lead.created_at|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-robot fa-2x mb-3 d-block"></i>
+                                No chat leads yet. Leads appear when visitors share their email or phone in the chatbot.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                ({{ page_obj.paginator.count }} leads)
+            </small>
+            <div class="d-flex gap-2">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if service_filter %}&service={{ service_filter }}{% endif %}"
+                   class="btn btn-sm btn-outline-secondary">‹ Prev</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if service_filter %}&service={{ service_filter }}{% endif %}"
+                   class="btn btn-sm btn-outline-secondary">Next ›</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

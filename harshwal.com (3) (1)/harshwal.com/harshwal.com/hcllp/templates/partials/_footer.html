@@ -1,0 +1,85 @@
+{% load static %}
+<footer class="footer">
+    <div class="footer-main">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Company Info -->
+                <div class="footer-col">
+                    <img src="{% static 'images/logo.png' %}" alt="Harshwal & Company LLP" class="footer-logo">
+                    <p>Our reputation lies in building lasting relationships with our clients, and a focus on delivering value in all we do. Let us apply our world-class capabilities to your fiscal and business goals.
+
+</p>
+                    <div class="social-links">
+                        <a href="https://www.facebook.com/harshwalllp" target="_blank" rel="noopener noreferrer" class="social-facebook"><i class="fab fa-facebook"></i></a>
+                        <a href="https://www.linkedin.com/company/harshwal-&-company-llp" target="_blank" rel="noopener noreferrer" class="social-linkedin"><i class="fab fa-linkedin"></i></a>
+                        <a href="https://x.com/HCLLP" target="_blank" rel="noopener noreferrer" class="social-x"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="https://www.youtube.com/channel/UCd9Pahw-xFhcm6epWSHxjQg" target="_blank" rel="noopener noreferrer" class="social-youtube"><i class="fab fa-youtube"></i></a>
+                        <a href="https://www.instagram.com/harshwalandcompanyllp/" target="_blank" rel="noopener noreferrer" class="social-instagram"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{% url 'our_team' %}">Our Team</a></li>
+                        <li><a href="{% url 'careers' %}">Careers</a></li>
+                        <li><a href="{% url 'contact_page' %}">Contact Us</a></li>
+                        <li><a href="{% url 'blogs_list' %}">Blogs</a></li>
+                        <li><a href="{% url 'membership_certification' %}">Membership &amp; Certification</a></li>
+                        <!-- <li><a href="{% url 'gsa_contract' %}">GSA PSS Contract</a></li> -->
+                    </ul>
+                </div>
+                
+                <!-- Services -->
+                <div class="footer-col">
+                    <h4>Services</h4>
+                    <ul>
+                        <li><a href="{% url 'service_auditing' %}">Auditing &amp; Assurance</a></li>
+                        <li><a href="{% url 'service_accounting' %}">Accounting Services</a></li>
+                        <li><a href="{% url 'service_tax' %}">Tax Services</a></li>
+                        <li><a href="{% url 'service_it' %}">IT Services</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Who We Serve</h4>
+                    <ul>
+                        <!-- <li><a href="#">State and Local Governments</a></li> -->
+                        <!-- <li><a href="#">Not for Profits</a></li>
+                        <li><a href="#">Charter Schools</a></li>
+                        <li><a href="#">School/Special Districts</a></li> -->
+                        <li><a href="{% url 'industries:industry_detail' slug='not-for-profit-organizations' %}">Not-for-Profit Organizations</a></li>
+                        <li><a href="{% url 'industries:industry_detail' slug='charter-schools' %}">Charter Schools</a></li>
+                        <li><a href="{% url 'industries:industry_detail' slug='school-special-districts' %}">School &amp; Special Districts</a></li>
+                    </ul>
+                </div>
+                
+
+                
+                <!-- Contact -->
+                <!-- <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <ul class="contact-list">
+                        <li><i class="fas fa-map-marker-alt"></i> 11405 W. Bernardo CT, Suite A, San Diego, CA 92127</li>
+                        <li><i class="fas fa-phone"></i> 858.939.0017</li>
+                        <li><a href="mailto:info@harshwal.com"><i class="fas fa-envelope"></i> info@harshwal.com</a></li>
+                    </ul>
+                </div> -->
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer-bottom">
+        <div class="container">
+            <p>&copy; {{ footer_year }} Harshwal & Company LLP. All Rights Reserved.</p>
+            <div class="footer-bottom-links">
+                <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+                <a href="{% url 'terms_of_use' %}">Terms of Use</a>
+            </div>
+        </div>
+    </div>
+    <!-- code snippet for AI chatbot (starting) -->
+    {% include 'chatbot/widget.html' %}
+    <!-- code snippet for AI chatbot (ending) -->
+</footer>

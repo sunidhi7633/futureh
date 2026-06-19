@@ -1,0 +1,130 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-suitcase me-2"></i> {{ page_title }}</h2>
+            <p>Job posts display in alternating image-left / image-right layout on the Careers page.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-outline-light" href="{% url 'admin_panel:career_job_list' %}">
+                <i class="fas fa-arrow-left me-1"></i> Back to Jobs
+            </a>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if job and job.image %}
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <label class="form-label fw-bold small text-muted text-uppercase">Current Image</label>
+                <div class="mt-2">
+                    <img src="{{ job.image.url }}" alt="{{ job.title }}"
+                         style="max-height:160px;border-radius:12px;object-fit:cover;max-width:100%;">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Basic info -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-tag me-2 text-primary"></i>Job Info</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Job Title *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small">Display Order</label>
+                        {{ form.order }}
+                        <div class="form-text">Lower = shown first.</div>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end pb-1">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label fw-bold" for="{{ form.is_active.id_for_label }}">
+                                Active (visible on site)
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end pb-1">
+                        <div class="form-check">
+                            {{ form.image_on_left }}
+                            <label class="form-check-label fw-bold" for="{{ form.image_on_left.id_for_label }}">
+                                Image on Left
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Qualifications -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-graduation-cap me-2 text-primary"></i>Qualifications</h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Qualifications *</label>
+                    {{ form.qualifications }}
+                    <div class="form-text">Use the editor toolbar to create bullet lists.</div>
+                    {% if form.qualifications.errors %}<div class="text-danger small mt-1">{{ form.qualifications.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Requirements -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-clipboard-list me-2 text-primary"></i>Requirements</h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Requirements *</label>
+                    {{ form.requirements }}
+                    <div class="form-text">Use the editor toolbar to create bullet lists.</div>
+                    {% if form.requirements.errors %}<div class="text-danger small mt-1">{{ form.requirements.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Image -->
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-image me-2 text-primary"></i>Job Image</h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Image</label>
+                    {{ form.image }}
+                    <div class="form-text">Displayed alongside the job description. Recommended: 800×600px.</div>
+                    {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Image Alt Text <span class="text-muted fw-normal">(for SEO &amp; accessibility)</span></label>
+                    {{ form.image_alt }}
+                    <div class="form-text">Describe the image, e.g. "Accountant reviewing financial statements at a desk".</div>
+                    {% if form.image_alt.errors %}<div class="text-danger small mt-1">{{ form.image_alt.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-gradient px-5">
+                <i class="fas fa-save me-2"></i> Save Job
+            </button>
+            <a href="{% url 'admin_panel:career_job_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{{ form.media }}
+{% endblock %}

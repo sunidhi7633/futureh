@@ -1,0 +1,2 @@
+web: cd hcllp && gunicorn hcllp.wsgi:application --config ../gunicorn.conf.py
+release: cd hcllp && python manage.py migrate --noinput && python manage.py collectstatic --noinput

@@ -1,0 +1,386 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+<section>
+
+    <!-- ── Header ── -->
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-chart-bar me-2"></i> Analytics Dashboard</h2>
+            <p>Visitor insights for the last <strong>{{ days }} days</strong></p>
+        </div>
+        <div class="header-actions d-flex gap-2 flex-wrap">
+            <a href="?days=7"  class="btn {% if days == 7  %}btn-gradient{% else %}btn-outline-secondary{% endif %} btn-sm">7 Days</a>
+            <a href="?days=14" class="btn {% if days == 14 %}btn-gradient{% else %}btn-outline-secondary{% endif %} btn-sm">14 Days</a>
+            <a href="?days=30" class="btn {% if days == 30 %}btn-gradient{% else %}btn-outline-secondary{% endif %} btn-sm">30 Days</a>
+            <a href="?days=90" class="btn {% if days == 90 %}btn-gradient{% else %}btn-outline-secondary{% endif %} btn-sm">90 Days</a>
+            <a href="?days={{ days }}&export=csv" class="btn btn-outline-secondary btn-sm ms-2">
+                <i class="fas fa-download me-1"></i> Export CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- ── Row 1: 6 stat cards ── -->
+    <div class="stats-grid mb-3" style="grid-template-columns: repeat(auto-fill,minmax(160px,1fr));">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-eye"></i></div>
+            <div><div class="stat-value">{{ total_visits }}</div><div class="stat-label">Total Page Views</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div><div class="stat-value">{{ unique_ips }}</div><div class="stat-label">Unique Visitors</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+            <div><div class="stat-value">{{ unique_sessions }}</div><div class="stat-label">Sessions</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-user-plus"></i></div>
+            <div><div class="stat-value">{{ new_visitors }}</div><div class="stat-label">New Visitors</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-redo"></i></div>
+            <div><div class="stat-value">{{ returning }}</div><div class="stat-label">Returning</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-door-open"></i></div>
+            <div><div class="stat-value">{{ bounce_rate }}%</div><div class="stat-label">Bounce Rate</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+            <div><div class="stat-value">{{ avg_pages }}</div><div class="stat-label">Avg Pages/Session</div></div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        <!-- ── Daily visits chart (full width) ── -->
+        <div class="col-12">
+            <div class="form-card">
+                <div class="card-header"><h3><i class="fas fa-chart-line me-2"></i>Daily Page Views</h3></div>
+                <div class="card-body"><canvas id="dailyChart" height="70"></canvas></div>
+            </div>
+        </div>
+
+        <!-- ── Top Pages ── -->
+        <div class="col-md-6">
+            <div class="form-card h-100">
+                <div class="card-header"><h3><i class="fas fa-file-alt me-2"></i>Top Pages</h3></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0" style="font-size:13px;">
+                        <thead style="background:#f8fafc;">
+                            <tr>
+                                <th class="px-3 py-2">Page</th>
+                                <th class="px-3 py-2 text-end">Views</th>
+                                <th class="px-3 py-2 text-end">Logs</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for p in top_pages %}
+                        <tr>
+                            <td class="px-3 py-2" style="word-break:break-all;">{{ p.path }}</td>
+                            <td class="px-3 py-2 text-end"><strong>{{ p.count }}</strong></td>
+                            <td class="px-3 py-2 text-end">
+                                <a href="{% url 'admin_panel:visitor_logs' %}?q={{ p.path|urlencode }}" class="btn btn-sm btn-outline-secondary py-0 px-2" title="View logs">
+                                    <i class="fas fa-search" style="font-size:11px;"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="px-3 py-3 text-muted">No data yet.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Top Entry Pages ── -->
+        <div class="col-md-6">
+            <div class="form-card h-100">
+                <div class="card-header"><h3><i class="fas fa-sign-in-alt me-2"></i>Top Entry Pages</h3></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0" style="font-size:13px;">
+                        <thead style="background:#f8fafc;">
+                            <tr>
+                                <th class="px-3 py-2">Page</th>
+                                <th class="px-3 py-2 text-end">Sessions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for p in entry_pages %}
+                        <tr>
+                            <td class="px-3 py-2" style="word-break:break-all;">{{ p.path }}</td>
+                            <td class="px-3 py-2 text-end"><strong>{{ p.count }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="px-3 py-3 text-muted">No data yet.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Devices doughnut ── -->
+        <div class="col-md-4">
+            <div class="form-card h-100">
+                <div class="card-header"><h3><i class="fas fa-mobile-alt me-2"></i>Devices</h3></div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <canvas id="deviceChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Top Countries ── -->
+        <div class="col-md-4">
+            <div class="form-card h-100">
+                <div class="card-header"><h3><i class="fas fa-globe me-2"></i>Top Countries</h3></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0" style="font-size:13px;">
+                        <thead style="background:#f8fafc;">
+                            <tr>
+                                <th class="px-3 py-2">Country</th>
+                                <th class="px-3 py-2 text-end">Visits</th>
+                                <th class="px-3 py-2 text-end">Logs</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for c in top_countries %}
+                        <tr>
+                            <td class="px-3 py-2">{{ c.country }}</td>
+                            <td class="px-3 py-2 text-end"><strong>{{ c.count }}</strong></td>
+                            <td class="px-3 py-2 text-end">
+                                <a href="{% url 'admin_panel:visitor_logs' %}?q={{ c.country|urlencode }}" class="btn btn-sm btn-outline-secondary py-0 px-2" title="View logs">
+                                    <i class="fas fa-search" style="font-size:11px;"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="px-3 py-3 text-muted">Install GeoIP database to see countries.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Top Cities ── -->
+        <div class="col-md-4">
+            <div class="form-card h-100">
+                <div class="card-header"><h3><i class="fas fa-city me-2"></i>Top Cities</h3></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0" style="font-size:13px;">
+                        <thead style="background:#f8fafc;">
+                            <tr>
+                                <th class="px-3 py-2">City</th>
+                                <th class="px-3 py-2">Country</th>
+                                <th class="px-3 py-2 text-end">Visits</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for c in top_cities %}
+                        <tr>
+                            <td class="px-3 py-2">
+                                <a href="{% url 'admin_panel:visitor_logs' %}?q={{ c.city|urlencode }}" style="color:inherit;text-decoration:none;">
+                                    {{ c.city }}
+                                </a>
+                            </td>
+                            <td class="px-3 py-2" style="color:#64748b;">{{ c.country }}</td>
+                            <td class="px-3 py-2 text-end"><strong>{{ c.count }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="px-3 py-3 text-muted">No city data yet.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Top States / Locations ── -->
+        <div class="col-md-6">
+            <div class="form-card h-100">
+                <div class="card-header"><h3><i class="fas fa-map-marker-alt me-2"></i>Top States / Locations</h3></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0" style="font-size:13px;">
+                        <thead style="background:#f8fafc;">
+                            <tr>
+                                <th class="px-3 py-2">Location</th>
+                                <th class="px-3 py-2 text-end">Visits</th>
+                                <th class="px-3 py-2 text-end">Logs</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for s in top_states %}
+                        <tr>
+                            <td class="px-3 py-2">{{ s.full_location }}</td>
+                            <td class="px-3 py-2 text-end"><strong>{{ s.count }}</strong></td>
+                            <td class="px-3 py-2 text-end">
+                                <a href="{% url 'admin_panel:visitor_logs' %}?q={{ s.full_location|urlencode }}" class="btn btn-sm btn-outline-secondary py-0 px-2" title="View logs">
+                                    <i class="fas fa-search" style="font-size:11px;"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="px-3 py-3 text-muted">No location data yet.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Top Referrers ── -->
+        <div class="col-md-6">
+            <div class="form-card h-100">
+                <div class="card-header"><h3><i class="fas fa-external-link-alt me-2"></i>Top Referrers</h3></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0" style="font-size:13px;">
+                        <thead style="background:#f8fafc;">
+                            <tr>
+                                <th class="px-3 py-2">Referrer</th>
+                                <th class="px-3 py-2 text-end">Visits</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for r in top_referrers %}
+                        <tr>
+                            <td class="px-3 py-2" style="word-break:break-all;">
+                                <a href="{{ r.referrer }}" target="_blank" rel="noopener" style="color:inherit;">{{ r.referrer|truncatechars:60 }}</a>
+                            </td>
+                            <td class="px-3 py-2 text-end"><strong>{{ r.count }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="px-3 py-3 text-muted">No referrer data yet.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Top Clicked Elements (full width) ── -->
+        <div class="col-12">
+            <div class="form-card">
+                <div class="card-header"><h3><i class="fas fa-mouse-pointer me-2"></i>Top Clicked Elements</h3></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0" style="font-size:13px;">
+                        <thead style="background:#f8fafc;">
+                            <tr>
+                                <th class="px-3 py-2">Text</th>
+                                <th class="px-3 py-2">Page</th>
+                                <th class="px-3 py-2">Link</th>
+                                <th class="px-3 py-2 text-end">Clicks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for c in top_clicks %}
+                        <tr>
+                            <td class="px-3 py-2">{{ c.text|default:"—" }}</td>
+                            <td class="px-3 py-2">{{ c.path }}</td>
+                            <td class="px-3 py-2" style="word-break:break-all;">
+                                {% if c.href %}<a href="{{ c.href }}" target="_blank" rel="noopener" style="color:inherit;">{{ c.href|truncatechars:60 }}</a>{% else %}—{% endif %}
+                            </td>
+                            <td class="px-3 py-2 text-end"><strong>{{ c.count }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="px-3 py-3 text-muted">No click data yet.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /row -->
+</section>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    /* ── Daily visits line chart ── */
+    const daily = {{ daily|safe }};
+    new Chart(document.getElementById('dailyChart'), {
+        type: 'line',
+        data: {
+            labels: daily.map(function(d) {
+                var dt = new Date(d.day);
+                return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            }),
+            datasets: [{
+                label: 'Page Views',
+                data: daily.map(function(d) { return d.count; }),
+                borderColor: 'rgb(78,141,156)',
+                backgroundColor: 'rgba(78,141,156,0.1)',
+                tension: 0.35,
+                fill: true,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        title: function(items) { return items[0].label; },
+                        label: function(item) { return ' ' + item.raw + ' views'; }
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+        }
+    });
+
+    /* ── Device doughnut chart ── */
+    const devices = {{ devices|safe }};
+    const dMap = {};
+    devices.forEach(function(d) { dMap[d.device_type] = d.count; });
+    const totalDev = (dMap['pc'] || 0) + (dMap['mobile'] || 0) + (dMap['tablet'] || 0) + (dMap[''] || 0);
+    new Chart(document.getElementById('deviceChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Desktop', 'Mobile', 'Tablet', 'Unknown'],
+            datasets: [{
+                data: [
+                    dMap['pc']     || 0,
+                    dMap['mobile'] || 0,
+                    dMap['tablet'] || 0,
+                    dMap['']       || 0,
+                ],
+                backgroundColor: [
+                    'rgb(40,28,89)',
+                    'rgb(78,141,156)',
+                    'rgb(133,199,154)',
+                    'rgb(200,200,200)',
+                ],
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: function(item) {
+                            var pct = totalDev ? Math.round(item.raw / totalDev * 100) : 0;
+                            return ' ' + item.label + ': ' + item.raw + ' (' + pct + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+})();
+</script>
+{% endblock %}
+{% endblock %}

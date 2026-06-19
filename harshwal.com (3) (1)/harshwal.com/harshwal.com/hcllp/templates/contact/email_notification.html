@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: Arial, sans-serif; background: #f8fafc; margin: 0; padding: 0; }
+  .wrapper { max-width: 600px; margin: 40px auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .header { background: linear-gradient(135deg, #4f46e5, #7c3aed); padding: 32px 40px; color: #fff; }
+  .header h1 { margin: 0; font-size: 1.4rem; font-weight: 700; }
+  .header p { margin: 6px 0 0; opacity: 0.85; font-size: 0.9rem; }
+  .body { padding: 32px 40px; }
+  .field { margin-bottom: 20px; }
+  .field-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6366f1; margin-bottom: 4px; }
+  .field-value { font-size: 0.95rem; color: #1e293b; }
+  .message-box { background: #f1f5f9; border-left: 4px solid #6366f1; border-radius: 0 8px 8px 0; padding: 16px 20px; color: #334155; line-height: 1.6; white-space: pre-wrap; }
+  .divider { border: none; border-top: 1px solid #e2e8f0; margin: 24px 0; }
+  .footer { padding: 20px 40px; background: #f8fafc; text-align: center; font-size: 0.8rem; color: #94a3b8; }
+  @media (max-width: 480px) {
+    .wrapper { margin: 0; border-radius: 0; }
+    .header, .body, .footer { padding-left: 20px; padding-right: 20px; }
+    .body > div[style] { grid-template-columns: 1fr !important; gap: 0 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <h1>New Contact Form Submission</h1>
+    <p>Received from harshwal.com — {{ sub.submitted_at|date:"F d, Y, H:i" }} UTC</p>
+  </div>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 32px;">
+      <div class="field">
+        <div class="field-label">First Name</div>
+        <div class="field-value">{{ sub.first_name }}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Last Name</div>
+        <div class="field-value">{{ sub.last_name }}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Job Title</div>
+        <div class="field-value">{{ sub.job_title }}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Entity / Organization</div>
+        <div class="field-value">{{ sub.entity_name }}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">State</div>
+        <div class="field-value">{{ sub.get_state_display }}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Postal Code</div>
+        <div class="field-value">{{ sub.postal_code }}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Email</div>
+        <div class="field-value"><a href="mailto:{{ sub.email }}" style="color:#6366f1;">{{ sub.email }}</a></div>
+      </div>
+      <div class="field">
+        <div class="field-label">Phone</div>
+        <div class="field-value">{{ sub.phone }}</div>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="field">
+      <div class="field-label">Message</div>
+      <div class="message-box">{{ sub.message }}</div>
+    </div>
+  </div>
+  <div class="footer">
+    Harshwal &amp; Company LLP &nbsp;|&nbsp; harshwal.com<br>
+    This email was generated automatically from the contact form.
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}GSA Category Details{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-layer-group me-2"></i> Labor Category Details</h2>
+            <p>Manage accordion groups (e.g., Partner, Senior Manager) and their detail fields shown on the GSA page.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-gradient" href="{% url 'admin_panel:gsa_labor_group_add' %}">
+                <i class="fas fa-plus me-2"></i> Add Group
+            </a>
+        </div>
+    </div>
+
+    {% if groups %}
+        {% for group in groups %}
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <!-- Group header -->
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3"
+                     style="border-bottom:1px solid rgba(255,255,255,.08);">
+                    <div>
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-chevron-right me-2 text-primary" style="font-size:.8rem;"></i>
+                            {{ group.title }}
+                        </h5>
+                        <small class="text-muted">Order: {{ group.order }} &bull; {{ group.fields.count }} field{{ group.fields.count|pluralize }}</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'admin_panel:gsa_labor_field_add' group.pk %}" class="btn btn-sm btn-outline-success">
+                            <i class="fas fa-plus me-1"></i> Add Field
+                        </a>
+                        <a href="{% url 'admin_panel:gsa_labor_group_edit' group.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-pen"></i> Edit
+                        </a>
+                        <a href="{% url 'admin_panel:gsa_labor_group_delete' group.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Fields table -->
+                {% if group.fields.all %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" style="font-size:.9rem;">
+                        <thead>
+                            <tr>
+                                <th style="width:200px;">Field Name</th>
+                                <th>Content Preview</th>
+                                <th class="text-center" style="width:60px;">Order</th>
+                                <th class="text-end" style="width:120px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for field in group.fields.all %}
+                            <tr>
+                                <td><strong>{{ field.field_name }}</strong></td>
+                                <td class="text-muted small">{{ field.field_value|striptags|truncatewords:14 }}</td>
+                                <td class="text-center">{{ field.order }}</td>
+                                <td class="text-end text-nowrap">
+                                    <a href="{% url 'admin_panel:gsa_labor_field_edit' field.pk %}"
+                                       class="btn btn-sm btn-outline-primary me-1">
+                                        <i class="fas fa-pen"></i>
+                                    </a>
+                                    <a href="{% url 'admin_panel:gsa_labor_field_delete' field.pk %}"
+                                       class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0 ps-1">No fields yet.
+                    <a href="{% url 'admin_panel:gsa_labor_field_add' group.pk %}">Add the first field →</a>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="form-card">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="fas fa-layer-group fa-2x mb-3 d-block"></i>
+            No groups yet.
+            <a href="{% url 'admin_panel:gsa_labor_group_add' %}">Add the first group →</a>
+        </div>
+    </div>
+    {% endif %}
+
+</section>
+{% endblock %}

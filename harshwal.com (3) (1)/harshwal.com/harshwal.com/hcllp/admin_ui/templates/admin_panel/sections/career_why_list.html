@@ -1,0 +1,71 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Why Work With Us Items{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-heart me-2"></i> Why Work With Us</h2>
+            <p>Manage the cards shown in the "Why Work With Us" grid on the Careers page.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-gradient" href="{% url 'admin_panel:career_why_add' %}">
+                <i class="fas fa-plus me-2"></i> Add Card
+            </a>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:60px;">Icon</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th class="text-center" style="width:80px;">Order</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td class="text-center">
+                                {% if item.icon %}
+                                <i class="{{ item.icon }}" style="font-size:1.4rem;color:#6366f1;"></i>
+                                {% else %}
+                                <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ item.title }}</strong></td>
+                            <td class="text-muted small">{{ item.description|truncatewords:10 }}</td>
+                            <td class="text-center">{{ item.order }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'admin_panel:career_why_edit' item.pk %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-pen"></i> Edit
+                                </a>
+                                <a href="{% url 'admin_panel:career_why_delete' item.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fas fa-heart fa-2x mb-3 d-block"></i>
+                                No cards yet.
+                                <a href="{% url 'admin_panel:career_why_add' %}">Add the first card →</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Delete Rich Section{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-trash me-2 text-danger"></i> Delete Rich Section</h2>
+            <p>This action cannot be undone.</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'admin_panel:service_edit' service.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Back to Service
+            </a>
+        </div>
+    </div>
+    <div class="form-card">
+        <div class="card-body">
+            <p class="mb-4">Are you sure you want to delete the rich section <strong>"{{ rich.title|default:'(untitled)' }}"</strong> from <strong>{{ service.name }}</strong>?</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger px-4">
+                    <i class="fas fa-trash me-2"></i> Yes, Delete
+                </button>
+                <a href="{% url 'admin_panel:service_edit' service.pk %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+hcllp/db.sqlite3
+hcllp/staticfiles/
+hcllp/media/
+hcllp/logs/
+hcllp/server.log
+*.log
+
+# Chatbot runtime cache (regenerated on first request)
+hcllp/chatbot_data/*.pkl
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment / secrets
+.env
+*.env
+!.env.example
+
+# TLS certs and keys (committed only with explicit intent)
+deploy/nginx/certs/*
+!deploy/nginx/certs/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code
+.claude/
+
+# Build / archive artifacts
+*.zip
+*.tar.gz
+full_backup/
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# Virtual Env
+venv/
+venv_312/
+venv_NEW/
+venv_fresh/
+venv23/
+
+# Environment
+.env
+
+# Claude Code
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+hcllp/media.zip
+full_backup
+

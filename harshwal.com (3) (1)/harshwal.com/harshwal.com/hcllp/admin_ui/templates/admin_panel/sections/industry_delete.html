@@ -1,0 +1,58 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Delete Industry{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-trash me-2 text-danger"></i> Delete Industry</h2>
+            <p>This action cannot be undone.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-outline-secondary" href="{% url 'admin_panel:industry_list' %}">
+                <i class="fas fa-arrow-left me-2"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <div class="form-card" style="max-width: 600px;">
+        <div class="card-header" style="background: linear-gradient(135deg,#fee2e2,#fecaca); color:#7f1d1d;">
+            <h3><i class="fas fa-exclamation-triangle me-1"></i> Confirm Deletion</h3>
+        </div>
+        <div class="card-body">
+            <p class="mb-1">You are about to permanently delete:</p>
+            <h4 class="mb-1">{{ industry.name }}</h4>
+            <p class="text-muted small">
+                Slug: <code>{{ industry.slug }}</code> &nbsp;·&nbsp;
+                Group: <strong>{{ industry.get_group_display }}</strong>
+            </p>
+
+            {% with bc=industry.blocks.count nc=industry.news_items.count %}
+            {% if bc or nc %}
+            <div class="alert alert-warning py-2 small">
+                <i class="fas fa-info-circle me-1"></i>
+                This will also delete
+                {% if bc %}<strong>{{ bc }} content block{{ bc|pluralize }}</strong>{% endif %}
+                {% if bc and nc %} and {% endif %}
+                {% if nc %}<strong>{{ nc }} gallery card{{ nc|pluralize }}</strong>{% endif %}
+                attached to this industry.
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <form method="post" class="d-flex gap-2 mt-3">
+                {% csrf_token %}
+                <a href="{% url 'admin_panel:industry_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-1"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash me-1"></i> Yes, Delete Permanently
+                </button>
+            </form>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

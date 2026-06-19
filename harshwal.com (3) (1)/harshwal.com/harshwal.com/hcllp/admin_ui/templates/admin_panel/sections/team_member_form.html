@@ -1,0 +1,115 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-id-badge me-2"></i> {{ page_title }}</h2>
+            <p>Members display in alternating image-left / image-right layout on the Our Team page.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-outline-light" href="{% url 'admin_panel:team_member_list' %}">
+                <i class="fas fa-arrow-left me-1"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if member and member.image %}
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <label class="form-label fw-bold small text-muted text-uppercase">Current Photo</label>
+                <div class="mt-2">
+                    <img src="{{ member.image.url }}" alt="{{ member.name }}"
+                         style="max-height:180px;border-radius:16px;object-fit:cover;max-width:220px;">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Basic info -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-user me-2 text-primary"></i>Member Info</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Full Name *</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Position / Role *</label>
+                    {{ form.position }}
+                    {% if form.position.errors %}<div class="text-danger small mt-1">{{ form.position.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small">Display Order</label>
+                        {{ form.order }}
+                        <div class="form-text">Lower = shown first.</div>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end pb-1">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label fw-bold" for="{{ form.is_active.id_for_label }}">
+                                Active (visible on site)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Photo -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-image me-2 text-primary"></i>Profile Photo</h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Photo *</label>
+                    {{ form.image }}
+                    <div class="form-text">Recommended: square crop, at least 800×800px. JPG / PNG / WebP.</div>
+                    {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Image Alt Text <span class="text-muted fw-normal">(for screen readers &amp; Google Image Search)</span></label>
+                    {{ form.image_alt }}
+                    <div class="form-text">Describe the photo, e.g. "Jane Doe, Senior Manager at Harshwal & Company LLP".</div>
+                    {% if form.image_alt.errors %}<div class="text-danger small mt-1">{{ form.image_alt.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Description (CKEditor) -->
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-align-left me-2 text-primary"></i>Description</h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Bio / Description</label>
+                    {{ form.description }}
+                    <div class="form-text">Use the toolbar to add formatting, images, or embed videos.</div>
+                    {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-gradient px-5">
+                <i class="fas fa-save me-2"></i> Save Member
+            </button>
+            <a href="{% url 'admin_panel:team_member_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{{ form.media }}
+{% endblock %}

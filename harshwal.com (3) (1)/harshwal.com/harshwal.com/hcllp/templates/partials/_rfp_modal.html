@@ -1,0 +1,316 @@
+<!-- RFP Modal Overlay -->
+<div class="rfp-modal-overlay" id="rfpModalOverlay">
+    <div class="rfp-modal">
+        
+        <!-- Modal Header -->
+        <div class="rfp-modal-header">
+            <h2>Submit a Request for Proposal (RFP)</h2>
+            <button type="button" class="rfp-modal-close" id="rfpModalClose">&times;</button>
+        </div>
+        
+        <!-- Modal Body -->
+        <div class="rfp-modal-body">
+            <p class="rfp-intro">Thank you for your interest in Harshwal's services. Please take a few moments to complete this form. Documents can be uploaded if needed to clarify your request.</p>
+            
+            <p class="rfp-required-note"><strong>Fields marked with an asterisk (*) are required.</strong></p>
+            
+            <!-- RFP Form -->
+            <form action="{% url 'submit_rfp' %}" method="post" enctype="multipart/form-data" id="rfpForm" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}"  >
+                
+                <!-- Name Row -->
+                <div class="rfp-form-row">
+                    <div class="rfp-form-group">
+                        <label>First Name: <span class="required">*</span></label>
+                        {{ rfp_form.first_name }}
+                        <span class="rfp-validation-error" data-field="first_name"></span>
+                        {% if rfp_form.first_name.errors %}
+                            <span class="rfp-field-error">{{ rfp_form.first_name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="rfp-form-group">
+                        <label>Last Name: <span class="required">*</span></label>
+                        {{ rfp_form.last_name }}
+                        <span class="rfp-validation-error" data-field="last_name"></span>
+                        {% if rfp_form.last_name.errors %}
+                            <span class="rfp-field-error">{{ rfp_form.last_name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Job Title -->
+                <div class="rfp-form-group">
+                    <label>Job Title: <span class="required">*</span></label>
+                    {{ rfp_form.job_title }}
+                    <span class="rfp-validation-error" data-field="job_title"></span>
+                    {% if rfp_form.job_title.errors %}
+                        <span class="rfp-field-error">{{ rfp_form.job_title.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Company -->
+                <div class="rfp-form-group">
+                    <label>Company: <span class="required">*</span></label>
+                    {{ rfp_form.company }}
+                    <span class="rfp-validation-error" data-field="company"></span>
+                    {% if rfp_form.company.errors %}
+                        <span class="rfp-field-error">{{ rfp_form.company.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Email & Phone Row -->
+                <div class="rfp-form-row">
+                    <div class="rfp-form-group">
+                        <label>Email Address: <span class="required">*</span></label>
+                        {{ rfp_form.email }}
+                        <span class="rfp-validation-error" data-field="email"></span>
+                        {% if rfp_form.email.errors %}
+                            <span class="rfp-field-error">{{ rfp_form.email.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="rfp-form-group">
+                        <label>Phone Number: <span class="required">*</span></label>
+                        {{ rfp_form.phone }}
+                        <span class="rfp-validation-error" data-field="phone"></span>
+                        {% if rfp_form.phone.errors %}
+                            <span class="rfp-field-error">{{ rfp_form.phone.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Address -->
+                <div class="rfp-form-group">
+                    <label>Address: <span class="required">*</span></label>
+                    {{ rfp_form.address }}
+                    <span class="rfp-validation-error" data-field="address"></span>
+                    {% if rfp_form.address.errors %}
+                        <span class="rfp-field-error">{{ rfp_form.address.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Attachment Info -->
+                <div class="rfp-form-group">
+                    <p class="rfp-file-info">Please Note: The total size of your attachment(s) should not exceed 10 MB. Appropriate attachment types are ".doc", ".pdf", ".ppt", ".txt", ".xls", and ".zip".</p>
+                    <label>Attachment: <span class="required">*</span></label>
+                    <div class="rfp-file-upload-wrapper">
+                        {{ rfp_form.attachment }}
+                        <span class="rfp-file-success-indicator" id="fileSuccessIndicator">
+                            <svg class="rfp-check-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                                <path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span class="rfp-file-name" id="uploadedFileName"></span>
+                        </span>
+                    </div>
+                    <span class="rfp-validation-error" data-field="attachment"></span>
+                    {% if rfp_form.attachment.errors %}
+                        <span class="rfp-field-error">{{ rfp_form.attachment.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Comments -->
+                <div class="rfp-form-group">
+                    <!-- <label>Additional Comments:</label> -->
+                     <label>Additional Comments(optional): </label>
+
+                    {{ rfp_form.comments }}
+                </div>
+                
+                <!-- Terms Checkbox -->
+                <div class="rfp-form-group rfp-checkbox-group">
+                    <label class="rfp-checkbox-label">
+                        {{ rfp_form.agreed_to_terms }}
+                        <span>I agree to the <a href="#" target="_blank">terms and conditions</a>.</span>
+                    </label>
+                    <span class="rfp-validation-error" data-field="agreed_to_terms"></span>
+                    {% if rfp_form.agreed_to_terms.errors %}
+                        <span class="rfp-field-error">{{ rfp_form.agreed_to_terms.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Submit Button -->
+                <div class="rfp-form-actions">
+                    <button type="submit" class="btn btn-primary rfp-submit-btn" id="rfpSubmitBtn">
+                        <span class="btn-text">Submit</span>
+                        <span class="btn-spinner"><div class="spinner"></div></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.rfp-file-upload-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.rfp-file-success-indicator {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background-color: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 6px;
+    color: #16a34a;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.rfp-file-success-indicator.show {
+    display: inline-flex;
+}
+
+.rfp-check-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.rfp-file-name {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rfp-validation-error {
+    display: none;
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.rfp-validation-error.show {
+    display: block;
+}
+
+input.input-error,
+textarea.input-error,
+select.input-error {
+    border-color: #dc3545 !important;
+}
+
+input[type="file"].input-error {
+    outline: 2px solid #dc3545;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.rfp-submit-btn {
+    position: relative;
+    min-width: 120px;
+}
+
+.rfp-submit-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.rfp-submit-btn .btn-spinner {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.rfp-submit-btn.loading .btn-text {
+    visibility: hidden;
+}
+
+.rfp-submit-btn.loading .btn-spinner {
+    display: block;
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+</style>
+
+<script>
+!function(){
+    var f = document.getElementById('rfpForm');
+    if (!f) return;
+    
+    var fi = f.querySelector('input[type="file"]'),
+        fsi = document.getElementById('fileSuccessIndicator'),
+        ufn = document.getElementById('uploadedFileName'),
+        btn = document.getElementById('rfpSubmitBtn'),
+        es = {}, ins = {},
+        flds = ['first_name','last_name','job_title','company','email','phone','address','attachment','agreed_to_terms'],
+        req = ['first_name','last_name','job_title','company','email','phone','address'],
+        msgs = {
+            first_name:'Please enter your first name',
+            last_name:'Please enter your last name',
+            job_title:'Please enter your job title',
+            company:'Please enter your company name',
+            email:'Please enter a valid email address',
+            phone:'Please enter your phone number',
+            address:'Please enter your address',
+            attachment:'Please upload a document',
+            agreed_to_terms:'You must agree to the terms and conditions'
+        },
+        eRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    
+    for(var i=0;i<flds.length;i++){
+        es[flds[i]] = f.querySelector('[data-field="'+flds[i]+'"]');
+        ins[flds[i]] = f.querySelector('[name="'+flds[i]+'"]') || f.querySelector('#id_'+flds[i]);
+    }
+    
+    if(fi) fi.onchange = function(){
+        if(this.files&&this.files[0]){
+            fsi.className='rfp-file-success-indicator show';
+            ufn.textContent=this.files[0].name;
+            this.className=this.className.replace(' input-error','');
+            es.attachment.className='rfp-validation-error';
+        }else{
+            fsi.className='rfp-file-success-indicator';
+            ufn.textContent='';
+        }
+    };
+    
+    f.oninput = function(e){
+        var n = e.target.name || e.target.id.replace('id_','');
+        if(es[n]){e.target.className=e.target.className.replace(' input-error','');es[n].className='rfp-validation-error';}
+    };
+    
+    f.onchange = function(e){
+        if(e.target.type==='checkbox'){
+            var n = e.target.name || e.target.id.replace('id_','');
+            if(es[n]){e.target.className=e.target.className.replace(' input-error','');es[n].className='rfp-validation-error';}
+        }
+    };
+    
+    f.onsubmit = function(e){
+        var ok=1,ff=null,n,inp,v;
+        for(var i=0;i<flds.length;i++){n=flds[i];if(es[n])es[n].className='rfp-validation-error';if(ins[n])ins[n].className=ins[n].className.replace(' input-error','');}
+        for(var j=0;j<req.length;j++){
+            n=req[j];inp=ins[n];
+            if(inp){
+                v=inp.value.trim();
+                if(!v){ok=0;inp.className+=' input-error';es[n].textContent=msgs[n];es[n].className='rfp-validation-error show';if(!ff)ff=inp;}
+                else if(n==='email'&&!eRx.test(v)){ok=0;inp.className+=' input-error';es[n].textContent='Please enter a valid email address';es[n].className='rfp-validation-error show';if(!ff)ff=inp;}
+            }
+        }
+        if(fi&&(!fi.files||!fi.files[0])){ok=0;fi.className+=' input-error';es.attachment.textContent=msgs.attachment;es.attachment.className='rfp-validation-error show';if(!ff)ff=fi;}
+        if(ins.agreed_to_terms&&!ins.agreed_to_terms.checked){ok=0;ins.agreed_to_terms.className+=' input-error';es.agreed_to_terms.textContent=msgs.agreed_to_terms;es.agreed_to_terms.className='rfp-validation-error show';if(!ff)ff=ins.agreed_to_terms;}
+        if(!ok){e.preventDefault();if(ff)ff.focus();}
+        else{btn.className='btn btn-primary rfp-submit-btn loading';btn.disabled=1;}
+    };
+}();
+</script>

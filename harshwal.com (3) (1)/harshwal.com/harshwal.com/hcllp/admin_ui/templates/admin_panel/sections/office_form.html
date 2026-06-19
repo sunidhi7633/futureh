@@ -1,0 +1,215 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-map-marker-alt me-2"></i> {{ page_title }}</h2>
+            <p>Fill in the office details and add the Google Maps URLs to show the location on the contact page.</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'admin_panel:office_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Back to Locations
+            </a>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <!-- Basic Info -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-building me-2 text-primary"></i>Office Details</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Office Title / Area <span class="text-danger">*</span></label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Address <span class="text-danger">*</span></label>
+                    {{ form.address }}
+                    {% if form.address.errors %}<div class="text-danger small mt-1">{{ form.address.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small">Phone</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small">Opening Hours</label>
+                        {{ form.opening_hours }}
+                        <div class="form-text">e.g. Mon–Fri: 9:00 AM</div>
+                        {% if form.opening_hours.errors %}<div class="text-danger small mt-1">{{ form.opening_hours.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small">Closing Hours</label>
+                        {{ form.closing_hours }}
+                        <div class="form-text">e.g. 5:30 PM</div>
+                        {% if form.closing_hours.errors %}<div class="text-danger small mt-1">{{ form.closing_hours.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-map-marker-alt me-2 text-primary"></i>Map Location</h5>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small">Google Maps URL <span class="text-danger">*</span></label>
+                    {{ form.map_url }}
+                    <div class="form-text">
+                        In Google Maps → search your address → click <strong>Share</strong> → copy the link.
+                        This opens Google Maps when the user clicks the map or the "View on Map" button.
+                    </div>
+                    {% if form.map_url.errors %}<div class="text-danger small mt-1">{{ form.map_url.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Map Embed URL <span class="text-danger">*</span></label>
+                    {{ form.map_embed_url }}
+                    <div class="form-text">
+                        In Google Maps → Share → <strong>Embed a map</strong> → copy only the <code>src="…"</code> URL from the iframe snippet.
+                        This displays the interactive map on the contact page at the office location position.
+                    </div>
+                    {% if form.map_embed_url.errors %}<div class="text-danger small mt-1">{{ form.map_embed_url.errors.0 }}</div>{% endif %}
+                </div>
+
+                {% if office and office.map_embed_url %}
+                <div class="mt-3">
+                    <p class="form-label fw-bold small mb-2">Current Map Preview</p>
+                    <iframe src="{{ office.map_embed_url }}" width="100%" height="220"
+                        style="border:0;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);"
+                        allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Office Media -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-photo-video me-2 text-primary"></i>Office Media</h5>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small">Media Type</label>
+                    {{ form.media_type }}
+                    <div class="form-text">Choose what media to show alongside the office details.</div>
+                    {% if form.media_type.errors %}<div class="text-danger small mt-1">{{ form.media_type.errors.0 }}</div>{% endif %}
+                </div>
+
+                <!-- Image option -->
+                <div id="office-image-wrap" class="mb-3" style="display:none;">
+                    {% if office and office.image %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Current Image</label>
+                        <div class="mt-2">
+                            <img src="{{ office.image.url }}" alt="{{ office.image_alt|default:office.title }}"
+                                 style="max-height:160px;border-radius:12px;object-fit:cover;max-width:100%;">
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Image</label>
+                        {{ form.image }}
+                        <div class="form-text">Optional photo of the office. Recommended: 800×600px.</div>
+                        {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Image Alt Text <span class="text-muted fw-normal">(for SEO &amp; accessibility)</span></label>
+                        {{ form.image_alt }}
+                        <div class="form-text">Describe the image, e.g. "Harshwal Washington DC office entrance".</div>
+                        {% if form.image_alt.errors %}<div class="text-danger small mt-1">{{ form.image_alt.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Video URL option -->
+                <div id="office-video-url-wrap" class="mb-3" style="display:none;">
+                    <label class="form-label fw-bold small">Video Embed URL</label>
+                    {{ form.video_url }}
+                    <div class="form-text">YouTube / Vimeo embed URL e.g. https://www.youtube.com/embed/VIDEO_ID</div>
+                    {% if form.video_url.errors %}<div class="text-danger small mt-1">{{ form.video_url.errors.0 }}</div>{% endif %}
+                    <div class="mt-3">
+                        <label class="form-label fw-bold small">Video Title <span class="text-muted fw-normal">(for screen readers)</span></label>
+                        {{ form.video_title }}
+                        <div class="form-text">Describes the video for screen readers (title= on the iframe element).</div>
+                        {% if form.video_title.errors %}<div class="text-danger small mt-1">{{ form.video_title.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Video file option -->
+                <div id="office-video-file-wrap" class="mb-3" style="display:none;">
+                    <label class="form-label fw-bold small">Video File (MP4)</label>
+                    {% if office and office.video_file %}
+                    <div class="mb-2 text-muted small"><i class="fas fa-check-circle me-1 text-success"></i>Current: {{ office.video_file.name }}</div>
+                    {% endif %}
+                    {{ form.video_file }}
+                    <div class="form-text">Upload an MP4 video. Plays in the office media area.</div>
+                    {% if form.video_file.errors %}<div class="text-danger small mt-1">{{ form.video_file.errors.0 }}</div>{% endif %}
+                    <div class="mt-3">
+                        <label class="form-label fw-bold small">Video Title <span class="text-muted fw-normal">(for screen readers)</span></label>
+                        {{ form.video_title }}
+                        <div class="form-text">Describes the video for screen readers (title= on the video element).</div>
+                        {% if form.video_title.errors %}<div class="text-danger small mt-1">{{ form.video_title.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Display Settings -->
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-sliders-h me-2 text-primary"></i>Display Settings</h5>
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small">Order</label>
+                        {{ form.order }}
+                        <div class="form-text">Lower = shown first.</div>
+                        {% if form.order.errors %}<div class="text-danger small mt-1">{{ form.order.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-3 pt-3">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label fw-bold small ms-2">Active (visible on site)</label>
+                        </div>
+                        {% if form.is_active.errors %}<div class="text-danger small mt-1">{{ form.is_active.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-gradient px-5">
+            <i class="fas fa-save me-2"></i> Save Location
+        </button>
+    </form>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var sel = document.getElementById('id_office_media_type');
+    function toggle() {
+        var v = sel ? sel.value : 'none';
+        var imgWrap   = document.getElementById('office-image-wrap');
+        var urlWrap   = document.getElementById('office-video-url-wrap');
+        var fileWrap  = document.getElementById('office-video-file-wrap');
+        if (imgWrap)  imgWrap.style.display  = (v === 'image')      ? '' : 'none';
+        if (urlWrap)  urlWrap.style.display  = (v === 'video_url')  ? '' : 'none';
+        if (fileWrap) fileWrap.style.display = (v === 'video_file') ? '' : 'none';
+    }
+    if (sel) { sel.addEventListener('change', toggle); toggle(); }
+}());
+</script>
+{% endblock %}
+

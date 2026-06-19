@@ -1,0 +1,117 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Visitor Logs{% endblock %}
+
+{% block content %}
+<section>
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-chart-line me-2"></i> Visitor Logs</h2>
+            <p>All site visits - IP, location, page, referrer, device. Total: <strong>{{ total }}</strong></p>
+        </div>
+    </div>
+
+    <form method="get" class="form-card mb-3">
+        <div class="card-body d-flex gap-2 flex-wrap align-items-center">
+            <input type="text" name="q" value="{{ q }}" placeholder="Search IP, city, country, path, referrer..."
+                   class="form-control" style="max-width:300px;">
+            <select name="method" class="form-select" style="max-width:140px;">
+                <option value="">All Methods</option>
+                <option value="GET"  {% if method == 'GET' %}selected{% endif %}>GET</option>
+                <option value="POST" {% if method == 'POST' %}selected{% endif %}>POST</option>
+            </select>
+            <button class="btn btn-gradient" type="submit"><i class="fas fa-filter me-1"></i> Filter</button>
+            {% if q or method %}
+                <a href="{% url 'admin_panel:visitor_logs' %}" class="btn btn-outline-secondary">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <div class="form-card">
+        <div class="card-header">
+            <h3>Log Entries</h3>
+            <span class="optional-badge">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" style="font-size:13px;">
+                    <thead style="background:#f8fafc;">
+                        <tr>
+                            <th class="px-3 py-2">IP Address</th>
+                            <th class="px-3 py-2">Country</th>
+                            <th class="px-3 py-2">City</th>
+                            <th class="px-3 py-2">Full Location</th>
+                            <th class="px-3 py-2">Path</th>
+                            <th class="px-3 py-2">Method</th>
+                            <th class="px-3 py-2">OS</th>
+                            <th class="px-3 py-2">Browser</th>
+                            <th class="px-3 py-2">Device</th>
+                            <th class="px-3 py-2">Referrer</th>
+                            <th class="px-3 py-2">Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in page_obj %}
+                        <tr>
+                            <td class="px-3 py-2"><code>{{ log.ip_address|default:"-" }}</code></td>
+                            <td class="px-3 py-2">{{ log.country|default:"-" }}</td>
+                            <td class="px-3 py-2">{{ log.city|default:"-" }}</td>
+                            <td class="px-3 py-2" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                {{ log.full_location|default:"-" }}
+                            </td>
+                            <td class="px-3 py-2" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                {{ log.path }}
+                            </td>
+                            <td class="px-3 py-2">
+                                <span class="badge {% if log.method == 'POST' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                    {{ log.method }}
+                                </span>
+                            </td>
+                            <td class="px-3 py-2" style="white-space:nowrap;">{{ log.os|default:"-" }}</td>
+                            <td class="px-3 py-2" style="white-space:nowrap;">{{ log.browser|default:"-" }}</td>
+                            <td class="px-3 py-2">
+                                {% if log.device_type == 'mobile' %}
+                                    <span class="badge bg-success">Mobile</span>
+                                {% elif log.device_type == 'tablet' %}
+                                    <span class="badge bg-info text-dark">Tablet</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">PC</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-3 py-2" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                {{ log.referrer|default:"-" }}
+                            </td>
+                            <td class="px-3 py-2" style="white-space:nowrap;color:#64748b;">
+                                {{ log.timestamp|date:"M d, Y H:i" }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="11" class="text-center py-4 text-muted">No logs found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="d-flex justify-content-between align-items-center mt-3" style="max-width:1200px;">
+        <span style="color:#64748b;font-size:13px;">
+            Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ total }}
+        </span>
+        <div class="d-flex gap-2">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&method={{ method }}"
+                   class="btn btn-outline-secondary btn-sm">Previous</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&q={{ q }}&method={{ method }}"
+                   class="btn btn-gradient btn-sm">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

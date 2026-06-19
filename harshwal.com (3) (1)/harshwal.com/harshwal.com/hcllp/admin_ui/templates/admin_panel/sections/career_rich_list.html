@@ -1,0 +1,80 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Career Rich Content Sections{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-file-alt me-2"></i> Rich Content Sections</h2>
+            <p>Manage content blocks shown on the Careers page. Each block has a title, optional media, and rich text body.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-gradient" href="{% url 'admin_panel:career_rich_add' %}">
+                <i class="fas fa-plus me-2"></i> Add Section
+            </a>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:60px;">Order</th>
+                            <th>Title</th>
+                            <th>Media</th>
+                            <th>Position</th>
+                            <th>Content preview</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td class="text-center">{{ item.order }}</td>
+                            <td>
+                                <strong>{{ item.title|default:"(no title)" }}</strong>
+                                {% if item.subtitle %}<br><small class="text-muted">{{ item.subtitle }}</small>{% endif %}
+                            </td>
+                            <td>
+                                {% if item.media_type == 'image' and item.image %}
+                                    <img src="{{ item.image.url }}" style="width:52px;height:40px;object-fit:cover;border-radius:6px;">
+                                {% elif item.media_type != 'none' %}
+                                    <span class="badge bg-secondary">{{ item.get_media_type_display }}</span>
+                                {% else %}
+                                    <span class="text-muted small">None</span>
+                                {% endif %}
+                            </td>
+                            <td><small>{{ item.get_media_position_display }}</small></td>
+                            <td class="text-muted small" style="max-width:320px;">
+                                {{ item.content|striptags|truncatewords:12 }}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'admin_panel:career_rich_edit' item.pk %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:career_rich_delete' item.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-file-alt fa-2x mb-3 d-block"></i>
+                                No rich content sections yet.
+                                <a href="{% url 'admin_panel:career_rich_add' %}">Add the first section →</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

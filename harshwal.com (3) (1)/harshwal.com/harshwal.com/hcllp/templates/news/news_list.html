@@ -1,0 +1,306 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if settings and settings.meta_title %}{{ settings.meta_title|truncatechars:70 }}{% else %}{{ settings.hero_title|truncatechars:70 }}{% endif %} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{% if settings and settings.meta_description %}{{ settings.meta_description|truncatechars:170 }}{% else %}{{ settings.hero_subtitle|default:"Read the latest news and insights from Harshwal & Company LLP on accounting, auditing, tax, and IT services." }}{% endif %}{% endblock %}
+
+{% block content %}
+{% include 'partials/_navbar.html' %}
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="news-hero" id="newsHeroSection"
+    data-hero-h="{{ settings.hero_height }}"
+    data-media-type="{{ settings.hero_media_type }}"
+    {% if settings.hero_background %}data-hero-bg="{{ settings.hero_background.url }}"{% endif %}>
+
+    {% if settings.hero_media_type == 'video_file' and settings.hero_video_file %}
+    <video autoplay muted loop playsinline class="hero-video-bg">
+        <source src="{{ settings.hero_video_file.url }}" type="video/mp4">
+    </video>
+    {% elif settings.hero_media_type == 'video_url' and settings.video_embed_url %}
+    <iframe class="hero-video-bg" src="{{ settings.video_embed_url }}"
+            allow="autoplay; fullscreen" frameborder="0" tabindex="-1" aria-hidden="true"></iframe>
+    {% endif %}
+
+    <div class="news-hero-overlay"></div>
+    <div class="news-hero-content">
+        <p class="news-hero-eyebrow">Harshwal &amp; Company LLP</p>
+        <h1>{{ settings.hero_title }}</h1>
+        <p class="news-hero-sub">{{ settings.hero_subtitle }}</p>
+    </div>
+</section>
+<script>
+(function () {
+    var el = document.getElementById('newsHeroSection');
+    if (!el) return;
+    if (el.dataset.mediaType === 'image' && el.dataset.heroBg) {
+        el.style.backgroundImage = 'url(' + el.dataset.heroBg + ')';
+    }
+}());
+</script>
+
+<!-- ═══════════════════ GRID ═══════════════════ -->
+<div class="news-page">
+    <div class="news-grid">
+        {% for article in articles %}
+        <a href="{% if article.link %}{{ article.link }}{% else %}{% url 'blogs_detail' slug=article.slug %}{% endif %}"
+           class="news-card"
+           {% if article.link %}target="_blank" rel="noopener"{% endif %}>
+
+            <div class="news-card-img-wrap">
+                {% if article.image %}
+                    <img src="{{ article.image.url }}" alt="{{ article.image_alt|default:article.title }}" class="news-card-img" loading="lazy">
+                {% else %}
+                    <div class="news-card-img news-card-img--placeholder">
+                        <i class="fas fa-newspaper"></i>
+                    </div>
+                {% endif %}
+                <div class="news-card-hover-overlay">
+                    <span>Read More <i class="fas fa-arrow-right ms-1"></i></span>
+                </div>
+            </div>
+
+            <div class="news-card-body">
+                <span class="news-card-date">{{ article.date|date:"F d, Y" }}</span>
+                <h3 class="news-card-title">{{ article.title }}</h3>
+                <p class="news-card-desc">{{ article.description|truncatewords:22 }}</p>
+                <span class="news-read-more">Read More <i class="fas fa-chevron-right"></i></span>
+            </div>
+
+        </a>
+        {% empty %}
+        <div class="news-empty">
+            <i class="fas fa-newspaper fa-3x mb-3"></i>
+            <p>No news articles published yet. Check back soon.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+/* ══════════════════════════════════════════════════════
+   NEWS LIST PAGE
+   ══════════════════════════════════════════════════════ */
+
+/* ── Hero ── */
+.news-hero {
+    position: relative;
+    min-height: 320px;
+    max-height: 420px;
+    height: 42vh;
+    background-color: #0f172a;
+    background-image: var(--hero-bg, none);
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+}
+.news-hero-overlay {
+    position: absolute;
+    inset: 0;
+    /* background: linear-gradient(135deg, rgba(157, 181, 237, 0.78), rgba(79,70,229,0.55)); */
+    z-index: 1; 
+    /* background: linear-gradient(135deg, #4f46e5 0%, #123157 40%  #000000 20% ); */
+  /* position: relative; */
+}
+.news-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 760px;
+    padding: 40px 24px;
+}
+.news-hero-eyebrow {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 14px;
+}
+.news-hero-content h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 16px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+}
+.news-hero-sub {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.78);
+    margin: 0;
+}
+
+/* ── Page wrapper ── */
+.news-page {
+    background: #ffffff;
+    padding: 70px 24px 90px;
+    min-height: 60vh;
+}
+
+/* ── Grid ── */
+.news-grid {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 32px;
+}
+
+/* ── Card ── */
+.news-card {
+    background: #1c3e47;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.38s ease, box-shadow 0.38s ease, background 0.38s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+}
+.news-card:hover {
+    transform: translateY(-10px);
+    background: #000;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+    color: inherit;
+    text-decoration: none;
+}
+
+/* ── Image wrapper ── */
+.news-card-img-wrap {
+    position: relative;
+    height: 240px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.news-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s ease;
+}
+.news-card:hover .news-card-img {
+    transform: scale(1.08);
+}
+.news-card-img--placeholder {
+    background: #1f2937;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: #374151;
+}
+
+/* ── Hover overlay (shutter effect) ── */
+.news-card-hover-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.38s ease;
+    z-index: 2;
+}
+.news-card:hover .news-card-hover-overlay {
+    opacity: 1;
+}
+.news-card-hover-overlay span {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 2px solid rgba(255,255,255,0.55);
+    padding: 10px 24px;
+    border-radius: 50px;
+}
+
+/* ── Card body ── */
+.news-card-body {
+    padding: 22px 24px 26px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.news-card-date {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8abfff;
+    margin-bottom: 10px;
+    display: block;
+    transition: color 0.3s;
+}
+.news-card:hover .news-card-date { color: #818cf8; }
+
+.news-card-title {
+    font-size: 1.18rem;
+    font-weight: 800;
+    line-height: 1.38;
+    color: #e2e8f0;
+    margin: 0 0 12px;
+    transition: color 0.3s;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.news-card:hover .news-card-title { color: #fff; }
+
+.news-card-desc {
+    font-size: 0.88rem;
+    color: #94a3b8;
+    line-height: 1.6;
+    margin: 0 0 18px;
+    flex: 1;
+    transition: color 0.3s;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.news-card:hover .news-card-desc { color: #cbd5e1; }
+
+.news-read-more {
+    font-size: 0.84rem;
+    font-weight: 700;
+    /* color: color: #8abfff;
+     */
+     color: #8abfff;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.3s, gap 0.3s;
+    margin-top: auto;
+}
+.news-card:hover .news-read-more {
+    color: #fff;
+    gap: 10px;
+}
+
+/* ── Empty state ── */
+.news-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #4b5563;
+    padding: 60px 20px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .news-grid { grid-template-columns: 1fr; gap: 24px; }
+    .news-card-img-wrap { height: 200px; }
+    .news-hero-content h1 { font-size: 1.9rem; }
+}
+</style>
+
+{% endblock %}

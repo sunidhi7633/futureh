@@ -1,0 +1,178 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Session Journey — #{{ vs.pk }}{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-route me-2"></i>
+                Session Journey
+                {% if vs.contact %}
+                    — <span class="text-success">{{ vs.contact.full_name }}</span>
+                {% else %}
+                    — <span class="text-muted">Anonymous Visitor</span>
+                {% endif %}
+            </h2>
+            <p>Full page-visit history for this browser session.</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'admin_panel:visitor_sessions' %}" class="btn btn-outline-light">
+                <i class="fas fa-arrow-left me-1"></i> Back to Sessions
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Left: Session meta + contact card -->
+        <div class="col-12 col-lg-4">
+
+            <!-- Session Info -->
+            <div class="form-card mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-info-circle me-2 text-primary"></i>Session Info</h5>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr><th class="text-muted fw-normal" style="width:42%;">Session ID</th>
+                                <td class="font-monospace small">{{ vs.pk }}</td></tr>
+                            <tr><th class="text-muted fw-normal">IP Address</th>
+                                <td class="font-monospace">{{ vs.ip_address|default:"—" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Location</th>
+                                <td>{% if vs.city %}{{ vs.city }}, {% endif %}{{ vs.country|default:"—" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Device</th>
+                                <td>
+                                    {% if vs.device_type == 'mobile' %}<i class="fas fa-mobile-alt me-1"></i>
+                                    {% elif vs.device_type == 'tablet' %}<i class="fas fa-tablet-alt me-1"></i>
+                                    {% else %}<i class="fas fa-desktop me-1"></i>{% endif %}
+                                    {{ vs.device_type|default:"pc"|capfirst }}
+                                </td></tr>
+                            <tr><th class="text-muted fw-normal">Browser</th>
+                                <td class="small">{{ vs.browser|default:"—" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">OS</th>
+                                <td class="small">{{ vs.os|default:"—" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Referrer</th>
+                                <td class="small text-break">{{ vs.referrer|default:"Direct / None" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Returning</th>
+                                <td>{% if vs.is_returning %}<span class="badge bg-info">Yes</span>
+                                    {% else %}<span class="badge bg-secondary">First Visit</span>{% endif %}</td></tr>
+                            <tr><th class="text-muted fw-normal">First Seen</th>
+                                <td class="small">{{ vs.first_seen|date:"M d, Y H:i" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Last Seen</th>
+                                <td class="small">{{ vs.last_seen|date:"M d, Y H:i" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Pages Visited</th>
+                                <td><strong>{{ vs.page_count }}</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Contact Card (only if converted) -->
+            {% if vs.contact %}
+            <div class="form-card" style="border-left:4px solid #22c55e;">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3 text-success">
+                        <i class="fas fa-user-check me-2"></i>Converted — Contact Details
+                    </h5>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr><th class="text-muted fw-normal" style="width:42%;">Name</th>
+                                <td class="fw-bold">{{ vs.contact.full_name }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Job Title</th>
+                                <td>{{ vs.contact.job_title|default:"—" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Entity</th>
+                                <td>{{ vs.contact.entity_name|default:"—" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Email</th>
+                                <td><a href="mailto:{{ vs.contact.email }}" class="text-info">{{ vs.contact.email }}</a></td></tr>
+                            <tr><th class="text-muted fw-normal">Phone</th>
+                                <td>{{ vs.contact.phone|default:"—" }}</td></tr>
+                            <tr><th class="text-muted fw-normal">State</th>
+                                <td>{{ vs.contact.get_state_display }}</td></tr>
+                            <tr><th class="text-muted fw-normal">Submitted</th>
+                                <td class="small">{{ vs.contact.submitted_at|date:"M d, Y H:i" }}</td></tr>
+                        </tbody>
+                    </table>
+                    {% if vs.contact.message %}
+                    <hr class="my-3">
+                    <p class="text-muted small mb-1 fw-bold">Message</p>
+                    <p class="small" style="white-space:pre-wrap;">{{ vs.contact.message }}</p>
+                    {% endif %}
+                    <div class="mt-3">
+                        <a href="{% url 'admin_panel:contact_submission_detail' vs.contact.pk %}"
+                           class="btn btn-sm btn-outline-success">
+                            <i class="fas fa-eye me-1"></i> View Full Submission
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="form-card" style="border-left:4px solid #64748b;">
+                <div class="card-body text-muted text-center py-4">
+                    <i class="fas fa-user-slash fa-2x mb-3 d-block"></i>
+                    <p class="mb-0">This visitor left without submitting the contact form.</p>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Right: Page journey timeline -->
+        <div class="col-12 col-lg-8">
+            <div class="form-card">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-4">
+                        <i class="fas fa-map-signs me-2 text-primary"></i>
+                        Page Journey ({{ page_visits.count }} visits, in order)
+                    </h5>
+
+                    {% if page_visits %}
+                    <div style="position:relative;padding-left:28px;">
+                        <!-- vertical line -->
+                        <div style="position:absolute;left:10px;top:0;bottom:0;width:2px;background:#e2e8f0;"></div>
+
+                        {% for pv in page_visits %}
+                        <div style="position:relative;margin-bottom:22px;">
+                            <!-- dot -->
+                            <div style="position:absolute;left:-24px;top:4px;width:12px;height:12px;border-radius:50%;
+                                        background:{% if forloop.last and vs.contact %}#22c55e{% elif forloop.first %}#6366f1{% else %}#94a3b8{% endif %};
+                                        border:2px solid #fff;box-shadow:0 0 0 2px {% if forloop.last and vs.contact %}#22c55e{% elif forloop.first %}#6366f1{% else %}#94a3b8{% endif %}20;">
+                            </div>
+                            <div class="d-flex align-items-start gap-3 flex-wrap">
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold" style="font-size:.95rem;">
+                                        {% if forloop.first %}<span class="badge bg-primary me-1" style="font-size:.65rem;">Entry</span>{% endif %}
+                                        {% if forloop.last and vs.contact %}<span class="badge bg-success me-1" style="font-size:.65rem;">Converted</span>{% endif %}
+                                        <code style="color:#6366f1;font-size:.9rem;">{{ pv.path }}</code>
+                                    </div>
+                                    <div class="small text-muted mt-1">
+                                        <i class="fas fa-clock me-1"></i>{{ pv.timestamp|date:"M d, Y H:i:s" }}
+                                        &nbsp;·&nbsp;
+                                        <i class="fas fa-{% if pv.device_type == 'mobile' %}mobile-alt{% elif pv.device_type == 'tablet' %}tablet-alt{% else %}desktop{% endif %} me-1"></i>{{ pv.device_type|default:"pc" }}
+                                        {% if pv.method != 'GET' %}
+                                        &nbsp;·&nbsp;<span class="badge bg-warning text-dark" style="font-size:.65rem;">{{ pv.method }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="text-end text-nowrap">
+                                    <span class="badge bg-secondary" style="font-size:.7rem;">#{{ forloop.counter }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-route fa-2x mb-3 d-block"></i>
+                        No individual page visits recorded for this session yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

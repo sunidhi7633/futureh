@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+
+# Django
+db.sqlite3
+
+staticfiles/
+media
+full_backup
+# Virtual Env
+venv/
+venv_NEW/
+venv_fresh/
+venv23/
+.env
+
+# OS
+.DS_Store
+hcllp/media.zip
+# Python
+__pycache__/
+*.pyc
+ 
+# Django
+db.sqlite3
+media/
+staticfiles/
+ 
+# Virtual Env
+venv/
+.env
+ 
+# OS
+.DS_Store

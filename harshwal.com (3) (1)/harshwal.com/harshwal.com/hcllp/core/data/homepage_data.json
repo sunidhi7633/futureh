@@ -1,0 +1,223 @@
+{
+  "site": {
+    "footer_year": "2026"
+  },
+  "slides": [
+    {
+      "category": "Audit & Assurance",
+      "title": "Audit",
+      "tagline": "Deliver On-Time Audits Trusted by Regulators, Bankers, and Stakeholders",
+      "description": "Comprehensive Audit Services, Provide Assurance of Compliance, Protect Your Brand, and Offer Financial Data Certainty to Executives and Everyone Else.",
+      "slide_type": "gradient",
+      "gradient_start": "#0d1b2a",
+      "gradient_end": "#1a3a5c",
+      "button_text": "Explore Our Services",
+      "button_link": "/services/",
+      "button2_text": "Our Services",
+      "button2_link": "/services/"
+    },
+    {
+      "category": "Accounting & Financial Reporting",
+      "title": "Accounting & Financial Reporting",
+      "tagline": "Accurate Numbers. Clear Insights Leading to Confident and Clear Decision Making.",
+      "description": "Reliable accounting and reporting transforms complex financial data into actionable, decision-ready intelligence enabling successful, efficient organizational performance.",
+      "slide_type": "gradient",
+      "gradient_start": "#0a1628",
+      "gradient_end": "#163450",
+      "button_text": "Our Services",
+      "button_link": "/services/",
+      "button2_text": "Our Services",
+      "button2_link": "/services/"
+    },
+    {
+      "category": "Taxation & Compliance",
+      "title": "Taxation & Compliance",
+      "tagline": "Proactive Tax Planning. Zero Surprises. Full Compliance Every Time.",
+      "description": "Strategic tax solutions are designed to reduce risk, take advantage of legal deductions, and protect your organization's future.",
+      "slide_type": "gradient",
+      "gradient_start": "#0d1b2a",
+      "gradient_end": "#1a3a5c",
+      "button_text": "Learn More",
+      "button_link": "/services/",
+      "button2_text": "Our Services",
+      "button2_link": "/services/"
+    },
+    {
+      "category": "Technology & Cybersecurity",
+      "title": "Technology & Cybersecurity",
+      "tagline": "Secure Systems. Protected Data. Full Cybersecurity Coverage.",
+      "description": "Advanced IT and cybersecurity services that safeguard sensitive financial data, ensure seamless operations, and keep your organization ahead of evolving threats.",
+      "slide_type": "gradient",
+      "gradient_start": "#0a1628",
+      "gradient_end": "#163450",
+      "button_text": "Explore Services",
+      "button_link": "/services/",
+      "button2_text": "Our Services",
+      "button2_link": "/services/"
+    }
+  ],
+  "stats": [
+    { "number": "20+",     "label": "Years of Excellence" },
+    { "number": "400+",    "label": "Government Clients Served" },
+    { "number": "CPA-Led", "label": "Advisory Team" },
+    { "number": "50+",     "label": "Audit & Compliance Specialists" }
+  ],
+  "about": {
+    "subtitle": "How Harshwal & Company LLP Help",
+    "title": "Welcome to Harshwal & Company LLP",
+    "title_line2": "“We Make Accounting Predictable — So You Don’t Have to Worry”",
+    "subheading": "\"Stop worrying about errors, bottlenecks, or inconsistent delivery. Our teams bring clarity, consistency, and reliability to every client engagement.\"",
+    "description": "<p>Founded in 2009, Harshwal & Company LLP is an accounting and consulting firm owned by CPAs. Our mission is to provide our clients with the services they need to achieve the goals and mission that define their everyday operations and strategic plans.</p><p>The combination of our knowledgeable leaders, established processes, skilled global professionals, and state-of the art technology expertise gives us the ability to provide high-quality, accurate, consistent, and reliable services for our accounting and advisory clients.</p><p>In addition to making it easy to operate and maintain the services our clients provide or their businesses, our services are designed to minimize the risk of errors and provide dependable, forward-thinking support, which allows our clients the ability to concentrate on their long-term objectives and their impact on those they serve and their industry.</p>",
+    "feature1_title": "Quality and Accountability",
+    "feature1_text": "Our CPA teams deliver both quality and accountability.",
+    "feature2_title": "Global Delivery Model",
+    "feature2_text": "Global delivery of services knowledgeable about local, national, or world-wide standards provides seamless collaboration 24/7 across multiple time zones.",
+    "button_text": "Learn More About Us",
+    "button_link": "/about/",
+    "badge_number": "2009",
+    "badge_text": "Founded",
+    "image": { "url": "/media/about/harshwaloffice.jpg" }
+  },
+  "service_section": {
+    "subtitle": "Our Services",
+    "title": "Our Services",
+    "subheading": "If accuracy, reliability, and peace of mind matter to your organization, you're in the right place.",
+    "cta_text": "Discover the right solution for your firm",
+    "cta_email": "info@harshwal.com"
+  },
+  "services": [
+    {
+      "icon": "fas fa-clipboard-check",
+      "title": "Auditing & Assurance",
+      "tagline": "Not just reports — trust and credibility.",
+      "description": "We provide independent, accurate, and timely audits. They allow you to comply with regulatory requirements and bolster stakeholder confidence. Our method is collaborative, efficient, and designed to reduce any potential disruption to your daily financial or administrative operations.",
+      "details": [
+        "Financial Statement Audits",
+        "Compliance Audits",
+        "Single Audits",
+        "Specialized Industry Audits (Education, Non-profits, FQHCs)"
+      ],
+      "link": "/services/auditing-assurance/"
+    },
+    {
+      "icon": "fas fa-calculator",
+      "title": "Accounting Services",
+      "tagline": "Clarity in numbers. Control decisions.",
+      "description": "With our accounting services, you can expect greater efficiency in your financial operations. Accurate accounting records help us to create a solution that allows you to understand where you stand financially.",
+      "details": [
+        "Monthly & Year-End Accounting",
+        "Financial Reporting",
+        "Budgeting & Forecasting",
+        "Process Improvement",
+        "Improved use of technology"
+      ],
+      "link": "/services/accounting-services/"
+    },
+    {
+      "icon": "fas fa-dollar-sign",
+      "title": "Taxation Services",
+      "tagline": "Tax planning without stress or surprises.",
+      "description": "We assist businesses to remain compliant while maximizing their tax benefits. With our proactive approach, neither organizations nor businesses will be shocked by unexpected taxes, and they will never have to scramble to meet tax deadlines.",
+      "details": [
+        "Tax Planning & Preparation",
+        "Federal and State Compliance",
+        "Tax Services for Non-profit Organizations and Businesses",
+        "Complex Structure Advisory Services"
+      ],
+      "link": "/services/taxation-services/"
+    },
+    {
+      "icon": "fas fa-lightbulb",
+      "title": "Consulting Services",
+      "tagline": "Guidance when decisions matter most.",
+      "description": "Whether your organization is evaluating operational improvements or planning strategic initiatives, our consultative service offerings are intended to enable leadership teams to make informed and confident decisions whether a crisis is occurring or growth and expansion efforts are being contemplated or are underway.",
+      "details": [],
+      "link": "/services/consulting-services/"
+    },
+    {
+      "icon": "fas fa-cogs",
+      "title": "Software Services",
+      "tagline": "Digital transformation for operational excellence.",
+      "description": "We offer an expert software service to help organizations become more efficient through better operational efficiencies, digital transformation using tools like blockchain accounting or Artificial Intelligence, and strategic growth. All our services will help you choose the right IT Solutions.",
+      "details": [],
+      "link": "/services/software-services/"
+    },
+    {
+      "icon": "fas fa-shield-alt",
+      "title": "Technology & Cybersecurity Services",
+      "tagline": "Modern finance demands modern protections and increasingly advanced applications of technology.",
+      "description": "We provide organizations with tools to protect their technology systems, safeguard sensitive information, and provide training to their employees on how to respond to potential cyber threats, while not impeding productivity. We also can help you upgrade your technology systems.",
+      "details": [
+        "IT Audit Services",
+        "Analysis of Current Technology Systems",
+        "Penetration Testing",
+        "Cybersecurity Training & Awareness",
+        "User Awareness Programs"
+      ],
+      "link": "/services/technology-cybersecurity/"
+    }
+  ],
+  "why_choose": {
+    "subtitle": "Why Choose Us",
+    "title": "Why Harshwal & Company LLP?",
+    "description": "We combine expertise, technology, and structured processes to give your organization or business a competitive edge.",
+    "point1_title": "CPA Teams with Quality and Accountability",
+    "point1_text": "Our CPA teams deliver both quality and accountability.",
+    "point2_title": "Global Delivery with 24/7 Collaboration",
+    "point2_text": "Global delivery of services knowledgeable about local, national, or world-wide standards provides seamless collaboration 24/7 across multiple time zones.",
+    "point3_title": "Accuracy Through Method",
+    "point3_text": "Accuracy is determined by method, enabling a minimizing of errors, the need to rework anything, and thus reduced risk for clients.",
+    "point4_title": "Scaling and Flexibility",
+    "point4_text": "Scaling and flexibility allow for continued growth of your organization or business without compromising your ability to maintain control.",
+    "cta_text": "Let's talk about how to make your accounting work better.",
+    "cta_email": "info@harshwal.com",
+    "button_text": "Contact Us",
+    "button_link": "/contact/"
+  },
+  "blog_section": {
+    "subtitle": "Insights & Best Practices",
+    "title": "Insights & Best Practices",
+    "description": "Thought leadership, process improvement tips, and accounting trends to help your firm grow.",
+    "cta_text": "Subscribe to our insights",
+    "button_text": "Contact Us",
+    "button_link": "/contact/"
+  },
+  "blogs": [
+    {
+      "title": "How CPA-Led Workflows Reduce Errors",
+      "category": "accounting",
+      "get_category_display": "Accounting",
+      "author": "Harshwal & Company LLP",
+      "description": "Thought leadership, process improvement tips, and accounting trends to help your firm grow.",
+      "link": "",
+      "image": { "url": "" }
+    },
+    {
+      "title": "Outsourcing That Feels In-House",
+      "category": "consulting",
+      "get_category_display": "Consulting",
+      "author": "Harshwal & Company LLP",
+      "description": "How modern accounting firms balance remote teams with personalized client service.",
+      "link": "",
+      "image": { "url": "" }
+    },
+    {
+      "title": "Scaling Your Accounting Firm Without Risk",
+      "category": "consulting",
+      "get_category_display": "Consulting",
+      "author": "Harshwal & Company LLP",
+      "description": "Best practices for growing your team while maintaining quality and control.",
+      "link": "",
+      "image": { "url": "" }
+    },
+    {
+      "title": "The Future of Technology and Accounting",
+      "category": "technology",
+      "get_category_display": "Technology",
+      "author": "Harshwal & Company LLP",
+      "description": "Emerging trends in AI, blockchain, and digital transformation for finance teams.",
+      "link": "",
+      "image": { "url": "" }
+    }
+  ]
+}

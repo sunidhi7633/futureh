@@ -1,0 +1,49 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}GSA Main Content{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-file-alt me-2"></i> GSA Main Content</h2>
+            <p>Title and rich-text body shown below the hero. Supports lists, checkboxes, images, and embedded videos.</p>
+        </div>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-align-left me-2 text-primary"></i>Section Details</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Section Title *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Content</label>
+                    {{ form.content }}
+                    <div class="form-text">Use the toolbar to add formatting, lists, checkboxes, images, or embed videos.</div>
+                    {% if form.content.errors %}<div class="text-danger small mt-1">{{ form.content.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-gradient px-5">
+                <i class="fas fa-save me-2"></i> Save Content
+            </button>
+        </div>
+    </form>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{{ form.media }}
+{% endblock %}

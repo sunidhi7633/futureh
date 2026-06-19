@@ -1,0 +1,415 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if hero and hero.meta_title %}{{ hero.meta_title|truncatechars:70 }}{% else %}GSA PSS Contract{% endif %} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{% if hero and hero.meta_description %}{{ hero.meta_description|truncatechars:170 }}{% else %}Harshwal & Company LLP GSA Professional Services Schedule (PSS) Contract — labor categories, pricing, and qualifications.{% endif %}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ══════════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════════ */
+.gsa-hero {
+    position: relative;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    background: #0b0f1a;
+}
+.gsa-hero .hero-bg-img,
+.gsa-hero .hero-bg-video {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    display: block;
+}
+.gsa-hero .hero-bg-iframe {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 177.78vh; height: 100vh;
+    min-width: 100%; min-height: 56.25vw;
+    border: none; z-index: 0; pointer-events: none;
+}
+.gsa-hero .hero-overlay {
+    position: absolute; inset: 0;
+    /* background: linear-gradient(135deg, rgba(11,15,26,.85) 0%, rgba(15,23,42,.78) 100%); */
+    z-index: 1;
+}
+.gsa-hero .hero-content {
+    position: relative; z-index: 2;
+    max-width: 860px; padding: 40px 24px; color: #fff;
+}
+.gsa-hero .hero-label {
+    display: inline-block;
+    background: rgba(99,102,241,.25);
+    border: 1px solid rgba(99,102,241,.5);
+    color: #a5b4fc;
+    font-size: .78rem; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 100px; margin-bottom: 24px;
+}
+.gsa-hero h1 {
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 800; line-height: 1.15; margin-bottom: 0;
+    background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MAIN CONTENT
+══════════════════════════════════════════════════════════════ */
+.gsa-main-section {
+    background: #fff;
+    padding: 90px 0;
+}
+.gsa-main-section .section-label {
+    display: inline-block;
+    background: rgba(99,102,241,.1);
+    border: 1px solid rgba(99,102,241,.25);
+    color: #6366f1;
+    font-size: .75rem; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase;
+    padding: 5px 16px; border-radius: 100px; margin-bottom: 12px;
+}
+.gsa-main-section .section-title {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 800; color: #0b0f1a; margin-bottom: 32px; line-height: 1.2;
+}
+.gsa-main-content-body {
+    color: #374151; font-size: 1rem; line-height: 1.85; max-width: 900px;
+}
+.gsa-main-content-body p { margin-bottom: 1rem; }
+.gsa-main-content-body ul, .gsa-main-content-body ol { margin-left: 1.4rem; margin-bottom: 1rem; }
+.gsa-main-content-body li { margin-bottom: .4rem; }
+.gsa-main-content-body img { max-width: 100%; border-radius: 12px; margin: 1rem 0; }
+.gsa-main-content-body h2, .gsa-main-content-body h3 {
+    font-weight: 800; color: #0b0f1a; margin: 1.8rem 0 .8rem;
+}
+.gsa-main-content-body input[type="checkbox"] {
+    accent-color: #6366f1; margin-right: 8px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CONTRACT PERIOD BANNER
+══════════════════════════════════════════════════════════════ */
+.gsa-period-banner {
+    background: linear-gradient(135deg, #0b0f1a 0%, #1e1b4b 100%);
+    padding: 32px 24px;
+    text-align: center;
+}
+.gsa-period-banner p {
+    font-size: 1.1rem; font-weight: 600;
+    color: #a5b4fc; letter-spacing: .04em;
+    margin: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PRICING TABLE
+══════════════════════════════════════════════════════════════ */
+.gsa-pricing-section {
+    background: #f8f9fb;
+    padding: 90px 0;
+}
+.gsa-pricing-section .section-label {
+    display: inline-block;
+    background: rgba(99,102,241,.1);
+    border: 1px solid rgba(99,102,241,.25);
+    color: #6366f1;
+    font-size: .75rem; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase;
+    padding: 5px 16px; border-radius: 100px; margin-bottom: 12px;
+}
+.gsa-pricing-section .section-title {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 800; color: #0b0f1a; margin-bottom: 40px; line-height: 1.2;
+}
+.gsa-pricing-table-wrap {
+    overflow-x: auto;
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(11,15,26,.1);
+}
+.gsa-pricing-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    min-width: 600px;
+}
+.gsa-pricing-table thead th {
+    background: #0b0f1a;
+    color: #a5b4fc;
+    font-size: .8rem; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase;
+    padding: 14px 20px; text-align: center;
+    border-bottom: 2px solid #6366f1;
+}
+.gsa-pricing-table thead th:first-child { text-align: left; }
+.gsa-pricing-table tbody tr { border-bottom: 1px solid #f0f1f5; }
+.gsa-pricing-table tbody tr:last-child { border-bottom: none; }
+.gsa-pricing-table tbody tr:hover { background: #f5f6ff; }
+.gsa-pricing-table tbody td {
+    padding: 14px 20px; text-align: center;
+    font-size: .95rem; color: #374151;
+}
+.gsa-pricing-table tbody td:first-child { text-align: left; }
+.gsa-pricing-table tbody td:nth-child(2) {
+    text-align: left;
+    font-weight: 700; color: #0b0f1a;
+}
+.gsa-pricing-table thead th:nth-child(2) { text-align: left; }
+.gsa-pricing-table tbody td .price-val {
+    font-weight: 600; color: #1e3a5f;
+}
+.sin-code-badge {
+    display: inline-block;
+    background: rgba(99,102,241,.1);
+    border: 1px solid rgba(99,102,241,.3);
+    color: #4338ca;
+    font-size: .72rem; font-weight: 700;
+    letter-spacing: .04em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 3px;
+    white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LABOR CATEGORY ACCORDION
+══════════════════════════════════════════════════════════════ */
+.gsa-labor-section {
+    /* background: #0b0f1a; */
+    padding: 90px 0;
+}
+.gsa-labor-section .section-label {
+    display: inline-block;
+    background: rgba(99,102,241,.2);
+    border: 1px solid rgba(99,102,241,.4);
+    color: #a5b4fc;
+    font-size: .75rem; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase;
+    padding: 5px 16px; border-radius: 100px; margin-bottom: 12px;
+}
+.gsa-labor-section .section-title {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 800; color: #ffffff; margin-bottom: 48px; line-height: 1.2;
+}
+.labor-accordion { display: flex; flex-direction: column; gap: 12px; }
+.labor-item {
+    /* border: 1px solid rgba(255,255,255,.08); */
+    border-radius: 16px;
+    overflow: hidden;
+    /* background: rgba(255,255,255,.03); */
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    /* transition: border-color .25s ease; */
+}
+.labor-item.open { border-color: rgba(99,102,241,.5); }
+.labor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    cursor: pointer;
+    user-select: none;
+    /* transition: background .2s ease; */
+}
+.labor-header:hover { background: #f9fafb; }
+.labor-header-title {
+    font-size: 1.1rem; font-weight: 700; color: #2b2a2a;
+    display: flex; align-items: center; gap: 14px;
+}
+.labor-header-title .lh-num {
+    display: flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #818cf8);
+    font-size: .8rem; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.labor-chevron {
+    color: #a5b4fc; font-size: .85rem;
+    /* transition: transform .3s ease; */
+}
+.labor-item.open .labor-chevron { transform: rotate(180deg); }
+.labor-body {
+    display: none;
+    padding: 0 28px 28px;
+}
+.labor-item.open .labor-body { display: block; }
+.labor-fields { display: flex; flex-direction: column; gap: 20px; }
+.labor-field-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    padding: 20px 24px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border-left: 3px solid #6366f1;
+}
+.labor-field-name {
+    font-size: .85rem; font-weight: 700;
+    color: #5b919e;; text-transform: uppercase;
+    letter-spacing: .06em; line-height: 1.5;
+    padding-top: 2px;
+}
+.labor-field-value {
+    color: rgba(0, 0, 0, 0.8);
+    font-size: .95rem; line-height: 1.8;
+}
+.labor-field-value p { margin-bottom: .6rem; }
+.labor-field-value p:last-child { margin-bottom: 0; }
+.labor-field-value ul, .labor-field-value ol { margin-left: 1.2rem; margin-bottom: .6rem; }
+.labor-field-value li { margin-bottom: .3rem; }
+.labor-field-value strong { color: #221818; }
+
+@media (max-width: 768px) {
+    .labor-field-row { grid-template-columns: 1fr; gap: 8px; }
+    .labor-header { padding: 16px 20px; }
+    .labor-body { padding: 0 16px 20px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% include 'partials/_navbar.html' %}
+
+<!-- ════════════════ HERO ════════════════ -->
+<section class="gsa-hero">
+    {% if hero %}
+        {% if hero.hero_media_type == 'video' %}
+            {% if hero.hero_video_file %}
+            <video autoplay muted loop playsinline class="hero-bg-video"
+                   {% if hero.hero_image %}poster="{{ hero.hero_image.url }}"{% endif %}>
+                <source src="{{ hero.hero_video_file.url }}" type="video/mp4">
+            </video>
+            {% elif hero.hero_video_url %}
+            <iframe class="hero-bg-iframe"
+                    src="{{ hero.hero_video_url }}?autoplay=1&mute=1&loop=1&controls=0&rel=0"
+                    allow="autoplay; fullscreen" allowfullscreen></iframe>
+            {% endif %}
+        {% else %}
+            {% if hero.hero_image %}
+            <img src="{{ hero.hero_image.url }}" alt="{{ hero.hero_title }}" class="hero-bg-img">
+            {% endif %}
+        {% endif %}
+    {% endif %}
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <span class="hero-label">Contracting</span>
+        <h1>{% if hero %}{{ hero.hero_title }}{% else %}GSA PSS Contract{% endif %}</h1>
+    </div>
+</section>
+
+<!-- ════════════════ MAIN CONTENT ════════════════ -->
+{% if main_content %}
+<section class="gsa-main-section">
+    <div class="container">
+        <span class="section-label">Overview</span>
+        <h2 class="section-title">{{ main_content.title }}</h2>
+        {% if main_content.content %}
+        <div class="gsa-main-content-body">{{ main_content.content|safe }}</div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ════════════════ CONTRACT PERIOD BANNER ════════════════ -->
+{% if contract_period and contract_period.period_text %}
+<div class="gsa-period-banner">
+    <div class="container">
+        <p><i class="fas fa-calendar-check me-2"></i>{{ contract_period.period_text }}</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- ════════════════ PRICING TABLE ════════════════ -->
+{% if matrix %}
+<section class="gsa-pricing-section">
+    <div class="container">
+        <span class="section-label">Pricing</span>
+        <h2 class="section-title">Labor Category Pricing</h2>
+        <div class="gsa-pricing-table-wrap">
+            <table class="gsa-pricing-table">
+                <thead>
+                    <tr>
+                        <th>SIN Code(s)</th>
+                        <th>Labor Category</th>
+                        {% for col in columns %}
+                        <th>{{ col.year_label }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row_data in matrix %}
+                    <tr>
+                        <td>
+                            {% for code in row_data.sin_codes %}
+                            <span class="sin-code-badge">{{ code }}</span><br>
+                            {% empty %}
+                            <span class="text-muted" style="font-size:.8rem;">—</span>
+                            {% endfor %}
+                        </td>
+                        <td>{{ row_data.row.labor_category }}</td>
+                        {% for cell in row_data.cells %}
+                        <td>
+                            {% if cell.price is not None %}
+                            <span class="price-val">${{ cell.price|floatformat:2 }}</span>
+                            {% else %}<span class="text-muted">—</span>{% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ════════════════ LABOR CATEGORY ACCORDION ════════════════ -->
+{% if groups %}
+<section class="gsa-labor-section">
+    <div class="container">
+        <span class="section-label">Details</span>
+        <h2 class="section-title">Labor Category Details</h2>
+        <div class="labor-accordion">
+            {% for group in groups %}
+            <div class="labor-item" id="labor-{{ group.pk }}">
+                <div class="labor-header" onclick="toggleLabor({{ group.pk }})">
+                    <div class="labor-header-title">
+                        <span class="lh-num">{{ forloop.counter }}</span>
+                        {{ group.title }}
+                    </div>
+                    <i class="fas fa-chevron-down labor-chevron"></i>
+                </div>
+                <div class="labor-body">
+                    <div class="labor-fields">
+                        {% for field in group.fields.all %}
+                        <div class="labor-field-row">
+                            <div class="labor-field-name">{{ field.field_name }}</div>
+                            <div class="labor-field-value">{{ field.field_value|safe }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleLabor(id) {
+    const item = document.getElementById('labor-' + id);
+    item.classList.toggle('open');
+}
+</script>
+{% endblock %}

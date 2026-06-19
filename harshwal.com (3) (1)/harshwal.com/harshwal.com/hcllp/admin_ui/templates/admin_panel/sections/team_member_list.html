@@ -1,0 +1,99 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Team Members{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-id-badge me-2"></i> Team Members</h2>
+            <p>Manage team members shown on the Our Team page in alternating layout.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-gradient" href="{% url 'admin_panel:team_member_add' %}">
+                <i class="fas fa-plus me-2"></i> Add Member
+            </a>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:70px;">Photo</th>
+                            <th>Name</th>
+                            <th>Position</th>
+                            <th class="text-center">Active</th>
+                            <th class="text-center" style="width:80px;">Order</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for member in page_obj %}
+                        <tr>
+                            <td>
+                                {% if member.image %}
+                                <img src="{{ member.image.url }}" alt="{{ member.name }}"
+                                     style="width:48px;height:48px;object-fit:cover;border-radius:50%;">
+                                {% else %}
+                                <div style="width:48px;height:48px;background:#374151;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                                    <i class="fas fa-user text-secondary" style="font-size:18px;"></i>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ member.name }}</strong></td>
+                            <td class="text-muted">{{ member.position }}</td>
+                            <td class="text-center">
+                                {% if member.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Hidden</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">{{ member.order }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'admin_panel:team_member_edit' member.pk %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-pen"></i> Edit
+                                </a>
+                                <a href="{% url 'admin_panel:team_member_delete' member.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-users fa-2x mb-3 d-block"></i>
+                                No team members yet.
+                                <a href="{% url 'admin_panel:team_member_add' %}">Add the first member →</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                ({{ page_obj.paginator.count }} members)
+            </small>
+            <div class="d-flex gap-2">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-outline-secondary">‹ Prev</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm btn-outline-secondary">Next ›</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

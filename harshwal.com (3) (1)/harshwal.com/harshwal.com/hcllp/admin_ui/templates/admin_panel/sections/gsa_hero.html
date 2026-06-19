@@ -1,0 +1,105 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}GSA Hero Settings{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-star me-2"></i> GSA Hero Settings</h2>
+            <p>Background image/video and title for the GSA PSS Contract page hero.</p>
+        </div>
+    </div>
+
+    {% if settings and settings.hero_image %}
+    <div class="form-card mb-3">
+        <div class="card-body">
+            <label class="form-label fw-bold small text-muted text-uppercase">Current Hero Image</label>
+            <div class="mt-2">
+                <img src="{{ settings.hero_image.url }}" alt="{{ settings.hero_image_alt|default:'Hero' }}"
+                     style="max-height:180px;border-radius:16px;object-fit:cover;max-width:320px;">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-heading me-2 text-primary"></i>Hero Content</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Page Title *</label>
+                    {{ form.hero_title }}
+                    {% if form.hero_title.errors %}<div class="text-danger small mt-1">{{ form.hero_title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Media Type</label>
+                    {{ form.hero_media_type }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Hero Image</label>
+                    {{ form.hero_image }}
+                    <div class="form-text">Recommended: landscape, at least 1920×1080px.</div>
+                    <div class="mt-2">
+                        <label class="form-label fw-bold small">Hero Image Alt Text <span class="text-muted fw-normal">(for SEO &amp; accessibility)</span></label>
+                        {{ form.hero_image_alt }}
+                        {% if form.hero_image_alt.errors %}<div class="text-danger small mt-1">{{ form.hero_image_alt.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Video File (MP4)</label>
+                    {{ form.hero_video_file }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">YouTube Embed URL</label>
+                    {{ form.hero_video_url }}
+                    <div class="form-text">e.g. https://www.youtube.com/embed/VIDEO_ID</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Video Title <span class="text-muted fw-normal">(for screen readers)</span></label>
+                    {{ form.hero_video_title }}
+                    <div class="form-text">Describes the video for screen readers (title= on the iframe/video element).</div>
+                    {% if form.hero_video_title.errors %}<div class="text-danger small mt-1">{{ form.hero_video_title.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- SEO Settings -->
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-search me-2 text-primary"></i>SEO Settings</h5>
+                <p class="text-muted small mb-3">Controls what appears in Google search results. Leave blank to use the page title as fallback.</p>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Meta Title <span class="text-muted fw-normal">(max 70 chars)</span></label>
+                    {{ form.meta_title }}
+                    <div class="form-text">Shown as the page title in Google results.</div>
+                    {% if form.meta_title.errors %}<div class="text-danger small mt-1">{{ form.meta_title.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Meta Description <span class="text-muted fw-normal">(max 170 chars)</span></label>
+                    {{ form.meta_description }}
+                    <div class="form-text">Shown as the snippet below the title in Google results.</div>
+                    {% if form.meta_description.errors %}<div class="text-danger small mt-1">{{ form.meta_description.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-gradient px-5">
+                <i class="fas fa-save me-2"></i> Save Settings
+            </button>
+        </div>
+    </form>
+
+</section>
+{% endblock %}

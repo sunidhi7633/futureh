@@ -1,0 +1,460 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ service.meta_title|default:service.name|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ service.meta_description|default:service.hero.subtitle|default:"Professional services from Harshwal & Company LLP."|truncatechars:170 }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<style>
+/* ══════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════ */
+.svc-hero {
+    position: relative;
+    min-height: 82vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    background: #0b0f1a;
+}
+.svc-hero .hero-bg-img,
+.svc-hero .hero-bg-video {
+    position: absolute; top:0; left:0;
+    width:100%; height:100%; object-fit:cover; z-index:0;
+}
+.svc-hero .hero-bg-iframe {
+    position: absolute; top:50%; left:50%;
+    transform: translate(-50%,-50%);
+    width:177.78vh; height:100vh;
+    min-width:100%; min-height:56.25vw;
+    border:none; z-index:0; pointer-events:none;
+}
+.svc-hero .hero-overlay {
+    position:absolute; inset:0;
+    /* background: linear-gradient(135deg, rgba(11,15,26,.82) 0%, rgba(15,23,42,.75) 100%); */
+    z-index:1;
+}
+.svc-hero .hero-content {
+    position:relative; z-index:2;
+    max-width:860px; padding:40px 24px; color:#fff;
+}
+.svc-hero .hero-label {
+    display:inline-block;
+    background:rgba(99,102,241,.25); border:1px solid rgba(99,102,241,.5);
+    color:#a5b4fc; font-size:.78rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase;
+    padding:6px 18px; border-radius:100px; margin-bottom:24px;
+}
+.svc-hero h1 {
+    font-size:clamp(2rem,5vw,3.4rem);
+    font-weight:800; line-height:1.15; margin-bottom:16px;
+    background:linear-gradient(135deg,#23dfe5 0%,#7340b1 100%);
+     background-clip:text; color:transparent;
+}
+.svc-hero .hero-subtitle {
+    font-size:clamp(1rem,2vw,1.25rem); color:rgba(255,255,255,.8);
+    margin-bottom:16px; font-weight:500;
+}
+.svc-hero .hero-desc {
+    font-size:1.57rem; color:rgba(255,255,255,.65); line-height:1.75;
+    margin-bottom:32px; max-width:680px; margin-left:auto; margin-right:auto;
+}
+.btn-hero-cta {
+    display:inline-block;
+    background:linear-gradient(135deg,#6366f1,#818cf8);
+    color:#fff; font-size:1rem; font-weight:700;
+    padding:14px 38px; border-radius:50px;
+    text-decoration:none; letter-spacing:.04em;
+    transition:transform .2s ease, box-shadow .2s ease;
+    box-shadow:0 4px 20px rgba(99,102,241,.4);
+}
+.btn-hero-cta:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(99,102,241,.55); color:#fff; }
+
+/* ══════════════════════════════════════════════════════════
+   CONTENT SECTIONS
+══════════════════════════════════════════════════════════ */
+.svc-sections { padding:90px 0; background:#fff; }
+.svc-section-block {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+    align-items:center;
+    margin-bottom:90px;
+}
+.svc-section-block:last-child { margin-bottom:0; }
+.svc-section-block.media-left  { grid-template-areas:"media text"; }
+.svc-section-block.media-right { grid-template-areas:"text media"; }
+.svc-section-block .sec-media  { grid-area:media; }
+.svc-section-block .sec-text   { grid-area:text; }
+
+/* container handles radius + shadow; overflow:hidden enables zoom clip */
+.svc-section-block .sec-media {
+    border-radius:24px;
+    box-shadow:0 20px 60px rgba(0,0,0,.12);
+    overflow:hidden;
+}
+.svc-section-block .sec-media img,
+.svc-section-block .sec-media video {
+    width:100%; border-radius:0; box-shadow:none; display:block;
+    transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.svc-section-block .sec-media iframe {
+    width:100%; aspect-ratio:16/9; border:none; border-radius:0; display:block;
+}
+.svc-section-block:hover .sec-media img,
+.svc-section-block:hover .sec-media video { transform: scale(1.07); }
+.sec-text .sec-label {
+    display:inline-block;
+    background:rgba(99,102,241,.1); border:1px solid rgba(99,102,241,.25);
+    color:#6366f1; font-size:.72rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase;
+    padding:4px 14px; border-radius:100px; margin-bottom:14px;
+}
+.sec-text h2 {
+    font-size:clamp(1.6rem,3vw,2.2rem);
+    font-weight:800; color:#0b0f1a; margin-bottom:12px; line-height:1.2;
+}
+.sec-text .sec-subtitle {
+    font-size:1.05rem; font-weight:600; color:#6366f1; margin-bottom:16px;
+}
+.sec-text p {
+    color:#4b5563; font-size:1rem; line-height:1.85; margin:0;
+}
+@media (max-width:900px) {
+    .svc-section-block { grid-template-columns:1fr; grid-template-areas:"media" "text" !important; gap:32px; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   RICH CONTENT — alternating blocks like content sections
+══════════════════════════════════════════════════════════ */
+.svc-rich { background:#f8f9fb; padding:80px 0; }
+.svc-rich-block {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+    align-items:center;
+    padding:60px 0;
+    border-bottom:1px solid #eaecf0;
+}
+.svc-rich-block:last-child { border-bottom:none; }
+.svc-rich-block.media-left  { grid-template-areas:"media text"; }
+.svc-rich-block.media-right { grid-template-areas:"text media"; }
+.svc-rich-block.no-media    { grid-template-columns:1fr; }
+.svc-rich-block .rich-text  { grid-area:text; color: #000; }
+.svc-rich-block .rich-media { grid-area:media; }
+
+/* container handles radius + shadow */
+.svc-rich-block .rich-media {
+    border-radius:24px;
+    box-shadow:0 20px 60px rgba(0,0,0,.12);
+    overflow:hidden;
+}
+.svc-rich-block .rich-media img {
+    width:100%; border-radius:0; box-shadow:none; display:block;
+    transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.svc-rich-block .rich-media video,
+.svc-rich-block .rich-media iframe {
+    width:100%; aspect-ratio:16/9; border:none; border-radius:0; display:block;
+    transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.svc-rich-block:hover .rich-media img,
+.svc-rich-block:hover .rich-media video { transform: scale(1.07); }
+.svc-rich-header { margin-bottom:20px; }
+.svc-rich-header .rich-label {
+    display:inline-block;
+    background:rgba(99,102,241,.1); border:1px solid rgba(99,102,241,.25);
+    color:#6366f1; font-size:.72rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase;
+    padding:4px 14px; border-radius:100px; margin-bottom:12px;
+}
+.svc-rich-header h2 {
+    font-size:clamp(1.6rem,3vw,2.2rem);
+    font-weight:800; color:#0b0f1a; margin-bottom:8px; line-height:1.2;
+}
+.svc-rich-header .rich-subtitle {
+    font-size:1.05rem; font-weight:600; color:#6366f1; margin-bottom:0;
+}
+.rich-text p  { color:#374151; font-size:1rem; line-height:1.85; margin-bottom:1rem; }
+.rich-text h2,.rich-text h3 { font-weight:800; color:#0b0f1a; margin:1.4rem 0 .6rem; }
+.rich-text img { max-width:100%; border-radius:16px; margin:1rem 0; }
+.rich-text ul,.rich-text ol { margin-left:1.4rem; margin-bottom:1rem; }
+.rich-text li { margin-bottom:.4rem; color:#374151; }
+@media (max-width:900px) {
+    .svc-rich-block { grid-template-columns:1fr; grid-template-areas:"media" "text" !important; gap:32px; padding:40px 0; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   SLIDER / GRID
+══════════════════════════════════════════════════════════ */
+.svc-slider { background:#f8faff; padding:90px 0; }
+.svc-slider .section-label {
+    display:inline-block;
+    background:rgba(99,102,241,.2); border:1px solid rgba(99,102,241,.4);
+    color:#a5b4fc; font-size:.75rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase;
+    padding:5px 16px; border-radius:100px; margin-bottom:12px;
+}
+.svc-slider .section-title {
+    font-size:clamp(1.5rem,3vw,2.2rem);
+    font-weight:800; color:#001a6d; margin-bottom:48px; line-height:1.2;
+}
+.swiper-slide.svc-card {
+    background:rgba(63, 76, 84, 0.45);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:20px; padding:36px 28px;
+    text-align:center; cursor:default;
+    transition:background .3s ease, border-color .3s ease, transform .3s ease;
+}
+.swiper-slide.svc-card:hover {
+    background:#000; border-color:rgba(99,102,241,.5); transform:translateY(-4px);
+}
+.svc-card .card-icon {
+    font-size:2.4rem; color:#a5b4fc; margin-bottom:20px;
+    transition:color .3s ease;
+}
+.svc-card:hover .card-icon { color:#fff; }
+.svc-card h3 {
+    font-size:1.15rem; font-weight:700; color:#005364; margin-bottom:8px;
+}
+.svc-card .card-subtitle {
+    font-size:1.85rem; color:#000000; font-weight:600; margin-bottom:10px;
+    transition:color .3s ease;
+}
+.svc-card:hover .card-subtitle { color:rgba(255,255,255,.7); }
+.svc-card p {
+    font-size:.9rem; color:rgba(0, 0, 0, 0.55); line-height:1.7; margin:0;
+    transition:color .3s ease;
+}
+.svc-card:hover p { color:rgba(255,255,255,.8); }
+.swiper-button-next, .swiper-button-prev { color:#6366f1; }
+.swiper-pagination-bullet-active { background:#6366f1; }
+
+/* ══════════════════════════════════════════════════════════
+   FAQ
+══════════════════════════════════════════════════════════ */
+.svc-faq { background:#fff; padding:90px 0; }
+.svc-faq .section-label {
+    display:inline-block;
+    background:rgba(99,102,241,.1); border:1px solid rgba(99,102,241,.25);
+    color:#6366f1; font-size:.75rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase;
+    padding:5px 16px; border-radius:100px; margin-bottom:12px;
+}
+.svc-faq .section-title {
+    font-size:clamp(1.5rem,3vw,2.2rem);
+    font-weight:800; color:#0b0f1a; margin-bottom:48px; line-height:1.2;
+}
+.faq-item {
+    border:1px solid #e5e7eb; border-radius:16px;
+    overflow:hidden; margin-bottom:12px;
+    transition:border-color .25s ease;
+}
+.faq-item.open { border-color:rgba(99,102,241,.5); }
+.faq-question {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 24px; cursor:pointer; user-select:none;
+    font-size:1rem; font-weight:700; color:#0b0f1a;
+    transition:background .2s ease;
+}
+.faq-question:hover { background:#f8f9fb; }
+.faq-question .faq-chevron {
+    color:#6366f1; font-size:.85rem; transition:transform .3s ease; flex-shrink:0;
+}
+.faq-item.open .faq-chevron { transform:rotate(180deg); }
+.faq-answer {
+    display:none; padding:0 24px 20px;
+    font-size:.97rem; color:#4b5563; line-height:1.8;
+}
+.faq-item.open .faq-answer { display:block; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include 'partials/_navbar.html' %}
+
+<!-- ════════ HERO ════════ -->
+<section class="svc-hero">
+    {% if hero %}
+        {% if hero.media_type == 'video' %}
+            {% if hero.video_file %}
+            <video autoplay muted loop playsinline class="hero-bg-video"
+                   {% if hero.image %}poster="{{ hero.image.url }}"{% endif %}>
+                <source src="{{ hero.video_file.url }}" type="video/mp4">
+            </video>
+            {% elif hero.video_url %}
+            <iframe class="hero-bg-iframe"
+                    src="{{ hero.video_url }}?autoplay=1&mute=1&loop=1&controls=0&rel=0"
+                    allow="autoplay; fullscreen" allowfullscreen></iframe>
+            {% endif %}
+        {% else %}
+            {% if hero.image %}
+            <img src="{{ hero.image.url }}" alt="{{ hero.image_alt|default:hero.title|default:service.name }}" class="hero-bg-img">
+            {% endif %}
+        {% endif %}
+    {% endif %}
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <span class="hero-label">Services</span>
+        <h1>{% if hero and hero.title %}{{ hero.title }}{% else %}{{ service.name }}{% endif %}</h1>
+        {% if hero and hero.subtitle %}<p class="hero-subtitle">{{ hero.subtitle }}</p>{% endif %}
+        {% if hero and hero.description %}<p class="hero-desc">{{ hero.description }}</p>{% endif %}
+        {% if hero and hero.button_text %}
+        <a href="{{ hero.button_link }}" class="btn-hero-cta">{{ hero.button_text }}</a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ════════ CONTENT SECTIONS ════════ -->
+{% if sections %}
+<section class="svc-sections">
+    <div class="container">
+        {% for sec in sections %}
+        <div class="svc-section-block {% if sec.media_position == 'left' %}media-left{% else %}media-right{% endif %}">
+            <div class="sec-media">
+                {% if sec.media_type == 'video' %}
+                    {% if sec.video_file %}
+                    <video muted playsinline controls>
+                        <source src="{{ sec.video_file.url }}" type="video/mp4">
+                    </video>
+                    {% elif sec.video_url %}
+                    <iframe src="{{ sec.video_url }}" allowfullscreen></iframe>
+                    {% endif %}
+                {% else %}
+                    {% if sec.image %}
+                    <img src="{{ sec.image.url }}" alt="{{ sec.image_alt|default:sec.title }}">
+                    {% endif %}
+                {% endif %}
+            </div>
+            <div class="sec-text">
+                <span class="sec-label">Overview</span>
+                <h2>{{ sec.title }}</h2>
+                {% if sec.subtitle %}<p class="sec-subtitle">{{ sec.subtitle }}</p>{% endif %}
+                {% if sec.description %}<div style="color: black;">{{ sec.description|safe }}</div>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ════════ RICH CONTENT SECTIONS ════════ -->
+{% if rich_sections %}
+<section class="svc-rich">
+    <div class="container">
+        {% for sec in rich_sections %}
+        {% if sec.media_type != 'none' %}
+        <div class="svc-rich-block {% if sec.media_position == 'left' %}media-left{% else %}media-right{% endif %}">
+            <div class="rich-text">
+                {% if sec.title or sec.subtitle %}
+                <div class="svc-rich-header">
+                    <span class="rich-label">Details</span>
+                    {% if sec.title %}<h2>{{ sec.title }}</h2>{% endif %}
+                    {% if sec.subtitle %}<p class="rich-subtitle">{{ sec.subtitle }}</p>{% endif %}
+                </div>
+                {% endif %}
+                {% if sec.content %}<div>{{ sec.content|safe }}</div>{% endif %}
+            </div>
+            <div class="rich-media">
+                {% if sec.media_type == 'image' and sec.image %}
+                <img src="{{ sec.image.url }}" alt="{{ sec.image_alt|default:sec.title|default:service.name }}">
+                {% elif sec.media_type == 'video_file' and sec.video_file %}
+                <video muted playsinline controls><source src="{{ sec.video_file.url }}" type="video/mp4"></video>
+                {% elif sec.media_type == 'video_url' and sec.video_url %}
+                <iframe src="{{ sec.video_url }}" allowfullscreen></iframe>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="svc-rich-block no-media">
+            <div class="rich-text">
+                {% if sec.title or sec.subtitle %}
+                <div class="svc-rich-header">
+                    <span class="rich-label">Details</span>
+                    {% if sec.title %}<h2>{{ sec.title }}</h2>{% endif %}
+                    {% if sec.subtitle %}<p class="rich-subtitle">{{ sec.subtitle }}</p>{% endif %}
+                </div>
+                {% endif %}
+                {% if sec.content %}<div>{{ sec.content|safe }}</div>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ════════ SLIDER / GRID ════════ -->
+{% if slider_items %}
+<section class="svc-slider">
+    <div class="container">
+        <span class="section-label">Key Features</span>
+        <h2 class="section-title">What We Offer</h2>
+        <div class="swiper svc-swiper">
+            <div class="swiper-wrapper">
+                {% for item in slider_items %}
+                <div class="swiper-slide svc-card">
+                    {% if item.icon %}<div class="card-icon"><i class="{{ item.icon }}"></i></div>{% endif %}
+                    <h3>{{ item.title }}</h3>
+                    {% if item.subtitle %}<p class="card-subtitle">{{ item.subtitle }}</p>{% endif %}
+                    {% if item.description %}<div class="svc-card-desc">{{ item.description|safe }}</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+            <div class="swiper-pagination"></div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ════════ FAQ ════════ -->
+{% if faqs %}
+<section class="svc-faq">
+    <div class="container">
+        <span class="section-label">FAQs</span>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <div style="max-width:1060px;">
+            {% for faq in faqs %}
+            <div class="faq-item" id="faq-{{ faq.pk }}">
+                <div class="faq-question" onclick="toggleFaq({{ faq.pk }})">
+                    {{ faq.question }}
+                    <i class="fas fa-chevron-down faq-chevron"></i>
+                </div>
+                <div class="faq-answer">{{ faq.answer|linebreaksbr }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+{% if slider_items %}
+new Swiper('.svc-swiper', {
+    loop: true,
+    autoplay: { delay: 3500, disableOnInteraction: false },
+    slidesPerView: 1,
+    spaceBetween: 24,
+    pagination: { el: '.swiper-pagination', clickable: true },
+    navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+    breakpoints: {
+        640:  { slidesPerView: 2 },
+        1024: { slidesPerView: 3 },
+        1280: { slidesPerView: 4 },
+    }
+});
+{% endif %}
+function toggleFaq(id) {
+    document.getElementById('faq-' + id).classList.toggle('open');
+}
+</script>
+{% endblock %}

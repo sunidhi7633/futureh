@@ -1,0 +1,269 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}Harshwal & Company LLP - Professional Accounting, Auditing, Tax and IT Services{% endblock %}">
+
+    <title>{% block title %}Harshwal & Company LLP{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="{% static 'images/icon-logo.jpg' %}">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- Global Design Theme (loaded after style.css so tokens override base vars) -->
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!--
+        Fixed canvas: the 3-D electric animation lives here.
+        z-index: 0  →  below .page-wrapper (z-index: 1)
+        pointer-events: none  →  never blocks clicks or text
+    -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- /.page-wrapper sits above the canvas (z-index: 1 via theme.css) -->
+    <div class="page-wrapper">
+
+        <!-- Toast Messages -->
+        {% if messages %}
+        <div class="toast-container">
+            {% for message in messages %}
+            <div class="toast toast-{{ message.tags }}">
+                <span>{{ message }}</span>
+                <button type="button" class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <main>
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        {% block logo_slider %}
+            {% include 'partials/_logo_slider.html' %}
+        {% endblock %}
+
+        {% include 'partials/_footer.html' %}
+
+        <!-- RFP Modal -->
+        {% include 'partials/_rfp_modal.html' %}
+
+    </div><!-- /.page-wrapper -->
+
+    <script src="{% static 'js/main.js' %}"></script>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         3-D ELECTRIC BACKGROUND ANIMATION
+         Central orb + flowing energy strands.
+         Runs forever, loops when strands leave the viewport.
+         pointer-events: none on #bg-canvas ensures zero interference.
+    ═══════════════════════════════════════════════════════════════ -->
+    <script>
+    (function () {
+        'use strict';
+
+        var canvas = document.getElementById('bg-canvas');
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+
+        var W, H, CX, CY, tick = 0, raf;
+
+        /* Indigo / violet / blue palette — matches the site accent */
+        var PAL = [
+            '#818cf8', '#a5b4fc', '#6366f1',
+            '#7c3aed', '#4f46e5', '#60a5fa', '#c4b5fd'
+        ];
+        var N = 65; /* number of energy strands */
+
+        /* ── Resize handler ── */
+        function resize() {
+            W  = canvas.width  = window.innerWidth;
+            H  = canvas.height = window.innerHeight;
+            CX = W * 0.50;
+            CY = H * 0.36; /* orb sits at 36% from top — feels centred */
+        }
+
+        /* ── Strand constructor ── */
+        function Strand(scatter) { this.spawn(scatter); }
+
+        Strand.prototype.spawn = function (scatter) {
+            var angle = Math.random() * Math.PI * 2;
+            if (scatter) {
+                /* On first init, distribute strands across the viewport */
+                var r = Math.random() * Math.max(W, H) * 0.55;
+                this.x = CX + Math.cos(angle) * r;
+                this.y = CY + Math.sin(angle) * r;
+            } else {
+                /* Normal respawn: emerge from the orb */
+                this.x = CX + (Math.random() - 0.5) * 14;
+                this.y = CY + (Math.random() - 0.5) * 14;
+            }
+            var spd  = 0.65 + Math.random() * 1.8;
+            var dir  = Math.random() * Math.PI * 2;
+            this.vx    = Math.cos(dir) * spd;
+            this.vy    = Math.sin(dir) * spd;
+            this.life  = scatter ? Math.random() : (0.72 + Math.random() * 0.28);
+            this.decay = 0.003 + Math.random() * 0.0065;
+            this.col   = PAL[Math.floor(Math.random() * PAL.length)];
+            this.w     = 0.3 + Math.random() * 1.5;
+            this.trail = [{ x: this.x, y: this.y }];
+            this.tmax  = Math.floor(13 + Math.random() * 27);
+        };
+
+        Strand.prototype.step = function () {
+            /* Electric zig-zag jitter */
+            this.vx += (Math.random() - 0.5) * 0.24;
+            this.vy += (Math.random() - 0.5) * 0.20 + 0.022; /* tiny downward drift */
+
+            /* Soft centripetal pull beyond 260 px — keeps strands near the orb */
+            var dx = CX - this.x;
+            var dy = CY - this.y;
+            var d2 = dx * dx + dy * dy;
+            if (d2 > 260 * 260) {
+                var d = Math.sqrt(d2);
+                this.vx += (dx / d) * 0.020;
+                this.vy += (dy / d) * 0.020;
+            }
+
+            this.vx *= 0.982;
+            this.vy *= 0.982;
+            this.x  += this.vx;
+            this.y  += this.vy;
+            this.life -= this.decay;
+
+            this.trail.push({ x: this.x, y: this.y });
+            if (this.trail.length > this.tmax) this.trail.shift();
+
+            /* Reset when dead or exits viewport */
+            if (this.life <= 0 ||
+                this.y > H + 100 || this.y < -100 ||
+                this.x < -100    || this.x > W + 100) {
+                this.spawn(false);
+            }
+        };
+
+        Strand.prototype.draw = function () {
+            var t = this.trail;
+            if (t.length < 2) return;
+            ctx.save();
+            ctx.lineCap  = 'round';
+            ctx.lineJoin = 'round';
+            for (var i = 1, n = t.length; i < n; i++) {
+                var p = i / n; /* 0 → 1 toward the head */
+                ctx.beginPath();
+                ctx.moveTo(t[i - 1].x, t[i - 1].y);
+                ctx.lineTo(t[i].x,     t[i].y);
+                ctx.globalAlpha = p * this.life * 0.42;
+                ctx.strokeStyle = this.col;
+                ctx.lineWidth   = this.w * p;
+                ctx.stroke();
+            }
+            ctx.restore();
+        };
+
+        /* ── Orb (central glow) ── */
+        function drawOrb() {
+            var pulse = 1.0 + Math.sin(tick * 0.044) * 0.10; /* breathing effect */
+
+            /* Outer ambient halo */
+            var go = ctx.createRadialGradient(CX, CY, 0, CX, CY, 96 * pulse);
+            go.addColorStop(0,    'rgba(99,102,241,0.30)');
+            go.addColorStop(0.50, 'rgba(99,102,241,0.07)');
+            go.addColorStop(1,    'rgba(99,102,241,0)');
+            ctx.beginPath();
+            ctx.arc(CX, CY, 96 * pulse, 0, Math.PI * 2);
+            ctx.fillStyle = go;
+            ctx.fill();
+
+            /* Bright core */
+            var gc = ctx.createRadialGradient(CX, CY, 0, CX, CY, 14 * pulse);
+            gc.addColorStop(0,    'rgba(255,255,255,0.94)');
+            gc.addColorStop(0.38, 'rgba(165,180,252,0.72)');
+            gc.addColorStop(1,    'rgba(99,102,241,0)');
+            ctx.beginPath();
+            ctx.arc(CX, CY, 14 * pulse, 0, Math.PI * 2);
+            ctx.fillStyle = gc;
+            ctx.fill();
+        }
+
+        /* ── Init ── */
+        var strands = [];
+        function init() {
+            resize();
+            strands = [];
+            for (var i = 0; i < N; i++) strands.push(new Strand(true));
+        }
+
+        /* ── Main loop ── */
+        function loop() {
+            tick++;
+
+            /*
+             * Semi-transparent fill instead of clearRect.
+             * Each frame dimly paints over the last, creating soft
+             * glowing trails behind the strands.
+             */
+            ctx.fillStyle = 'rgba(11,15,26,0.86)';
+            ctx.fillRect(0, 0, W, H);
+
+            drawOrb();
+
+            for (var i = 0; i < strands.length; i++) {
+                strands[i].step();
+                strands[i].draw();
+            }
+
+            raf = requestAnimationFrame(loop);
+        }
+
+        /* ── Responsive resize ── */
+        window.addEventListener('resize', function () {
+            cancelAnimationFrame(raf);
+            resize();
+            /* Respawn strands from orb after resize so they don't fly off */
+            for (var i = 0; i < strands.length; i++) strands[i].spawn(false);
+            loop();
+        }, { passive: true });
+
+        init();
+        loop();
+    }());
+    </script>
+
+    {% block extra_js %}{% endblock %}
+    <script>
+    (function(){
+        function getCookie(n){var v=document.cookie.match('(^|;)\\s*'+n+'\\s*=\\s*([^;]+)');return v?v.pop():'';}
+        document.addEventListener('click',function(e){
+            var el=e.target.closest('a,button');
+            if(!el)return;
+            fetch("{% url 'track_click' %}",{
+                method:'POST',
+                headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+                body:JSON.stringify({
+                    element:el.tagName,
+                    text:(el.innerText||'').trim().slice(0,100),
+                    href:el.href||'',
+                    path:window.location.pathname
+                })
+            });
+        });
+    })();
+    </script>
+</body>
+</html>

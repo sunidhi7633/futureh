@@ -1,0 +1,391 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page.meta_title|default:page.get_page_type_display|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:page.hero_subtitle|default:"Harshwal & Company LLP — professional accounting, auditing, tax, and IT services."|truncatechars:170 }}{% endblock %}
+
+{% block logo_slider %}{% endblock %}
+
+{% block content %}
+{% include 'partials/_navbar.html' %}
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="fp-hero"
+    style="min-height: {{ page.hero_height }};"
+    data-media-type="{{ page.hero_media_type }}"
+    {% if page.hero_image %}data-hero-bg="{{ page.hero_image.url }}"{% endif %}>
+
+    {% if page.hero_media_type == 'video_file' and page.hero_video_file %}
+    <video autoplay muted loop playsinline class="hero-video-bg">
+        <source src="{{ page.hero_video_file.url }}" type="video/mp4">
+    </video>
+    {% elif page.hero_media_type == 'video_url' and page.hero_video_url %}
+    <iframe class="hero-video-bg" src="{{ page.hero_video_url }}?autoplay=1&mute=1&loop=1&controls=0&rel=0"
+            allow="autoplay; fullscreen" frameborder="0" tabindex="-1" aria-hidden="true"></iframe>
+    {% endif %}
+
+    <div class="fp-hero-overlay"></div>
+    <div class="fp-hero-content">
+        <p class="fp-hero-eyebrow">Harshwal &amp; Company LLP</p>
+        <h1>{{ page.hero_title }}</h1>
+        {% if page.hero_subtitle %}
+        <p class="fp-hero-sub">{{ page.hero_subtitle }}</p>
+        {% endif %}
+    </div>
+</section>
+<script>
+(function () {
+    var el = document.querySelector('.fp-hero');
+    if (!el) return;
+    if (el.dataset.mediaType === 'image' && el.dataset.heroBg) {
+        el.style.backgroundImage = 'url(' + el.dataset.heroBg + ')';
+    }
+}());
+</script>
+
+<!-- ═══════════════════ SUB-SERVICES GRID ═══════════════════ -->
+{% if sub_services %}
+<section class="fp-services">
+    <div class="fp-container">
+        <div class="fp-services-header">
+            <span class="fp-services-eyebrow">Our Services</span>
+            <h2>{{ page.get_page_type_display }}</h2>
+        </div>
+        <div class="fp-services-grid">
+            {% for svc in sub_services %}
+            <a href="{{ svc.get_absolute_url }}" class="fp-svc-card">
+                <div class="fp-svc-icon">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <h3>{{ svc.name }}</h3>
+                {% if svc.meta_description %}
+                <p>{{ svc.meta_description|truncatechars:120 }}</p>
+                {% endif %}
+                <span class="fp-svc-link">Learn More <i class="fas fa-arrow-right ms-1"></i></span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════ CONTENT SECTIONS ═══════════════════ -->
+{% if sections %}
+<section class="fp-sections">
+    <div class="fp-container">
+        {% for sec in sections %}
+        <div class="fp-block
+            {% if sec.media_type != 'none' %}
+                {% if sec.media_position == 'left' %}fp-media-left{% else %}fp-media-right{% endif %}
+            {% else %}
+                fp-no-media
+            {% endif %}">
+
+            {% if sec.media_type != 'none' %}
+            <div class="fp-media">
+                {% if sec.media_type == 'image' and sec.image %}
+                    <img src="{{ sec.image.url }}" alt="{{ sec.image_alt|default:sec.title }}" loading="lazy">
+                {% elif sec.media_type == 'video_url' and sec.video_url %}
+                    <iframe src="{{ sec.video_url }}" frameborder="0" allowfullscreen title="{{ sec.title }}" loading="lazy"></iframe>
+                {% elif sec.media_type == 'video_file' and sec.video_file %}
+                    <video autoplay muted loop playsinline>
+                        <source src="{{ sec.video_file.url }}" type="video/mp4">
+                    </video>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="fp-text">
+                {% if sec.title %}
+                <h2>{{ sec.title }}</h2>
+                {% endif %}
+                {% if sec.description %}
+                <div class="fp-body">{{ sec.description|safe }}</div>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% else %}
+<section class="fp-empty">
+    <div class="fp-container" style="text-align:center;padding:80px 24px;">
+        <i class="fas fa-file-alt" style="font-size:3rem;color:#334155;margin-bottom:20px;"></i>
+        <p style="color:#64748b;font-size:1.1rem;">Content coming soon.</p>
+    </div>
+</section>
+{% endif %}
+
+<style>
+/* ══════════════════════════════════════════════════════
+   FOOTER PAGE (Privacy Policy / Terms of Use)
+   ══════════════════════════════════════════════════════ */
+
+/* ── Hero ── */
+.fp-hero {
+    position: relative;
+    background-color: #0f172a;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+}
+.fp-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(15,23,42,0.85), rgba(143, 143, 143, 0.55));
+    z-index: 1;
+}
+.fp-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    padding: 80px 24px;
+}
+.fp-hero-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 16px;
+}
+.fp-hero-content h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 18px;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+}
+.fp-hero-sub {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.75);
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.65;
+}
+
+/* ── Sub-services grid ── */
+.fp-services {
+    background: #f1f5f9;
+    padding: 80px 24px;
+}
+.fp-services-header {
+    text-align: center;
+    margin-bottom: 52px;
+}
+.fp-services-eyebrow {
+    display: inline-block;
+    background: rgba(99,102,241,.12);
+    border: 1px solid rgba(99,102,241,.3);
+    color: #6366f1;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    padding: 4px 16px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+}
+.fp-services-header h2 {
+    font-size: clamp(1.8rem,3.5vw,2.6rem);
+    font-weight: 900;
+    color: #0b0f1a;
+    margin: 0;
+}
+.fp-services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 28px;
+}
+.fp-svc-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.fp-svc-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(99,102,241,.14);
+    border-color: rgba(99,102,241,.4);
+    color: inherit;
+    text-decoration: none;
+}
+.fp-svc-icon {
+    width: 52px; height: 52px;
+    background: rgba(99,102,241,.1);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; color: #6366f1;
+    margin-bottom: 20px;
+    transition: background .25s ease;
+}
+.fp-svc-card:hover .fp-svc-icon {
+    background: #6366f1;
+    color: #fff;
+}
+.fp-svc-card h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0b0f1a;
+    margin-bottom: 10px;
+    line-height: 1.3;
+}
+.fp-svc-card p {
+    font-size: .9rem;
+    color: #64748b;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    flex-grow: 1;
+}
+.fp-svc-link {
+    font-size: .85rem;
+    font-weight: 700;
+    color: #6366f1;
+    margin-top: auto;
+}
+@media (max-width: 600px) {
+    .fp-services-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Sections wrapper ── */
+.fp-sections {
+    background: #d8d8d879;
+    padding: 90px 24px;
+}
+.fp-container {
+    max-width: 1160px;
+    margin: 0 auto;
+}
+
+/* ── Individual block ── */
+.fp-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: center;
+    padding: 60px 0;
+    border-bottom: 1px solid #1e293b;
+}
+.fp-block:last-child { border-bottom: none; }
+.fp-block.fp-media-left  { grid-template-areas: "media text"; }
+.fp-block.fp-media-right { grid-template-areas: "text media"; }
+.fp-block.fp-no-media    { grid-template-columns: 1fr; }
+
+.fp-media {
+    grid-area: media;
+    border-radius: 20px;
+    overflow: hidden;
+    aspect-ratio: 16/10;
+    background: #1e293b;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.fp-media img,
+.fp-media video,
+.fp-media iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ── Text panel ── */
+.fp-text { grid-area: text; }
+.fp-text h2 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: #29727b;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+.fp-body {
+    color: #003176;
+    line-height: 1.8;
+    font-size: 0.97rem;
+}
+.fp-body h1, .fp-body h2, .fp-body h3, .fp-body h4 {
+    color: #152335;
+    margin-top: 24px;
+    margin-bottom: 10px;
+}
+.fp-body p  { margin-bottom: 16px; }
+.fp-body ul, .fp-body ol {
+    padding-left: 24px;
+    margin-bottom: 16px;
+    color: #002e6e;
+}
+.fp-body li { margin-bottom: 6px; }
+.fp-body a  { color: #818cf8; text-decoration: underline; }
+.fp-body a:hover { color: #c7d2fe; }
+.fp-body strong { color: #001e45; }
+.fp-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+.fp-body th, .fp-body td {
+    padding: 10px 14px;
+    border: 1px solid #1e293b;
+    color: #002653;
+}
+.fp-body th { background: #1e293b; color: #f1f5f9; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+    .fp-block {
+        grid-template-columns: 1fr !important;
+        grid-template-areas: "media" "text" !important;
+        gap: 32px;
+    }
+    .fp-block.fp-media-right {
+        grid-template-areas: "media" "text" !important;
+    }
+}
+@media (max-width: 560px) {
+    .fp-sections { padding: 60px 16px; }
+    .fp-text h2  { font-size: 1.5rem; }
+    .fp-hero-content h1 { font-size: 2rem; }
+}
+
+/* ── Scroll reveal animation ── */
+.fp-block {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.fp-block.fp-in { opacity: 1; transform: none; }
+</style>
+
+<script>
+(function () {
+    var blocks = document.querySelectorAll('.fp-block');
+    if (!blocks.length) return;
+    var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+            if (e.isIntersecting) {
+                e.target.classList.add('fp-in');
+                obs.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.12 });
+    blocks.forEach(function (b, i) {
+        b.style.transitionDelay = (i * 0.1) + 's';
+        obs.observe(b);
+    });
+}());
+</script>
+
+{% endblock %}

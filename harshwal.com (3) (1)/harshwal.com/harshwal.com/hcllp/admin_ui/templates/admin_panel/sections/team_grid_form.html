@@ -1,0 +1,63 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-th-large me-2"></i> {{ page_title }}</h2>
+            <p>Each card shows a title and description. Hover effect: white background flips to black.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-outline-light" href="{% url 'admin_panel:team_grid_list' %}">
+                <i class="fas fa-arrow-left me-1"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-square me-2 text-primary"></i>Card Details</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Icon (Font Awesome class)</label>
+                    {{ form.icon }}
+                    <div class="form-text">e.g. <code>fas fa-star</code>, <code>fas fa-hand-peace</code>, <code>fas fa-balance-scale</code></div>
+                    {% if form.icon.errors %}<div class="text-danger small mt-1">{{ form.icon.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Title *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small">Display Order</label>
+                    {{ form.order }}
+                    <div class="form-text">Lower = shown first.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-gradient px-5">
+                <i class="fas fa-save me-2"></i> Save Card
+            </button>
+            <a href="{% url 'admin_panel:team_grid_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+
+</section>
+{% endblock %}

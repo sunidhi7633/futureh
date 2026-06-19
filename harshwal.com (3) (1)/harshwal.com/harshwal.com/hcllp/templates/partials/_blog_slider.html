@@ -1,0 +1,291 @@
+{% if blogs %}
+{% load static %}
+
+<style>
+/* ── INSIGHTS & UPDATES ── */
+.insights-section {
+    padding: 110px 0;
+    background: #f8fafc;
+}
+.insights-header {
+    text-align: center;
+    margin-bottom: 60px;
+    padding: 0 24px;
+}
+.insights-header h2 {
+    font-size: clamp(1.9rem, 3.5vw, 2.7rem);
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 12px;
+}
+.insights-header p {
+    font-size: 1.05rem;
+    color: #64748b;
+    margin: 0;
+}
+.insights-divider {
+    width: 48px; height: 3px;
+    background: #6366f1;
+    border-radius: 2px;
+    margin: 12px auto 0;
+}
+.insights-grid {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+}
+.blog-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.blog-card:hover { color: inherit; text-decoration: none; box-shadow: 0 16px 40px rgba(0,0,0,.13); transform: translateY(-4px); }
+.blog-card-img {
+    height: 220px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.blog-card-img img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    transition: transform .35s ease;
+    padding: 12px;
+    box-sizing: border-box;
+}
+.blog-card:hover .blog-card-img img { transform: scale(1.04); }
+.blog-card-body {
+    padding: 26px 26px 28px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.blog-tag {
+    display: inline-block;
+    background: #eef2ff;
+    color: #6366f1;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 5px;
+    margin-bottom: 14px;
+    width: fit-content;
+}
+.blog-card-body h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.5;
+    margin: 0 0 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.blog-card-body p {
+    font-size: .9rem;
+    color: #64748b;
+    line-height: 1.65;
+    margin: 0 0 18px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+}
+.blog-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 14px;
+    margin-top: auto;
+}
+.blog-author {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.blog-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #28B463);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    text-transform: uppercase;
+}
+.blog-author-name { font-size: .82rem; font-weight: 600; color: #475569; }
+.blog-date        { font-size: .78rem; color: #94a3b8; white-space: nowrap; }
+.insights-footer {
+    text-align: center;
+    margin-top: 40px;
+}
+.insights-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #6366f1;
+    color: #fff;
+    padding: 12px 32px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: .95rem;
+    text-decoration: none;
+}
+.insights-btn:hover { background: #4f46e5; color: #fff; }
+@media (max-width: 1100px) {
+    .insights-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .insights-section { padding: 56px 0; }
+    .insights-header { margin-bottom: 32px; }
+    .insights-grid {
+        display: flex;
+        overflow-x: scroll;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
+        padding: 4px 20px 16px;
+        gap: 14px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .insights-grid::-webkit-scrollbar { display: none; }
+    .insights-grid .blog-card {
+        min-width: calc(100vw - 56px);
+        max-width: calc(100vw - 56px);
+        scroll-snap-align: start;
+        flex-shrink: 0;
+        box-shadow: 0 4px 18px rgba(0,0,0,.08);
+    }
+    .insights-grid .blog-card-img { height: 170px; }
+    .insights-grid .blog-card-body { padding: 18px 18px 20px; }
+    .insights-grid .blog-card-body h3 { font-size: 1rem; margin-bottom: 8px; }
+    .insights-grid .blog-card-body p  { font-size: .85rem; margin-bottom: 14px; }
+    .insights-grid .blog-card-meta { padding-top: 12px; }
+    .insights-dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 18px;
+    }
+    .insights-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: #cbd5e1;
+        cursor: pointer;
+        border: none;
+        padding: 0;
+        transition: background .2s, transform .2s;
+    }
+    .insights-dot.active {
+        background: #6366f1;
+        transform: scale(1.3);
+    }
+}
+@media (min-width: 769px) {
+    .insights-dots { display: none; }
+}
+</style>
+
+<section class="insights-section">
+    <div class="insights-header">
+        <h2>Insights &amp; Updates</h2>
+        <p>News, articles and perspectives from Harshwal &amp; Company LLP</p>
+        <div class="insights-divider"></div>
+    </div>
+
+    <div class="insights-grid" id="insightsGrid">
+        {% for blog in blogs %}
+        <a href="{{ blog.link|default:'#' }}" class="blog-card" {% if blog.link %}target="_blank" rel="noopener"{% endif %}>
+            {% if blog.image %}
+            <div class="blog-card-img">
+                <img src="{{ blog.image.url }}" alt="{{ blog.title }}" loading="lazy">
+            </div>
+            {% endif %}
+            <div class="blog-card-body">
+                <span class="blog-tag">{{ blog.get_category_display }}</span>
+                <h3>{{ blog.title }}</h3>
+                {% if blog.description %}
+                <p>{{ blog.description|truncatewords:18 }}</p>
+                {% endif %}
+                <div class="blog-card-meta">
+                    <div class="blog-author">
+                        <div class="blog-avatar">{{ blog.author|slice:":4" }}</div>
+                        <span class="blog-author-name">{{ blog.author }}</span>
+                    </div>
+                    {% if blog.published_date %}
+                    <span class="blog-date">{{ blog.published_date|date:"M d, Y" }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="insights-dots" id="insightsDots">
+        {% for blog in blogs %}
+        <button class="insights-dot{% if forloop.first %} active{% endif %}" data-index="{{ forloop.counter0 }}" aria-label="Go to card {{ forloop.counter }}"></button>
+        {% endfor %}
+    </div>
+
+    <div class="insights-footer">
+        <a href="{% url 'blogs_list' %}" class="insights-btn">
+            View All Articles <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+<script>
+(function () {
+    var grid = document.getElementById('insightsGrid');
+    var dots = document.querySelectorAll('#insightsDots .insights-dot');
+    if (!grid || !dots.length) return;
+
+    function updateDots() {
+        var cards = grid.querySelectorAll('.blog-card');
+        if (!cards.length) return;
+        var cardWidth = cards[0].offsetWidth + 16;
+        var idx = Math.round(grid.scrollLeft / cardWidth);
+        dots.forEach(function (d, i) {
+            d.classList.toggle('active', i === idx);
+        });
+    }
+
+    grid.addEventListener('scroll', updateDots, { passive: true });
+
+    dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+            var cards = grid.querySelectorAll('.blog-card');
+            if (!cards.length) return;
+            var cardWidth = cards[0].offsetWidth + 16;
+            grid.scrollTo({ left: parseInt(dot.dataset.index) * cardWidth, behavior: 'smooth' });
+        });
+    });
+}());
+</script>
+
+{% endif %}

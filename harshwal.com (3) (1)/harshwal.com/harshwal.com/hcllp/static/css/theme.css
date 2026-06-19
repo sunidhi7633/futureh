@@ -1,0 +1,352 @@
+/*
+ * theme.css — Global Design System
+ * Harshwal & Company LLP
+ * --------------------------------------------------------
+ * Load order in base.html:
+ *   1. style.css (base)
+ *   2. theme.css  ← this file
+ *   3. {% block extra_css %} (per-template inline styles)
+ *
+ * !important is used on hover states so the dark-card-on-hover
+ * effect works consistently even when a template defines its own
+ * default background on a card element.
+ * --------------------------------------------------------
+ */
+
+/* ══════════════════════════════════════════════════════════════
+   1. DESIGN TOKENS
+══════════════════════════════════════════════════════════════ */
+:root {
+    /* Page */
+    --t-bg:              #0b0f1a;
+
+    /* Surfaces */
+    --t-surface:         #ffffff;
+    --t-surface-hover:   #0f172a;   /* dark navy — universal card hover bg */
+
+    /* Text on light surface */
+    --t-text:            #0f172a;
+    --t-text-sub:        #64748b;
+
+    /* Text on hovered (dark) surface */
+    --t-text-inv:        #ffffff;
+    --t-text-inv-sub:    rgba(255, 255, 255, 0.70);
+
+    /* Accent palette (indigo) */
+    --t-accent:          #6366f1;
+    --t-accent-2:        #818cf8;
+    --t-accent-3:        #a5b4fc;   /* lightest — used for icons on dark hover */
+
+    /* Card */
+    --t-card-radius:     18px;
+    --t-card-shadow:     0 4px 24px rgba(0, 0, 0, 0.08);
+    --t-card-shadow-h:   0 24px 64px rgba(0, 0, 0, 0.45);
+    --t-card-lift:       translateY(-8px);
+
+    /* Transitions */
+    --t-card-trans:      background 0.30s ease, transform 0.30s ease, box-shadow 0.30s ease, border-color 0.30s ease;
+    --t-color-trans:     color 0.28s ease;
+
+    /* Layout */
+    --t-section-pad:     88px 24px;
+    --t-card-gap:        28px;
+    --t-radius-pill:     50px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   2. PAGE BASE
+      html keeps the dark fallback colour (visible before canvas
+      renders or in browsers that block canvas).
+      body is transparent so the canvas — and the dark html bg —
+      show through wherever page sections have no background.
+══════════════════════════════════════════════════════════════ */
+html {
+    background: var(--t-bg);
+}
+body {
+    background: transparent !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   3. BACKGROUND CANVAS
+      position: fixed  → covers the viewport at all times
+      z-index: 0       → below .page-wrapper (z-index: 1)
+      pointer-events: none → NEVER intercepts clicks or text selection
+══════════════════════════════════════════════════════════════ */
+#bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   4. PAGE WRAPPER
+      The single wrapping div added in base.html that sits above
+      the canvas.  Everything visible (navbar, main, footer) lives
+      inside this div.
+══════════════════════════════════════════════════════════════ */
+.page-wrapper {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   5. UNIVERSAL CARD CLASS  →  class="theme-card"
+      Add this class to any card element.
+      All direct h2/h3/h4/p/i children animate automatically.
+      !important on hover guarantees the dark flip even if a
+      template's inline <style> sets a different default bg.
+══════════════════════════════════════════════════════════════ */
+.theme-card {
+    background:    var(--t-surface);
+    border-radius: var(--t-card-radius);
+    box-shadow:    var(--t-card-shadow);
+    transition:    var(--t-card-trans);
+    cursor:        default;
+    overflow:      hidden;
+}
+.theme-card:hover {
+    background:  var(--t-surface-hover) !important;
+    transform:   var(--t-card-lift)     !important;
+    box-shadow:  var(--t-card-shadow-h) !important;
+}
+
+/* Child text transitions */
+.theme-card h2,
+.theme-card h3,
+.theme-card h4,
+.theme-card .tc-title  { color: var(--t-text);     transition: var(--t-color-trans); }
+.theme-card p,
+.theme-card .tc-body   { color: var(--t-text-sub); transition: var(--t-color-trans); }
+.theme-card i,
+.theme-card .tc-icon   { color: var(--t-accent);   transition: var(--t-color-trans); }
+
+.theme-card:hover h2,
+.theme-card:hover h3,
+.theme-card:hover h4,
+.theme-card:hover .tc-title { color: var(--t-text-inv)     !important; }
+.theme-card:hover p,
+.theme-card:hover .tc-body   { color: var(--t-text-inv-sub) !important; }
+.theme-card:hover i,
+.theme-card:hover .tc-icon   { color: var(--t-accent-3)     !important; }
+
+/* ══════════════════════════════════════════════════════════════
+   6. EXTEND HOVER TO EXISTING CARD CLASS NAMES
+      Maps the theme-card behaviour onto every card class already
+      used across templates — no HTML changes required.
+══════════════════════════════════════════════════════════════ */
+
+/* ── Home page — service cards ── */
+.service-card {
+    transition: var(--t-card-trans) !important;
+}
+.service-card:hover {
+    background:  var(--t-surface-hover) !important;
+    transform:   var(--t-card-lift)     !important;
+    box-shadow:  var(--t-card-shadow-h) !important;
+    border-color: var(--t-surface-hover) !important;
+}
+.service-card:hover h3              { color: #ffffff                  !important; }
+.service-card:hover p               { color: rgba(255,255,255,0.92)   !important; }
+.service-card:hover .read-more      { color: #ffffff                  !important; }
+.service-card:hover .read-more i    { color: #ffffff                  !important; }
+.service-card:hover .service-icon   { background: rgba(255,255,255,0.12) !important; }
+.service-card:hover .service-icon i { color: #ffffff                  !important; }
+
+/* ── Team page — drives cards ── */
+.drives-card:hover {
+    background:  var(--t-surface-hover) !important;
+    transform:   translateY(-6px)       !important;
+    box-shadow:  var(--t-card-shadow-h) !important;
+}
+.drives-card:hover .drives-card-title  { color: #fff                   !important; }
+.drives-card:hover .drives-card-desc   { color: rgba(255,255,255,0.70) !important; }
+.drives-card:hover .drives-card-icon i { color: var(--t-accent-3)      !important; }
+
+/* ── Careers page — why-work cards ── */
+.why-card:hover {
+    background:   var(--t-surface-hover) !important;
+    border-color: var(--t-surface-hover) !important;
+}
+.why-card:hover h3                   { color: #fff                   !important; }
+.why-card:hover p                    { color: rgba(255,255,255,0.70) !important; }
+.why-card:hover .why-icon            { background: rgba(255,255,255,0.10) !important; }
+.why-card:hover .why-icon i          { color: #fff                   !important; }
+
+/* ── Industries — product cards ── */
+.ind-product-card {
+    transition: var(--t-card-trans) !important;
+}
+.ind-product-card:hover {
+    background:  var(--t-surface-hover) !important;
+    transform:   var(--t-card-lift)     !important;
+    box-shadow:  var(--t-card-shadow-h) !important;
+}
+.ind-product-card:hover .ind-product-body h3 { color: #fff                   !important; }
+.ind-product-card:hover .ind-product-body p  { color: rgba(255,255,255,0.70) !important; }
+.ind-product-card:hover .ind-product-btn     { background: var(--t-accent)   !important; }
+
+/* ── Contact page — trusted-by badges ── */
+.ct-trusted-badge {
+    transition: var(--t-card-trans) !important;
+}
+.ct-trusted-badge:hover {
+    background:   var(--t-surface-hover) !important;
+    transform:    var(--t-card-lift)     !important;
+    box-shadow:   var(--t-card-shadow-h) !important;
+    border-color: var(--t-accent)        !important;
+}
+.ct-trusted-badge:hover .ct-trusted-icon { background: rgba(99,102,241,0.20) !important;
+                                            color: var(--t-accent-3) !important; }
+.ct-trusted-badge:hover span             { color: #fff !important; }
+
+/* ── News / Blog — article cards ── */
+.news-card {
+    transition: var(--t-card-trans) !important;
+}
+.news-card:hover {
+    transform:  var(--t-card-lift)     !important;
+    box-shadow: var(--t-card-shadow-h) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   7. SECTION UTILITIES
+══════════════════════════════════════════════════════════════ */
+
+/* Base section */
+.t-section {
+    padding:  var(--t-section-pad);
+    position: relative;
+    z-index:  1;
+}
+@media (max-width: 768px) { .t-section { padding: 64px 20px; } }
+
+/* Section header group */
+.t-section-head { text-align: center; margin-bottom: 56px; }
+
+/* Eyebrow pill label */
+.t-eyebrow {
+    display:        inline-block;
+    background:     rgba(99, 102, 241, 0.14);
+    border:         1px solid rgba(99, 102, 241, 0.30);
+    color:          var(--t-accent-3);
+    font-size:      0.74rem;
+    font-weight:    700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding:        5px 16px;
+    border-radius:  var(--t-radius-pill);
+    margin-bottom:  12px;
+}
+
+/* Heading — default on dark bg */
+.t-heading {
+    font-size:      clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight:    800;
+    color:          #ffffff;
+    line-height:    1.15;
+    letter-spacing: -0.02em;
+    margin-bottom:  14px;
+}
+
+/* Subtext — default on dark bg */
+.t-subtext {
+    color:      rgba(255, 255, 255, 0.62);
+    font-size:  1.05rem;
+    line-height: 1.72;
+    max-width:  540px;
+    margin:     0 auto;
+}
+
+/* Variants for light-bg sections */
+.t-heading-dark  { color: var(--t-text) !important; }
+.t-subtext-dark  { color: var(--t-text-sub) !important; }
+
+/* ══════════════════════════════════════════════════════════════
+   8. BUTTON UTILITIES
+══════════════════════════════════════════════════════════════ */
+
+/* Primary — indigo filled */
+.t-btn {
+    display:         inline-flex;
+    align-items:     center;
+    gap:             8px;
+    background:      var(--t-accent);
+    color:           #fff;
+    padding:         13px 32px;
+    border-radius:   var(--t-radius-pill);
+    font-weight:     700;
+    font-size:       0.92rem;
+    text-decoration: none;
+    border:          none;
+    cursor:          pointer;
+    transition:      background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow:      0 4px 20px rgba(99, 102, 241, 0.35);
+}
+.t-btn:hover {
+    background:  #4f46e5;
+    transform:   translateY(-3px);
+    box-shadow:  0 8px 32px rgba(99, 102, 241, 0.52);
+    color:       #fff;
+    text-decoration: none;
+}
+
+/* Ghost — transparent with border */
+.t-btn-ghost {
+    background: transparent;
+    border:     2px solid rgba(255, 255, 255, 0.28);
+    box-shadow: none;
+}
+.t-btn-ghost:hover {
+    background:   rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow:   none;
+    transform:    translateY(-2px);
+}
+
+/* Dark navy filled */
+.t-btn-dark {
+    background: var(--t-text);
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.22);
+}
+.t-btn-dark:hover {
+    background: #1e1b4b;
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.38);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   9. GRID UTILITIES
+══════════════════════════════════════════════════════════════ */
+.t-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--t-card-gap); }
+.t-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--t-card-gap); }
+.t-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--t-card-gap); }
+
+@media (max-width: 1024px) {
+    .t-grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .t-grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+    .t-grid-2,
+    .t-grid-3,
+    .t-grid-4 { grid-template-columns: 1fr; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   10. MISC UTILITIES
+══════════════════════════════════════════════════════════════ */
+.t-divider {
+    height:     1px;
+    background: rgba(255, 255, 255, 0.08);
+    border:     none;
+    margin:     0;
+}
+
+.t-center { text-align: center; }
+.t-max-text { max-width: 640px; margin-left: auto; margin-right: auto; }

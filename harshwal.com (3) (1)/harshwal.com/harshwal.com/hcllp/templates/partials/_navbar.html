@@ -1,0 +1,296 @@
+{% load static %}
+{% load industries_tags %}
+
+<div class="menu-overlay" id="menuOverlay"></div>
+
+<nav class="navbar" id="mainNavbar">
+    <div class="navbar-content">
+        <a href="{% url 'sample_homepage_ui' %}" class="logo">
+            <img src="{% static 'images/logo.png' %}" alt="Harshwal & Company LLP" class="logo-white">
+            <img src="{% static 'images/logo-dark.png' %}" alt="Harshwal & Company LLP" class="logo-dark">
+        </a>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+            <span></span><span></span><span></span>
+        </button>
+
+        <ul class="nav-menu" id="navMenu">
+            <li class="mobile-menu-header">
+                <a href="{% url 'sample_homepage_ui' %}" class="mobile-logo">
+                    <img src="{% static 'images/logo-dark.png' %}" alt="Harshwal & Company LLP">
+                </a>
+                <button class="close-btn" id="closeMenu" aria-label="Close menu">&times;</button>
+            </li>
+
+            <li class="nav-item has-megamenu">
+                <a href="javascript:void(0);" class="megamenu-toggle">Services <i class="fas fa-chevron-down"></i></a>
+                <div class="megamenu-panel">
+                    <div class="megamenu-inner">
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header"><i class="fas fa-search-dollar"></i><h4>Audit Services</h4></div>
+                                <ul>
+                                    <li><a href="{% url 'service_detail' slug='financial-audit' %}">Financial Audit Services</a></li>
+                                    <li><a href="{% url 'service_detail' slug='employee-benefit-plan-audit' %}">Employee Benefit Plan Audit</a></li>
+                                    <li><a href="{% url 'service_detail' slug='government-audit' %}">Governmental Audit</a></li>
+                                    <li><a href="{% url 'service_detail' slug='casino-audit' %}">Casino Audit Services</a></li>
+                                    <li><a href="{% url 'service_detail' slug='internal-audit' %}">Internal Audit</a></li>
+                                    <li><a href="{% url 'service_detail' slug='ftr-service' %}">FTR Service</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header"><i class="fas fa-calculator"></i><h4>Accounting Services</h4></div>
+                                <ul>
+                                    <li><a href="{% url 'service_detail' slug='accounting-software-implementation' %}">Accounting Software Implementation</a></li>
+                                    <li><a href="{% url 'service_detail' slug='accounts-payable-receivable' %}">Accounts Payable & Receivable</a></li>
+                                    <li><a href="{% url 'service_detail' slug='general-ledger-reconstruction' %}">General Ledger Reconstruction</a></li>
+                                    <li><a href="{% url 'service_detail' slug='payroll-services' %}">Payroll Services</a></li>
+                                    <li><a href="{% url 'service_detail' slug='financial-accounting' %}">Financial Accounting</a></li>
+                                    <li><a href="{% url 'service_detail' slug='accounting-consulting' %}">Accounting Consulting</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header"><i class="fas fa-hand-holding-usd"></i><h4>Tax Service</h4></div>
+                                <ul>
+                                    <li><a href="{% url 'service_detail' slug='income-tax' %}">Income Tax</a></li>
+                                    <li><a href="{% url 'service_detail' slug='international-tax' %}">International Tax</a></li>
+                                    <li><a href="{% url 'service_detail' slug='business-personal-tax' %}">Business & Personal Tax</a></li>
+                                    <li><a href="{% url 'service_detail' slug='state-local-tax' %}">State & Local Tax</a></li>
+                                    <li><a href="{% url 'service_detail' slug='not-for-profit-tax-990' %}">Not-for-Profit Tax (990)</a></li>
+                                    <li><a href="{% url 'service_detail' slug='tax-accounting-reporting-strategies' %}">Tax Reporting & Strategies</a></li>
+                                    <li><a href="{% url 'service_detail' slug='tax-planning' %}">Tax Planning</a></li>
+                                    <li><a href="{% url 'service_detail' slug='tax-preparation' %}">Tax Preparation</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header"><i class="fas fa-users-cog"></i><h4>Outsourcing & Virtual</h4></div>
+                                <ul>
+                                    <li><a href="{% url 'service_detail' slug='outsourced-accounting' %}">Outsourced Accounting</a></li>
+                                    <li><a href="{% url 'service_detail' slug='outsourced-bookkeeping' %}">Outsourced Bookkeeping</a></li>
+                                    <li><a href="{% url 'service_detail' slug='outsourced-tax-preparation' %}">Outsourced Tax Preparation</a></li>
+                                    <li><a href="{% url 'service_detail' slug='outsourced-audit-support' %}">Outsourced Audit Support</a></li>
+                                    <li><a href="{% url 'service_detail' slug='virtual-audit' %}">Virtual Audit</a></li>
+                                    <li><a href="{% url 'service_detail' slug='virtual-cfo' %}">Virtual CFO</a></li>
+                                    <li><a href="{% url 'service_detail' slug='virtual-business-manager' %}">Virtual Business Manager</a></li>
+                                    <li><a href="{% url 'service_detail' slug='virtual-financial-controller' %}">Virtual Financial Controller</a></li>
+                                    <li><a href="{% url 'service_detail' slug='virtual-bookkeeping' %}">Virtual Bookkeeping</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header"><i class="fas fa-shield-alt"></i><h4>Cybersecurity</h4></div>
+                                <ul>
+                                    <li><a href="{% url 'service_detail' slug='cyber-security' %}">Cyber Security</a></li>
+                                    <li><a href="{% url 'service_detail' slug='penetration-testing' %}">Penetration Testing</a></li>
+                                    <li><a href="{% url 'service_detail' slug='web-vulnerabilities' %}">Web Vulnerabilities</a></li>
+                                    <li><a href="{% url 'service_detail' slug='network-defense-audit' %}">Network Defense Audit</a></li>
+                                    <li><a href="{% url 'service_detail' slug='it-security-audit' %}">IT Security Audit</a></li>
+                                    <li><a href="{% url 'service_detail' slug='encryption' %}">Encryption</a></li>
+                                    <li><a href="{% url 'service_detail' slug='cloud-security' %}">Cloud Security</a></li>
+                                    <li><a href="{% url 'service_detail' slug='user-education' %}">User Education</a></li>
+                                    <li><a href="{% url 'service_detail' slug='disaster-recovery' %}">Disaster Recovery</a></li>
+                                    <li><a href="{% url 'service_detail' slug='security' %}">Security</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header"><i class="fas fa-laptop-code"></i><h4>Software & IT</h4></div>
+                                <ul>
+                                    <li><a href="{% url 'service_detail' slug='information-technology' %}">Information Technology</a></li>
+                                    <li><a href="{% url 'service_detail' slug='information-system-audit' %}">Information System Audit</a></li>
+                                    <li><a href="{% url 'service_detail' slug='sage-intacct' %}">Sage Intacct</a></li>
+                                    <li><a href="{% url 'service_detail' slug='indirect-cost-automation' %}">Indirect Cost Automation</a></li>
+                                    <li><a href="{% url 'service_detail' slug='sylogist' %}">Sylogist</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if all_services %}
+                    <div class="megamenu-inner">
+                        <div class="megamenu-col" style="max-width: 100%;">
+                            <!-- <div class="megamenu-category">
+                                <div class="megamenu-category-header"><i class="fas fa-database"></i><h4>Dynamic Service Pages (Admin Managed)</h4></div>
+                                <ul>
+                                    {% for service in all_services %}
+                                    <li><a href="{% url 'service_detail' slug=service.slug %}">{{ service.name }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div> -->
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </li>
+            <li class="nav-item has-megamenu">
+                <a href="javascript:void(0);" class="megamenu-toggle">Industries <i class="fas fa-chevron-down"></i></a>
+
+                <div class="megamenu-panel">
+                    <div class="megamenu-inner">
+
+                        {% get_industries_by_group 'government' as nav_govt %}
+                        {% get_industries_by_group 'tribal' as nav_tribal %}
+                        {% get_industries_by_group 'who_we_serve' as nav_wws %}
+                        {% get_industries_by_group 'small_business' as nav_smb %}
+                        {% get_industries_by_group 'healthcare' as nav_health %}
+                        {% get_industries_by_group 'gaming' as nav_gaming %}
+
+                        <!-- Col 1: Government -->
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header">
+                                    <i class="fas fa-landmark"></i>
+                                    <h4>Government</h4>
+                                </div>
+                                <ul>
+                                    {% for ind in nav_govt %}
+                                    <li><a href="{{ ind.get_absolute_url }}">{{ ind.name }}</a></li>
+                                    {% empty %}
+                                    <li><a href="#">State &amp; Local Government</a></li>
+                                    <li><a href="#">California Housing Authorities</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Col 2: Tribal -->
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header">
+                                    <i class="fas fa-feather-alt"></i>
+                                    <h4>Tribal</h4>
+                                </div>
+                                <ul>
+                                    {% for ind in nav_tribal %}
+                                    <li><a href="{{ ind.get_absolute_url }}">{{ ind.name }}</a></li>
+                                    {% empty %}
+                                    <li><a href="#">Native Tribes &amp; Tribal Govt</a></li>
+                                    <li><a href="#">Native American Audits</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Col 3: Who We Serve -->
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    <h4>Who We Serve</h4>
+                                </div>
+                                <ul>
+                                    {% for ind in nav_wws %}
+                                    <li><a href="{{ ind.get_absolute_url }}">{{ ind.name }}</a></li>
+                                    {% empty %}
+                                    <li><a href="{% url 'industries:industry_detail' slug='not-for-profit-organizations' %}">Not-for-Profit Organizations</a></li>
+                                    <li><a href="{% url 'industries:industry_detail' slug='charter-schools' %}">Charter Schools</a></li>
+                                    <li><a href="{% url 'industries:industry_detail' slug='school-special-districts' %}">School / Special District</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Col 4: Small Business -->
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header">
+                                    <i class="fas fa-store"></i>
+                                    <h4>Small Business</h4>
+                                </div>
+                                <ul>
+                                    {% for ind in nav_smb %}
+                                    <li><a href="{{ ind.get_absolute_url }}">{{ ind.name }}</a></li>
+                                    {% empty %}
+                                    <li><a href="#">Small Business Accounting</a></li>
+                                    <li><a href="#">Small Business Bookkeeping</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Col 5: Healthcare -->
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header">
+                                    <i class="fas fa-hospital"></i>
+                                    <h4>Healthcare</h4>
+                                </div>
+                                <ul>
+                                    {% for ind in nav_health %}
+                                    <li><a href="{{ ind.get_absolute_url }}">{{ ind.name }}</a></li>
+                                    {% empty %}
+                                    <li><a href="#">Healthcare</a></li>
+                                    <li><a href="#">FQHC Clinics</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Col 6: Gaming & Hospitality -->
+                        <div class="megamenu-col">
+                            <div class="megamenu-category">
+                                <div class="megamenu-category-header">
+                                    <i class="fas fa-dice"></i>
+                                    <h4>Gaming &amp; Hospitality</h4>
+                                </div>
+                                <ul>
+                                    {% for ind in nav_gaming %}
+                                    <li><a href="{{ ind.get_absolute_url }}">{{ ind.name }}</a></li>
+                                    {% empty %}
+                                    <li><a href="#">Gaming Enterprises / Hospitality</a></li>
+                                    <li><a href="#">Casinos</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </li>
+            
+            <!-- ==================== ABOUT DROPDOWN ==================== -->
+            <li class="nav-item has-dropdown">
+                <a href="javascript:void(0);" class="dropdown-toggle">About <i class="fas fa-chevron-down"></i></a>
+                <ul class="dropdown-menu">
+                    <!-- <li><a href="#"><i class="fas fa-question-circle"></i> Why Hire Us</a></li> -->
+                    <li><a href="{% url 'our_team' %}"><i class="fas fa-users"></i> Our Team</a></li>
+                    <li><a href="{% url 'blogs_list' %}"><i class="fas fa-newspaper"></i> Blogs</a></li>
+                    <li><a href="{% url 'contact_page' %}"><i class="fas fa-envelope"></i> Contact Us</a></li>
+                    <li><a href="{% url 'careers' %}"><i class="fas fa-briefcase"></i> Careers</a></li>
+                </ul>
+            </li>
+            
+            <!-- ==================== INTERNATIONAL DROPDOWN ==================== -->
+            <li class="nav-item has-dropdown">
+                <a href="javascript:void(0);" class="dropdown-toggle">International <i class="fas fa-chevron-down"></i></a>
+                <ul class="dropdown-menu">
+                    <li><a href="https://www.harshwalconsulting.com/"><i class="fas fa-globe-asia"></i> Harshwal India</a></li>
+                </ul>
+            </li>
+            
+            <!-- ==================== CONTRACTING DROPDOWN ==================== -->
+            <li class="nav-item has-dropdown">
+                <a href="javascript:void(0);" class="dropdown-toggle">Contracting <i class="fas fa-chevron-down"></i></a>
+                <ul class="dropdown-menu">
+                    <li><a href="{% url 'gsa_contract' %}"><i class="fas fa-file-contract"></i> GSA PSS Contract</a></li>
+                </ul>
+            </li>
+            <!-- <li class="nav-item"><a href="{% url 'about_us' %}">About</a></li> -->
+            <li class="nav-item"><a href="#" class="btn btn-nav" id="openRfpModal">Upload RFP</a></li>
+        </ul>
+    </div>
+</nav>
+

@@ -1,0 +1,561 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+{% load industries_tags %}
+
+{% block title %}{{ industry.meta_title|default:industry.hero_title|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ industry.meta_description|default:industry.hero_subtitle|truncatechars:170 }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ─── Industry Page — Global Reset ─────────────────────────────────────── */
+  .ind-page { font-family: 'Inter', sans-serif; background: #4d6376; color: #e2e8f0; }
+
+  /* ─── Hero ──────────────────────────────────────────────────────────────── */
+  .ind-hero {
+    position: relative;
+    height: 100vh;
+    min-height: 560px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #0b0f1a;
+  }
+  .ind-hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+    z-index: 0;
+  }
+  .ind-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(11,15,26,0.75) 0%,
+      rgba(17,24,39,0.55) 100%
+    );
+    z-index: 1;
+  }
+  .ind-hero__content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 24px;
+    max-width: 900px;
+    animation: ind-fadeUp 0.9s ease both;
+  }
+  .ind-hero__tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 18px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    margin-bottom: 20px;
+  }
+  .ind-hero__title {
+    font-size: clamp(2.4rem, 5.5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0 0 18px;
+    background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .ind-hero__sub {
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: #cbd5e1;
+    line-height: 1.7;
+    max-width: 660px;
+    margin: 0 auto 36px;
+  }
+  .ind-hero__btn {
+    display: inline-block;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: transform 0.25s, box-shadow 0.25s;
+    box-shadow: 0 8px 24px rgba(102,126,234,0.45);
+  }
+  .ind-hero__btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 36px rgba(102,126,234,0.6);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  /* ─── Section wrapper ────────────────────────────────────────────────────── */
+  .ind-section {
+    padding: 90px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .ind-section-title {
+    text-align: center;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700;
+    margin-bottom: 60px;
+    color: #f1f5f9;
+  }
+  .ind-section-title span {
+    display: block;
+    width: 60px;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 4px;
+    margin: 14px auto 0;
+  }
+
+  /* ─── Alternating blocks ─────────────────────────────────────────────────── */
+  .ind-blocks { padding: 70px 24px 20px; max-width: 1200px; margin: 0 auto; }
+
+  .ind-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    margin-bottom: 72px;
+  }
+  .ind-block__img {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    transition: transform 0.4s;
+  }
+  .ind-block__img:hover { transform: scale(1.02); }
+
+  .ind-block__text {
+    background: #111827;
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 36px 32px;
+    border-radius: 20px;
+    transition: background 0.35s, color 0.35s, transform 0.35s, box-shadow 0.35s;
+    cursor: default;
+  }
+  .ind-block__text:hover {
+    background: #ffffff;
+    color: #0b0f1a;
+    transform: translateY(-10px);
+    box-shadow: 0 24px 64px rgba(102,126,234,0.28);
+  }
+  .ind-block__text h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0 0 16px;
+    line-height: 1.3;
+    color: inherit;
+  }
+  .ind-block__text p {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: inherit;
+    opacity: 0.85;
+    margin: 0;
+  }
+  .ind-block__text:not(:hover) h2 { color: #f1f5f9; }
+  .ind-block__text:not(:hover) p  { color: #94a3b8; }
+
+  /* ─── News / Gallery grid ────────────────────────────────────────────────── */
+  .ind-grid-wrap { background: #0d1117; padding: 0 0 70px; }
+  .ind-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 260px;
+    gap: 18px;
+  }
+  .ind-card {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #1a1f2e;
+  }
+  .ind-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+    display: block;
+  }
+  .ind-card:hover img { transform: scale(1.08); }
+  .ind-card__caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 18px 20px;
+    background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, transparent 100%);
+    z-index: 1;
+  }
+  .ind-card__caption h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #f8fafc;
+    line-height: 1.4;
+  }
+  .ind-card__caption a { color: inherit; text-decoration: none; }
+  .ind-card__caption a:hover { text-decoration: underline; }
+
+  .ind-card.large { grid-column: span 2; grid-row: span 2; }
+  .ind-card.tall  { grid-row: span 2; }
+
+  /* ─── Product Showcase ──────────────────────────────────────────────────── */
+  .ind-products-wrap { background: #4f5762; padding: 80px 24px; }
+  .ind-products-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
+  }
+  .ind-product-card {
+    background: #111827;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: transform 0.35s, box-shadow 0.35s;
+  }
+  .ind-product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 60px rgba(102,126,234,0.22);
+  }
+  .ind-product-media {
+    width: 100%; height: 220px; overflow: hidden;
+    background: #1a1f2e;
+  }
+  .ind-product-media img,
+  .ind-product-media video,
+  .ind-product-media iframe {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.45s ease;
+  }
+  .ind-product-card:hover .ind-product-media img { transform: scale(1.06); }
+  .ind-product-body { padding: 22px 24px 26px; }
+  .ind-product-body h3 {
+    font-size: 1.1rem; font-weight: 700; color: #f1f5f9; margin: 0 0 10px;
+  }
+  .ind-product-desc {
+    font-size: 0.88rem; color: #94a3b8; line-height: 1.7; margin: 0 0 18px;
+  }
+  .ind-product-desc p { margin-bottom: 0.5em; }
+  .ind-product-btn {
+    display: inline-block;
+    padding: 9px 24px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50px; color: #fff;
+    font-size: 0.83rem; font-weight: 700; text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 6px 18px rgba(102,126,234,0.35);
+  }
+  .ind-product-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(102,126,234,0.5);
+    color: #fff; text-decoration: none;
+  }
+
+  /* ─── FAQ ────────────────────────────────────────────────────────────────── */
+  .ind-faq-wrap { background: #939ca8; padding: 80px 24px; }
+  .ind-faq-inner { max-width: 900px; margin: 0 auto; }
+  .ind-faq-item {
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; overflow: hidden; margin-bottom: 12px;
+    transition: border-color 0.25s;
+  }
+  .ind-faq-item.open { border-color: rgba(102,126,234,0.5); }
+  .ind-faq-question {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 24px; cursor: pointer; user-select: none;
+    font-size: 1rem; font-weight: 700; color: #e2e8f0;
+    background: #1e293b; transition: background 0.2s;
+  }
+  .ind-faq-question:hover { background: #253348; }
+  .ind-faq-question .ind-faq-chevron {
+    color: #818cf8; font-size: .85rem; transition: transform 0.3s;
+    flex-shrink: 0; margin-left: 16px;
+  }
+  .ind-faq-item.open .ind-faq-chevron { transform: rotate(180deg); }
+  .ind-faq-answer {
+    display: none; padding: 0 24px 20px;
+    font-size: .93rem; color: #94a3b8; line-height: 1.8;
+    background: #1a2332;
+  }
+  .ind-faq-answer p { margin-bottom: 0.5em; }
+  .ind-faq-item.open .ind-faq-answer { display: block; }
+
+  /* ─── CTA ────────────────────────────────────────────────────────────────── */
+  .ind-cta-wrap { padding: 24px 24px 24px; max-width: 1200px; margin: 0 auto; }
+  .ind-cta {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 24px;
+    text-align: center;
+    padding: 72px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ind-cta::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(102,126,234,0.15) 0%, transparent 70%);
+  }
+  .ind-cta::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(118,75,162,0.15) 0%, transparent 70%);
+  }
+  .ind-cta h2 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700;
+    color: #f1f5f9;
+    margin: 0 0 16px;
+    position: relative; z-index: 1;
+  }
+  .ind-cta p {
+    font-size: 1.05rem;
+    color: #94a3b8;
+    margin: 0 0 36px;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+    position: relative; z-index: 1;
+  }
+  .ind-cta__btn {
+    display: inline-block;
+    padding: 14px 40px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50px;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 0.97rem;
+    letter-spacing: 0.05em;
+    transition: transform 0.25s, box-shadow 0.25s;
+    box-shadow: 0 8px 28px rgba(102,126,234,0.45);
+    position: relative; z-index: 1;
+  }
+  .ind-cta__btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(102,126,234,0.6);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  /* ─── Animation ──────────────────────────────────────────────────────────── */
+  @keyframes ind-fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── Responsive ─────────────────────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .ind-block { grid-template-columns: 1fr; gap: 28px; }
+    .ind-block.reverse-mobile > .ind-block__img { order: -1; }
+    .ind-block__img { height: 260px; }
+  }
+  @media (max-width: 768px) {
+    .ind-grid {
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 200px;
+    }
+    .ind-card.large { grid-column: span 2; grid-row: span 2; }
+    .ind-card.tall  { grid-row: span 1; }
+    .ind-cta { padding: 48px 24px; }
+  }
+  @media (max-width: 480px) {
+    .ind-grid {
+      grid-template-columns: 1fr;
+      grid-auto-rows: 220px;
+    }
+    .ind-card.large { grid-column: span 1; grid-row: span 1; }
+    .ind-faq-wrap { padding: 48px 16px; }
+    .ind-faq-question { padding: 16px 16px; font-size: .92rem; }
+    .ind-faq-answer { padding: 0 16px 16px; font-size: .88rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ind-page">
+
+  {% include 'partials/_navbar.html' %}
+
+  <!-- ═══════════════════════════════════════════════════════════ HERO ══ -->
+  <section class="ind-hero">
+    {% if industry.hero_image %}
+      <img class="ind-hero__bg" src="{{ industry.hero_image.url }}" alt="{{ industry.hero_image_alt|default:industry.name }}">
+    {% else %}
+      <div class="ind-hero__bg" style="background: linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);"></div>
+    {% endif %}
+    <div class="ind-hero__overlay"></div>
+
+    <div class="ind-hero__content">
+      {% if industry.hero_tag %}
+        <div class="ind-hero__tag">{{ industry.hero_tag }}</div>
+      {% endif %}
+      <h1 class="ind-hero__title">{{ industry.hero_title }}</h1>
+      {% if industry.hero_subtitle %}
+        <p class="ind-hero__sub">{{ industry.hero_subtitle }}</p>
+      {% endif %}
+      <a href="{{ industry.cta_button_link }}" class="ind-hero__btn">
+        {{ industry.cta_button_text }}
+      </a>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════ ALTERNATING BLOCKS ══ -->
+  {% if blocks %}
+  <div class="ind-blocks">
+    {% for block in blocks %}
+      <div class="ind-block {% if not forloop.counter0|divisibleby:2 %}reverse-mobile{% endif %}">
+        {% if forloop.counter0|divisibleby:2 %}
+          {# Even index: image LEFT, text RIGHT #}
+          <img class="ind-block__img" src="{{ block.image.url }}" alt="{{ block.image_alt|default:block.title }}">
+          <div class="ind-block__text">
+            <h2>{{ block.title }}</h2>
+            <p>{{ block.description }}</p>
+          </div>
+        {% else %}
+          {# Odd index: text LEFT, image RIGHT #}
+          <div class="ind-block__text">
+            <h2>{{ block.title }}</h2>
+            <p>{{ block.description }}</p>
+          </div>
+          <img class="ind-block__img" src="{{ block.image.url }}" alt="{{ block.image_alt|default:block.title }}">
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ════════════════════════════════════ INSIGHTS / NEWS GRID ══ -->
+  {% if news_items %}
+  <div class="ind-grid-wrap">
+    <div class="ind-section" style="padding-bottom: 32px;">
+      <h2 class="ind-section-title">
+        Insights &amp; Highlights
+        <span></span>
+      </h2>
+    </div>
+    <div style="max-width:1200px; margin:0 auto; padding:0 24px;">
+      <div class="ind-grid">
+        {% for item in news_items %}
+          <div class="ind-card {{ item.size }}">
+            <img src="{{ item.image.url }}" alt="{{ item.image_alt|default:item.title }}">
+            <div class="ind-card__caption">
+              <h3>
+                {% if item.link %}
+                  <a href="{{ item.link }}" target="_blank" rel="noopener">{{ item.title }}</a>
+                {% else %}
+                  {{ item.title }}
+                {% endif %}
+              </h3>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ════════════════════════════════ PRODUCT SHOWCASE ══ -->
+  {% if products %}
+  <div class="ind-products-wrap">
+    <div class="ind-section" style="padding-bottom: 32px; max-width:1200px; margin:0 auto; padding-top:0;">
+      <h2 class="ind-section-title">
+        Our Offerings
+        <span></span>
+      </h2>
+    </div>
+    <div class="ind-products-grid">
+      {% for product in products %}
+      <div class="ind-product-card">
+        {% if product.media_type == 'video' and product.video_url %}
+          <div class="ind-product-media">
+            <iframe src="{{ product.video_url }}" frameborder="0" allowfullscreen loading="lazy"></iframe>
+          </div>
+        {% elif product.image %}
+          <div class="ind-product-media">
+            <img src="{{ product.image.url }}" alt="{{ product.image_alt|default:product.title }}" loading="lazy">
+          </div>
+        {% endif %}
+        <div class="ind-product-body">
+          <h3>{{ product.title }}</h3>
+          {% if product.description %}
+            <div class="ind-product-desc">{{ product.description|safe }}</div>
+          {% endif %}
+          {% if product.button_text and product.button_link %}
+            <a href="{{ product.button_link }}" class="ind-product-btn">
+              {{ product.button_text }} <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ════════════════════════════════ INDUSTRY FAQs ══ -->
+  {% if faqs %}
+  <div class="ind-faq-wrap">
+    <div class="ind-faq-inner">
+      <h2 class="ind-section-title" style="text-align:left; margin-bottom:36px;">
+        Frequently Asked Questions
+        <span style="margin:14px 0 0;"></span>
+      </h2>
+      {% for faq in faqs %}
+      <div class="ind-faq-item" id="ind-faq-{{ faq.pk }}">
+        <div class="ind-faq-question" onclick="toggleIndFaq({{ faq.pk }})">
+          {{ faq.question }}
+          <i class="fas fa-chevron-down ind-faq-chevron"></i>
+        </div>
+        <div class="ind-faq-answer">{{ faq.answer|safe }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════════ CTA ══ -->
+  <div class="ind-cta-wrap">
+    <div class="ind-cta">
+      <h2>{{ industry.cta_title }}</h2>
+      <p>{{ industry.cta_text }}</p>
+      <a href="{{ industry.cta_button_link }}" class="ind-cta__btn">
+        {{ industry.cta_button_text }}
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggleIndFaq(id) {
+    document.getElementById('ind-faq-' + id).classList.toggle('open');
+}
+</script>
+{% endblock %}

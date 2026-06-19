@@ -1,0 +1,378 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}Harshwal & Company LLP provides auditing, accounting, tax, and IT security services to government agencies, tribal organizations, and businesses across the US.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home-sample-ui.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Carousel (DYNAMIC - EDITABLE VIA ADMIN) -->
+<section class="hero">
+    
+    {% include 'partials/_navbar.html' %}
+
+    
+    <!-- Carousel -->
+    <div class="carousel" id="heroCarousel">
+        <div class="carousel-slides">
+            
+            {% if slides %}
+                {% for slide in slides %}
+                <div class="carousel-slide"
+                    {% if slide.slide_type == 'gradient' %}
+                        style="background: linear-gradient(135deg, {{ slide.gradient_start }}, {{ slide.gradient_end }});"
+                    {% endif %}
+                >
+                    {% if slide.slide_type == 'image' and slide.image %}
+                        <img src="{{ slide.image.url }}" alt="{{ slide.image_alt|default:slide.title|default:'Hero Slide' }}">
+                    {% elif slide.slide_type == 'video' %}
+                        {% if slide.video_file %}
+                            <!-- Uploaded MP4 — best quality, always autoplays -->
+                            <div class="video-background">
+                                <video autoplay muted loop playsinline>
+                                    <source src="{{ slide.video_file.url }}" type="video/mp4">
+                                </video>
+                            </div>
+                        {% elif slide.video_url %}
+                            <!-- YouTube / Vimeo embed with autoplay params -->
+                            <div class="video-background video-background--iframe">
+                                <iframe
+                                    src="{{ slide.embed_url_autoplay }}"
+                                    frameborder="0"
+                                    allow="autoplay; mute; fullscreen; picture-in-picture"
+                                    allowfullscreen>
+                                </iframe>
+                            </div>
+                        {% else %}
+                            <div class="slide-fallback"></div>
+                        {% endif %}
+                    {% else %}
+                        <div class="slide-fallback"></div>
+                    {% endif %}
+
+                    <div class="slide-overlay"></div>
+                    <div class="slide-content">
+                        <p class="slide-subtitle">{{ slide.title }}</p>
+                        <h2 class="slide-title">{{ slide.subtitle|default:''|safe }}</h2>
+                        <p class="slide-description">{{ slide.description }}</p>
+                        <div class="slide-buttons">
+                            <a href="{{ slide.button_link }}" class="btn btn-white">{{ slide.button_text }} <i class="fas fa-arrow-right"></i></a>
+                            {% if slide.button2_text %}
+                                <a href="{{ slide.button2_link }}" class="btn btn-outline-white">{{ slide.button2_text }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- Fallback (no slides in DB yet) -->
+                <div class="carousel-slide">
+                    <img src="https://harshwal-com-admin-uploads-web-site.s3.us-east-2.amazonaws.com/images/slide-1.jpg" alt="Harshwal & Company LLP">
+                    <div class="slide-overlay"></div>
+                    <div class="slide-content">
+                        <p class="slide-subtitle">Harshwal & Company LLP</p>
+                        <h1 class="slide-title">Audit Ready<br>Trusted by Regulators</h1>
+                        <p class="slide-description">Comprehensive audit and advisory services built for government and public sector clients.</p>
+                        <div class="slide-buttons">
+                            <a href="#services" class="btn btn-white">Our Services <i class="fas fa-arrow-right"></i></a>
+                            <a href="/contact/" class="btn btn-outline-white">Contact Us</a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            
+        </div>
+        
+        <!-- Carousel Arrows -->
+        <button class="carousel-arrow prev" id="carouselPrev" aria-label="Previous slide">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="carousel-arrow next" id="carouselNext" aria-label="Next slide">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        
+        <!-- Carousel Indicators -->
+        <div class="carousel-indicators" id="carouselIndicators">
+            {% if slides %}
+                {% for slide in slides %}
+                    <button class="carousel-dot" data-slide="{{ forloop.counter0 }}" aria-label="Slide {{ forloop.counter }}"><span class="progress"></span></button>
+                {% endfor %}
+            {% else %}
+                <button class="carousel-dot" data-slide="0" aria-label="Slide 1"><span class="progress"></span></button>
+            {% endif %}
+        </div>
+    </div>
+    
+</section>
+
+<!-- ==========================================
+     STATS SECTION (DYNAMIC - EDITABLE VIA ADMIN)
+     ========================================== -->
+{% if stats %}
+<section class="section" id="stats">
+    <div class="container">
+        <div class="stats">
+            {% for stat in stats %}
+            <div class="stat-item">
+                <div class="stat-number">{{ stat.number }}</div>
+                <div class="stat-label">{{ stat.label }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ==========================================
+     ABOUT SECTION (DYNAMIC - EDITABLE VIA ADMIN)
+     ========================================== -->
+{% if about %}
+<section class="scroll-story" id="sample-scroll-about" data-scroll-scene="light">
+    <div class="sample-section-inner">
+        <div class="about-title-row">
+            <h2 class="about-full-heading">{{ about_title_1 }}</h2>
+            {% if about_image_url %}
+            <div class="about-mobile-img">
+                <div style="border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(15,23,42,.12);border:1px solid #dbeafe;">
+                    <img src="{{ about_image_url }}" alt="Harshwal &amp; Company" style="width:100%;display:block;">
+                </div>
+            </div>
+            {% endif %}
+            {% if about_title_2 %}<p class="about-title-subheading">{{ about_title_2 }}</p>{% endif %}
+        </div>
+        <div class="scroll-story-grid" style="margin-top:36px;">
+            <aside class="scroll-sticky-copy" data-reveal>
+                {% if about.subheading %}
+                <p style="font-size:18px;font-weight:600;color:#0f172a;font-style:italic;line-height:1.55;margin:0 0 24px;padding-left:18px;border-left:4px solid #0ea5e9;">
+                    {{ about.subheading }}
+                </p>
+                {% endif %}
+                <div class="about-description-body" style="color:white;font-size:17px;line-height:1.75;margin-top:0;">
+                    {{ about.description|safe }}
+                </div>
+                {% if about.button_text %}
+                <div style="margin-top:28px;">
+                    <a class="sample-btn sample-btn-primary" href="{{ about.button_link }}">
+                        {{ about.button_text }} <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </aside>
+            <div class="about-image-col" data-reveal style="--rv-delay:.12s">
+                {% if about_image_url %}
+                <div style="border-radius:34px;overflow:hidden;box-shadow:0 28px 80px rgba(15,23,42,.14);border:1px solid #dbeafe;">
+                    <img class="about-hero-img" src="{{ about_image_url }}" alt="Harshwal &amp; Company">
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ==========================================
+     SERVICES SECTION (DYNAMIC - EDITABLE VIA ADMIN)
+     ========================================== -->
+{% if services %}
+<section class="section section-light" id="services">
+    <div class="container">
+        <div class="section-header">
+            {% if service_section %}
+            <p class="section-subtitle">{{ service_section.subtitle }}</p>
+            <h2 class="section-title">{{ service_section.title }}</h2>
+            {% else %}
+            <p class="section-subtitle">What We Do</p>
+            <h2 class="section-title">Our Services</h2>
+            {% endif %}
+        </div>
+        
+        <div class="services-grid">
+            {% for service in services %}
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="{{ service.icon }}"></i>
+                </div>
+                <h3>{{ service.title }}</h3>
+                <p>{{ service.description }}</p>
+                <a href="{{ service.link }}" class="read-more">Read More <i class="fas fa-chevron-right"></i></a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ==========================================
+     WHY CHOOSE US SECTION
+     ========================================== -->
+{% if why_choose %}
+<section class="section why-choose-section" id="why-choose">
+    <div class="container">
+        <div class="why-choose-wrapper">
+            
+            <!-- Left Side -->
+            <div class="why-choose-left">
+                <p class="why-choose-subtitle">{{ why_choose.subtitle }}</p>
+                <h2 class="why-choose-title">{{ why_choose.title }}</h2>
+                <p class="why-choose-desc">{{ why_choose.description }}</p>
+                
+                <!-- Image -->
+                <div class="why-choose-image">
+                    <img src="{{ why_choose.image.url }}" alt="{{ why_choose.image_alt|default:'Our Team' }}">
+                </div>
+            </div>
+            
+            <!-- Right Side - Bullet Points -->
+            <div class="why-choose-right">
+                
+                <div class="why-choose-point">
+                    <div class="point-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="point-content">
+                        <h4>{{ why_choose.point1_title }}</h4>
+                        <p>{{ why_choose.point1_text }}</p>
+                    </div>
+                </div>
+                
+                <div class="why-choose-point">
+                    <div class="point-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="point-content">
+                        <h4>{{ why_choose.point2_title }}</h4>
+                        <p>{{ why_choose.point2_text }}</p>
+                    </div>
+                </div>
+                
+                <div class="why-choose-point">
+                    <div class="point-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="point-content">
+                        <h4>{{ why_choose.point3_title }}</h4>
+                        <p>{{ why_choose.point3_text }}</p>
+                    </div>
+                </div>
+                
+                <div class="why-choose-point">
+                    <div class="point-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="point-content">
+                        <h4>{{ why_choose.point4_title }}</h4>
+                        <p>{{ why_choose.point4_text }}</p>
+                    </div>
+                </div>
+                
+                <!-- CTA Button -->
+                <div class="why-choose-btn">
+                    <a href="{{ why_choose.button_link }}" class="btn btn-primary">
+                        {{ why_choose.button_text }} <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                
+            </div>
+            
+        </div>
+        
+    </div>
+</section>
+{% endif %}
+
+<!-- ==========================================
+     MAGAZINE / BLOG SLIDER SECTION
+     ========================================== -->
+{% include 'partials/_blog_slider.html' %}
+
+<!-- ==========================================
+     TRUSTED BY / LOGO SLIDER SECTION
+     ========================================== -->
+<!-- logo-slider-section handled by base.html via partials/_logo_slider.html -->
+
+<!-- ==========================================
+     SCROLL REVEAL SCRIPT FOR ALL SECTIONS
+     ========================================== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // All animated sections
+    const statsSection = document.querySelector('#stats');
+    const aboutSection = document.querySelector('.about-section');
+    const servicesSection = document.querySelector('#services');
+    
+    // Why Choose Section elements
+    const points = document.querySelectorAll('.why-choose-point');
+    const wcImage = document.querySelector('.why-choose-image');
+    const wcBtn = document.querySelector('.why-choose-btn');
+    
+    const revealOnScroll = () => {
+        // Reveal Stats Section
+        if (statsSection) {
+            const statsTop = statsSection.getBoundingClientRect().top;
+            if (statsTop < window.innerHeight - 100) {
+                statsSection.classList.add('reveal');
+            }
+        }
+        
+        // Reveal About Section
+        if (aboutSection) {
+            const aboutTop = aboutSection.getBoundingClientRect().top;
+            if (aboutTop < window.innerHeight - 150) {
+                aboutSection.classList.add('reveal');
+            }
+        }
+        
+        // Reveal Services Section
+        if (servicesSection) {
+            const servicesTop = servicesSection.getBoundingClientRect().top;
+            if (servicesTop < window.innerHeight - 100) {
+                servicesSection.classList.add('reveal');
+            }
+        }
+        
+        // Reveal Why Choose Image
+        if (wcImage) {
+            const imgTop = wcImage.getBoundingClientRect().top;
+            if (imgTop < window.innerHeight - 100) {
+                wcImage.classList.add('reveal');
+            }
+        }
+        
+        // Reveal Why Choose Bullet Points
+        points.forEach(point => {
+            const pointTop = point.getBoundingClientRect().top;
+            if (pointTop < window.innerHeight - 100) {
+                point.classList.add('reveal');
+            }
+        });
+        
+        // Reveal Why Choose CTA Button
+        if (wcBtn) {
+            const btnTop = wcBtn.getBoundingClientRect().top;
+            if (btnTop < window.innerHeight - 50) {
+                wcBtn.classList.add('reveal');
+            }
+        }
+    };
+    
+    // Initial check
+    revealOnScroll();
+    
+    // On scroll with throttle for performance
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            window.requestAnimationFrame(() => {
+                revealOnScroll();
+                ticking = false;
+            });
+            ticking = true;
+        }
+    });
+});
+</script>
+
+{% endblock %}

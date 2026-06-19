@@ -1,0 +1,41 @@
+# VCS
+.git
+.gitignore
+.github
+
+# Local dev
+.venv
+venv
+env
+__pycache__
+*.pyc
+*.pyo
+
+# Editor / OS
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Claude
+.claude
+
+# Local data that should never go into the image
+hcllp/db.sqlite3
+hcllp/media
+hcllp/staticfiles
+hcllp/logs
+hcllp/chatbot_data
+hcllp/server.log
+
+# Archives / large binaries
+*.zip
+*.docx
+
+# Local env (image must rely on runtime env vars)
+.env
+*.env
+!.env.example
+
+# Docs (not needed inside image)
+docs

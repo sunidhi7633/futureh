@@ -1,0 +1,82 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-sliders-h me-2"></i> {{ page_title }}</h2>
+            <p>Each slide shows an image with a title and description.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-outline-light" href="{% url 'admin_panel:career_slider_list' %}">
+                <i class="fas fa-arrow-left me-1"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if item and item.image %}
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <label class="form-label fw-bold small text-muted text-uppercase">Current Image</label>
+                <div class="mt-2">
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}"
+                         style="max-height:160px;border-radius:12px;object-fit:cover;max-width:100%;">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-image me-2 text-primary"></i>Slide Content</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Image *</label>
+                    {{ form.image }}
+                    <div class="form-text">Recommended: 800×500px. JPG / PNG / WebP.</div>
+                    {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Image Alt Text <span class="text-muted fw-normal">(for SEO &amp; accessibility)</span></label>
+                    {{ form.image_alt }}
+                    <div class="form-text">Describe the slide image, e.g. "Harshwal team collaborating in a modern office".</div>
+                    {% if form.image_alt.errors %}<div class="text-danger small mt-1">{{ form.image_alt.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Title *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small">Display Order</label>
+                    {{ form.order }}
+                    <div class="form-text">Lower = shown first.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-gradient px-5">
+                <i class="fas fa-save me-2"></i> Save Slide
+            </button>
+            <a href="{% url 'admin_panel:career_slider_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+
+</section>
+{% endblock %}

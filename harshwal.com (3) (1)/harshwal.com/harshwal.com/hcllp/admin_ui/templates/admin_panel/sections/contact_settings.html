@@ -1,0 +1,162 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Contact Page Settings{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-cog me-2"></i> Contact Page Settings</h2>
+            <p>Control the hero banner and notification email for the public
+               <a href="/contact/" target="_blank" class="text-info">/contact/</a> page.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-outline-light" href="{% url 'admin_panel:contact_submissions' %}">
+                <i class="fas fa-envelope-open-text me-1"></i> View Submissions
+            </a>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <!-- Text / layout -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-heading me-2 text-primary"></i>Hero Text</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Hero Title</label>
+                    {{ form.hero_title }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Hero Subtitle</label>
+                    {{ form.hero_subtitle }}
+                </div>
+                <div>
+                    <label class="form-label fw-bold small">Hero Height</label>
+                    {{ form.hero_height }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Media type -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-photo-video me-2 text-primary"></i>Hero Background Media</h5>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small">Media Type</label>
+                    {{ form.hero_media_type }}
+                    <div class="form-text">Choose whether to display an image, uploaded video, or embedded video in the hero.</div>
+                </div>
+
+                <!-- Image -->
+                <div class="mb-4" id="opt-image">
+                    <label class="form-label fw-bold small">Background Image</label>
+                    {{ form.hero_background }}
+                    <div class="form-text">Recommended: 1920×600px or wider.</div>
+                    {% if settings.hero_background %}
+                    <div class="mt-2">
+                        <img src="{{ settings.hero_background.url }}" alt="Current background"
+                             style="max-height:140px;border-radius:10px;object-fit:cover;width:100%;max-width:480px;">
+                    </div>
+                    {% endif %}
+                    <div class="mt-3">
+                        <label class="form-label fw-bold small">Image Alt Text</label>
+                        {{ form.hero_background_alt }}
+                        <div class="form-text">Describes the image for screen readers and search engines.</div>
+                        {% if form.hero_background_alt.errors %}<div class="text-danger small mt-1">{{ form.hero_background_alt.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Video file -->
+                <div class="mb-4" id="opt-video-file">
+                    <label class="form-label fw-bold small">Video File (MP4)</label>
+                    {{ form.hero_video_file }}
+                    <div class="form-text">Upload an MP4 file. Plays silently, looped, in the background.</div>
+                    {% if settings.hero_video_file %}
+                    <div class="mt-2 text-success small"><i class="fas fa-check-circle me-1"></i>Video uploaded.</div>
+                    {% endif %}
+                    <div class="mt-3">
+                        <label class="form-label fw-bold small">Video Title <span class="text-muted fw-normal">(for screen readers)</span></label>
+                        {{ form.hero_video_title }}
+                        <div class="form-text">Describes the video for screen readers (title= on the video element).</div>
+                        {% if form.hero_video_title.errors %}<div class="text-danger small mt-1">{{ form.hero_video_title.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Video URL -->
+                <div class="mb-2" id="opt-video-url">
+                    <label class="form-label fw-bold small">YouTube / Vimeo Embed URL</label>
+                    {{ form.hero_video_url }}
+                    <div class="form-text">
+                        YouTube → <code>https://www.youtube.com/embed/VIDEO_ID</code><br>
+                        Vimeo &nbsp;→ <code>https://player.vimeo.com/video/VIDEO_ID</code>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label fw-bold small">Video Title <span class="text-muted fw-normal">(for screen readers)</span></label>
+                        {{ form.hero_video_title }}
+                        <div class="form-text">Describes the video for screen readers (title= on the iframe element).</div>
+                        {% if form.hero_video_title.errors %}<div class="text-danger small mt-1">{{ form.hero_video_title.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification email -->
+        <div class="form-card mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4"><i class="fas fa-bell me-2 text-primary"></i>Notification Email</h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Send form submissions to</label>
+                    {{ form.notification_email }}
+                    <div class="form-text">New contact form submissions will be emailed to this address.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEO Settings -->
+        <div class="form-card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-2"><i class="fas fa-search me-2 text-primary"></i>SEO Settings</h5>
+                <p class="text-muted small mb-4">Controls what Google shows in search results. Leave blank to use page defaults.</p>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Meta Title <span class="text-muted fw-normal">(max 45 chars — "| Harshwal & Company LLP" is appended automatically)</span></label>
+                    {{ form.meta_title }}
+                    {% if form.meta_title.errors %}<div class="text-danger small mt-1">{{ form.meta_title.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Meta Description <span class="text-muted fw-normal">(max 170 chars)</span></label>
+                    {{ form.meta_description }}
+                    {% if form.meta_description.errors %}<div class="text-danger small mt-1">{{ form.meta_description.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-gradient px-5">
+                <i class="fas fa-save me-2"></i> Save Settings
+            </button>
+            <a href="/contact/" target="_blank" class="btn btn-outline-info">
+                <i class="fas fa-eye me-1"></i> Preview Page
+            </a>
+        </div>
+    </form>
+
+</section>
+
+<script>
+(function () {
+    var sel = document.getElementById('id_hero_media_type');
+    function toggle() {
+        var v = sel ? sel.value : 'image';
+        document.getElementById('opt-image').style.display      = (v === 'image')      ? '' : 'none';
+        document.getElementById('opt-video-file').style.display = (v === 'video_file') ? '' : 'none';
+        document.getElementById('opt-video-url').style.display  = (v === 'video_url')  ? '' : 'none';
+    }
+    if (sel) { sel.addEventListener('change', toggle); toggle(); }
+}());
+</script>
+{% endblock %}

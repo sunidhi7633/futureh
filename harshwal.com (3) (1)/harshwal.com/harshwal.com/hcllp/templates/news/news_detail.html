@@ -1,0 +1,217 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if article.meta_title %}{{ article.meta_title|truncatechars:70 }}{% else %}{{ article.title|truncatechars:70 }}{% endif %} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{% if article.meta_description %}{{ article.meta_description|truncatechars:170 }}{% else %}{{ article.description|truncatechars:170 }}{% endif %}{% endblock %}
+
+{% block content %}
+{% include 'partials/_navbar.html' %}
+
+<!-- ═══════════════════ ARTICLE HERO ═══════════════════ -->
+{% if article.image %}
+<div class="nd-hero" style="background-image: url('{{ article.image.url }}');">
+    <div class="nd-hero-overlay"></div>
+    <div class="nd-hero-content">
+        <a href="{% url 'blogs_list' %}" class="nd-back">
+            <i class="fas fa-arrow-left me-2"></i> Back to Blogs
+        </a>
+        <div class="nd-meta">{{ article.date|date:"F d, Y" }}</div>
+        <h1>{{ article.title }}</h1>
+    </div>
+</div>
+{% else %}
+<div class="nd-hero nd-hero--plain">
+    <div class="nd-hero-overlay"></div>
+    <div class="nd-hero-content">
+        <a href="{% url 'blogs_list' %}" class="nd-back">
+            <i class="fas fa-arrow-left me-2"></i> Back to Blogs
+        </a>
+        <div class="nd-meta">{{ article.date|date:"F d, Y" }}</div>
+        <h1>{{ article.title }}</h1>
+    </div>
+</div>
+{% endif %}
+
+<!-- ═══════════════════ ARTICLE BODY ═══════════════════ -->
+<div class="nd-page">
+    <article class="nd-article">
+
+        <!-- Excerpt / description -->
+        <p class="nd-excerpt">{{ article.description }}</p>
+
+        <!-- Full content (if provided) -->
+        {% if article.content %}
+        <div class="nd-content">
+            {{ article.content|safe }}
+        </div>
+        {% endif %}
+
+        <!-- External link CTA -->
+        {% if article.link %}
+        <div class="nd-external">
+            <a href="{{ article.link }}" target="_blank" rel="noopener" class="btn-primary-cta">
+                Read Original Article <i class="fas fa-external-link-alt ms-2"></i>
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Back link -->
+        <div class="nd-footer-nav">
+            <a href="{% url 'blogs_list' %}" class="nd-back-link">
+                <i class="fas fa-arrow-left me-2"></i> All Blog Articles
+            </a>
+        </div>
+
+    </article>
+</div>
+
+<style>
+/* ══════════════════════════════════════════════════════
+   NEWS DETAIL PAGE
+   ══════════════════════════════════════════════════════ */
+
+/* ── Hero ── */
+.nd-hero {
+    position: relative;
+    min-height: 460px;
+    background-color: #0f172a;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+}
+.nd-hero--plain {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    min-height: 340px;
+}
+.nd-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.35) 60%, transparent 100%);
+    z-index: 1;
+}
+.nd-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 860px;
+    padding: 50px 40px;
+    width: 100%;
+}
+.nd-back {
+    display: inline-flex;
+    align-items: center;
+    color: rgba(255,255,255,0.65);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    margin-bottom: 20px;
+    transition: color 0.25s;
+}
+.nd-back:hover { color: #fff; text-decoration: none; }
+.nd-meta {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #818cf8;
+    margin-bottom: 14px;
+}
+.nd-hero-content h1 {
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 900;
+    color: #fff;
+    margin: 0;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.5);
+}
+
+/* ── Page wrapper ── */
+.nd-page {
+    background: #ffffff;
+    padding: 60px 24px 100px;
+    min-height: 40vh;
+}
+
+/* ── Article ── */
+.nd-article {
+    max-width: 800px;
+    margin: 0 auto;
+}
+.nd-excerpt {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: #cbd5e1;
+    border-left: 4px solid #6366f1;
+    padding-left: 20px;
+    margin-bottom: 36px;
+    font-style: italic;
+}
+.nd-content {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #94a3b8;
+    margin-bottom: 40px;
+}
+.nd-content p { margin-bottom: 1.2em; }
+.nd-content h2, .nd-content h3 {
+    color: #e2e8f0;
+    font-weight: 800;
+    margin: 2em 0 0.6em;
+}
+
+/* ── External CTA ── */
+.nd-external {
+    margin: 40px 0;
+    padding: 32px;
+    background: rgba(99,102,241,0.1);
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 16px;
+    text-align: center;
+}
+.btn-primary-cta {
+    display: inline-flex;
+    align-items: center;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: transform 0.25s, box-shadow 0.25s;
+    box-shadow: 0 4px 20px rgba(79,70,229,0.4);
+}
+.btn-primary-cta:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(79,70,229,0.55);
+    color: #fff;
+    text-decoration: none;
+}
+
+/* ── Footer nav ── */
+.nd-footer-nav {
+    margin-top: 52px;
+    padding-top: 24px;
+    border-top: 1px solid #1e293b;
+}
+.nd-back-link {
+    color: #6366f1;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: color 0.25s;
+}
+.nd-back-link:hover { color: #818cf8; text-decoration: none; }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+    .nd-hero-content { padding: 36px 20px; }
+    .nd-hero { min-height: 320px; }
+    .nd-excerpt { font-size: 1rem; }
+}
+</style>
+
+{% endblock %}

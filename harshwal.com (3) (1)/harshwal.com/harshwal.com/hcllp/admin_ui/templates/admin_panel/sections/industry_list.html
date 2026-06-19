@@ -1,0 +1,157 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Industries{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <!-- ── Header ── -->
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-industry me-2"></i> Industries</h2>
+            <p>Manage all industry pages — hero, content blocks, gallery cards, and CTA.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-gradient" href="{% url 'admin_panel:industry_create' %}">
+                <i class="fas fa-plus me-2"></i> Add Industry
+            </a>
+        </div>
+    </div>
+
+    <!-- ── Filter bar ── -->
+    <div class="form-card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-5">
+                    <label class="form-label fw-bold small">Search</label>
+                    <input class="form-control" name="q" value="{{ q }}" placeholder="Name or hero title…">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label fw-bold small">Group</label>
+                    <select class="form-select" name="group">
+                        <option value="">All Groups</option>
+                        {% for val, label in group_choices %}
+                            <option value="{{ val }}" {% if group == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-md-3 d-flex gap-2">
+                    <button class="btn btn-primary btn-gradient" type="submit">
+                        <i class="fas fa-filter me-2"></i> Filter
+                    </button>
+                    <a class="btn btn-outline-secondary" href="{% url 'admin_panel:industry_list' %}">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Table ── -->
+    <div class="form-card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width:40px">#</th>
+                            <th>Name</th>
+                            <th>Group</th>
+                            <th>Slug</th>
+                            <th style="width:60px">Order</th>
+                            <th style="width:70px">Active</th>
+                            <th style="width:70px">Blocks</th>
+                            <th style="width:70px">Cards</th>
+                            <th class="text-end" style="width:180px">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ind in page_obj.object_list %}
+                        <tr>
+                            <td class="text-muted small">{{ ind.pk }}</td>
+                            <td>
+                                <strong>{{ ind.name }}</strong>
+                                {% if ind.hero_title and ind.hero_title != ind.name %}
+                                <br><small class="text-muted">{{ ind.hero_title }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge text-bg-secondary">{{ ind.get_group_display }}</span>
+                            </td>
+                            <td><code class="small">{{ ind.slug }}</code></td>
+                            <td class="text-center">{{ ind.order }}</td>
+                            <td class="text-center">
+                                {% if ind.is_active %}
+                                    <span class="badge text-bg-success">Yes</span>
+                                {% else %}
+                                    <span class="badge text-bg-danger">No</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge text-bg-secondary">{{ ind.blocks.count }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge text-bg-secondary">{{ ind.news_items.count }}</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex gap-1 justify-content-end flex-wrap">
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                       href="{{ ind.get_absolute_url }}" target="_blank"
+                                       title="Preview page">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       href="{% url 'admin_panel:industry_edit' ind.pk %}"
+                                       title="Edit">
+                                        <i class="fas fa-pen-to-square"></i> Edit
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-danger"
+                                       href="{% url 'admin_panel:industry_delete' ind.pk %}"
+                                       title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-5">
+                                <i class="fas fa-industry fa-2x mb-2 d-block opacity-25"></i>
+                                No industries found.
+                                <a href="{% url 'admin_panel:industry_create' %}">Add one →</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="d-flex justify-content-between align-items-center mt-3">
+                <div class="text-muted small">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    &nbsp;·&nbsp; {{ page_obj.paginator.count }} total
+                </div>
+                <ul class="pagination mb-0">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ q|urlencode }}&group={{ group|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ q|urlencode }}&group={{ group|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Next</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+
+</section>
+{% endblock %}

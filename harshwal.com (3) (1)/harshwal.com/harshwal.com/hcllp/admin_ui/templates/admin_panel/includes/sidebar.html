@@ -1,0 +1,256 @@
+{% load static %}
+<aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-header">
+        <div class="logo-container">
+            <div class="logo-mark">HC</div>
+            <div class="logo-text">
+                <h2>HCLLP<span>Admin</span></h2>
+                <small>Control Center</small>
+            </div>
+        </div>
+        <button class="sidebar-toggle" type="button" id="sidebarToggle" aria-label="Toggle sidebar">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+    </div>
+
+    <div class="sidebar-search">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="sidebar-search" placeholder="Search menu...">
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item">
+                <a href="{% url 'admin_panel:dashboard' %}" class="nav-link {% if active == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+                </a>
+            </li>
+
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-globe"></i><span>Website Settings</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li><a href="{% url 'admin_panel:model_edit' 'SiteSetting' %}" class="nav-link"><i class="fas fa-sliders-h"></i> Site Settings</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'AboutSection' %}" class="nav-link"><i class="fas fa-info-circle"></i> About (Homepage)</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'ServiceSection' %}" class="nav-link"><i class="fas fa-layer-group"></i> Service Header</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'WhyChooseSection' %}" class="nav-link"><i class="fas fa-question-circle"></i> Why Choose (Homepage)</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'AboutUsPage' %}" class="nav-link"><i class="fas fa-user-tie"></i> About Us Page</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'HeroSlide' %}" class="nav-link"><i class="fas fa-images"></i> Hero Slides</a></li>
+                </ul>
+            </li>
+
+            <!-- ═══════════════════ SAMPLE HOMEPAGE UI ═══════════════════ -->
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-flask"></i><span>Sample Homepage UI</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li><a href="{% url 'sample_homepage_ui' %}" class="nav-link" target="_blank" rel="noreferrer"><i class="fas fa-external-link-alt"></i> Preview Page</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'SampleHeroSlide' %}" class="nav-link"><i class="fas fa-images"></i> Hero Slides</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'SampleStat' %}" class="nav-link"><i class="fas fa-chart-bar"></i> Stats</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'SampleAboutSection' %}" class="nav-link"><i class="fas fa-info-circle"></i> About / Value Section</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'SampleServiceSection' %}" class="nav-link"><i class="fas fa-layer-group"></i> Services Section Header</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'SampleService' %}" class="nav-link"><i class="fas fa-briefcase"></i> Service Cards</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'SampleWhyChooseSection' %}" class="nav-link"><i class="fas fa-question-circle"></i> Why Choose Us</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'SampleBlogSection' %}" class="nav-link"><i class="fas fa-newspaper"></i> Blog Section Header</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'SampleBlogPost' %}" class="nav-link"><i class="fas fa-blog"></i> Blog Cards</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'SampleCTASection' %}" class="nav-link"><i class="fas fa-bullhorn"></i> Final CTA</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'SampleSiteSetting' %}" class="nav-link"><i class="fas fa-sliders-h"></i> Site Settings</a></li>
+                </ul>
+            </li>
+
+            <!-- <li class="nav-item">
+                <a href="{% url 'admin_panel:section_templates' %}" class="nav-link"><i class="fas fa-layer-group"></i> Section Templates</a>
+            </li> -->
+            <!-- ═══════════════════ SERVICES ═══════════════════ -->
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-briefcase"></i><span>Services</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li>
+                        <a href="{% url 'admin_panel:service_list' %}" class="nav-link {% if active == 'services' %}active{% endif %}">
+                            <i class="fas fa-list"></i> All Services
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:service_add' %}" class="nav-link">
+                            <i class="fas fa-plus-circle"></i> Add Service
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- ═══════════════════ INDUSTRIES ═══════════════════ -->
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-industry"></i><span>Industries</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li>
+                        <a href="{% url 'admin_panel:industry_list' %}" class="nav-link {% if active == 'industries' %}active{% endif %}">
+                            <i class="fas fa-list"></i> All Industries
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:industry_create' %}" class="nav-link">
+                            <i class="fas fa-plus-circle"></i> Add Industry
+                        </a>
+                    </li>
+                    {% if admin_industries %}
+                    <li style="opacity:.6;padding:6px 14px;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;">Quick Edit</li>
+                    {% for ind in admin_industries %}
+                    <li>
+                        <a href="{% url 'admin_panel:industry_edit' ind.id %}" class="nav-link">
+                            <i class="fas fa-pen-to-square"></i> {{ ind.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                    {% endif %}
+                </ul>
+            </li>
+
+            <!-- ═══════════════════ BLOGS ═══════════════════ -->
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-newspaper"></i><span>Blogs</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li><a href="{% url 'admin_panel:news_list' %}" class="nav-link {% if active == 'news' %}active{% endif %}"><i class="fas fa-list"></i> All Articles</a></li>
+                    <li><a href="{% url 'admin_panel:news_create' %}" class="nav-link"><i class="fas fa-plus-circle"></i> Add Article</a></li>
+                    <li><a href="{% url 'admin_panel:news_settings' %}" class="nav-link"><i class="fas fa-cog"></i> Hero Settings</a></li>
+                </ul>
+            </li>
+
+            <!-- ═══════════════════ CONTACT ═══════════════════ -->
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-envelope"></i><span>Contact</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li><a href="{% url 'admin_panel:contact_submissions' %}" class="nav-link {% if active == 'contact' %}active{% endif %}"><i class="fas fa-inbox"></i> Submissions</a></li>
+                    <li><a href="{% url 'admin_panel:chat_leads' %}" class="nav-link {% if active == 'chat_leads' %}active{% endif %}"><i class="fas fa-robot"></i> Chat Leads</a></li>
+                    <li><a href="{% url 'admin_panel:chatbot_analytics' %}" class="nav-link {% if active == 'chatbot_analytics' %}active{% endif %}"><i class="fas fa-comments"></i> Chatbot Analytics</a></li>
+                    <li><a href="{% url 'admin_panel:contact_settings' %}" class="nav-link"><i class="fas fa-cog"></i> Page Settings</a></li>
+                    <li><a href="{% url 'admin_panel:office_list' %}" class="nav-link"><i class="fas fa-map-marker-alt"></i> Office Locations</a></li>
+                </ul>
+            </li>
+
+            <!-- ═══════════════════ CAREERS ═══════════════════ -->
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-user-tie"></i><span>Careers</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li><a href="{% url 'admin_panel:career_hero' %}" class="nav-link {% if active == 'careers' %}active{% endif %}"><i class="fas fa-star"></i> Hero Settings</a></li>
+                    <li><a href="{% url 'admin_panel:career_rich_list' %}" class="nav-link"><i class="fas fa-file-alt"></i> Rich Content</a></li>
+                    <li><a href="{% url 'admin_panel:career_why_list' %}" class="nav-link"><i class="fas fa-heart"></i> Why Work Items</a></li>
+                    <li><a href="{% url 'admin_panel:career_job_list' %}" class="nav-link"><i class="fas fa-suitcase"></i> Jobs</a></li>
+                </ul>
+            </li>
+
+            <!-- ═══════════════════ GSA PSS CONTRACT ═══════════════════ -->
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-file-contract"></i><span>GSA PSS Contract</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li><a href="{% url 'admin_panel:gsa_hero' %}" class="nav-link {% if active == 'gsa' %}active{% endif %}"><i class="fas fa-star"></i> Hero Settings</a></li>
+                    <li><a href="{% url 'admin_panel:gsa_main_content' %}" class="nav-link"><i class="fas fa-file-alt"></i> Main Content</a></li>
+                    <li><a href="{% url 'admin_panel:gsa_pricing' %}" class="nav-link"><i class="fas fa-table"></i> Contract Table</a></li>
+                    <li><a href="{% url 'admin_panel:gsa_labor_list' %}" class="nav-link"><i class="fas fa-layer-group"></i> Category Details</a></li>
+                </ul>
+            </li>
+
+            <!-- ═══════════════════ OUR TEAM ═══════════════════ -->
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-users"></i><span>Our Team</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li><a href="{% url 'admin_panel:team_hero' %}" class="nav-link {% if active == 'team' %}active{% endif %}"><i class="fas fa-star"></i> Hero Settings</a></li>
+                    <li><a href="{% url 'admin_panel:team_member_list' %}" class="nav-link"><i class="fas fa-id-badge"></i> Team Members</a></li>
+                    <li><a href="{% url 'admin_panel:team_grid_list' %}" class="nav-link"><i class="fas fa-th-large"></i> What Drives Us Cards</a></li>
+                    <li><a href="{% url 'admin_panel:drive_section_settings' %}" class="nav-link"><i class="fas fa-compass"></i> Drives Section Settings</a></li>
+                </ul>
+            </li>
+
+            <!-- ═══════════════════ FOOTER PAGES ═══════════════════ -->
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-file-alt"></i><span>Footer Pages</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li>
+                        <a href="{% url 'admin_panel:footer_hero' 'privacy' %}" class="nav-link {% if active == 'footer' and page_type == 'privacy' %}active{% endif %}">
+                            <i class="fas fa-lock"></i> Privacy Policy
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:footer_hero' 'terms' %}" class="nav-link {% if active == 'footer' and page_type == 'terms' %}active{% endif %}">
+                            <i class="fas fa-gavel"></i> Terms of Use
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:footer_hero' 'membership' %}" class="nav-link {% if active == 'footer' and page_type == 'membership' %}active{% endif %}">
+                            <i class="fas fa-certificate"></i> Membership &amp; Certification
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- ═══════════════════ SERVICE PAGES ═══════════════════ -->
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-briefcase"></i><span>Service Pages</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li>
+                        <a href="{% url 'admin_panel:footer_hero' 'auditing' %}" class="nav-link {% if active == 'footer' and page_type == 'auditing' %}active{% endif %}">
+                            <i class="fas fa-search-dollar"></i> Auditing &amp; Assurance
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:footer_section_list' 'auditing' %}" class="nav-link" style="padding-left:2.4rem;font-size:.82rem;">
+                            <i class="fas fa-list"></i> Sections
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:footer_hero' 'accounting' %}" class="nav-link {% if active == 'footer' and page_type == 'accounting' %}active{% endif %}">
+                            <i class="fas fa-calculator"></i> Accounting Services
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:footer_section_list' 'accounting' %}" class="nav-link" style="padding-left:2.4rem;font-size:.82rem;">
+                            <i class="fas fa-list"></i> Sections
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:footer_hero' 'tax' %}" class="nav-link {% if active == 'footer' and page_type == 'tax' %}active{% endif %}">
+                            <i class="fas fa-file-invoice-dollar"></i> Tax Services
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:footer_section_list' 'tax' %}" class="nav-link" style="padding-left:2.4rem;font-size:.82rem;">
+                            <i class="fas fa-list"></i> Sections
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:footer_hero' 'it' %}" class="nav-link {% if active == 'footer' and page_type == 'it' %}active{% endif %}">
+                            <i class="fas fa-laptop-code"></i> IT Services
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:footer_section_list' 'it' %}" class="nav-link" style="padding-left:2.4rem;font-size:.82rem;">
+                            <i class="fas fa-list"></i> Sections
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="nav-group">
+                <div class="nav-group-header"><i class="fas fa-database"></i><span>Content Data</span><i class="fas fa-chevron-down"></i></div>
+                <ul class="nav-group-items">
+                    <li><a href="{% url 'admin_panel:model_edit' 'Stat' %}" class="nav-link"><i class="fas fa-chart-bar"></i> Stats</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'Service' %}" class="nav-link"><i class="fas fa-list"></i> Home Service Cards</a></li>
+                    <li><a href="{% url 'admin_panel:model_edit' 'BlogPost' %}" class="nav-link"><i class="fas fa-newspaper"></i> Blog / Magazine Slider</a></li>
+                    <li><a href="{% url 'admin_panel:rfp_submissions' %}" class="nav-link"><i class="fas fa-envelope"></i> RFP Submissions</a></li>
+                    <li><a href="{% url 'admin_panel:analytics' %}" class="nav-link"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                    <li><a href="{% url 'admin_panel:visitor_sessions' %}" class="nav-link {% if active == 'visitor_sessions' %}active{% endif %}"><i class="fas fa-route"></i> Visitor Sessions</a></li>
+                    <li><a href="{% url 'admin_panel:visitor_logs' %}" class="nav-link {% if active == 'visitor_logs' %}active{% endif %}"><i class="fas fa-chart-line"></i> Visitor Logs</a></li>
+                    <li><a href="{% url 'admin_panel:click_logs' %}" class="nav-link {% if active == 'click_logs' %}active{% endif %}"><i class="fas fa-mouse-pointer"></i> Click Logs</a></li>
+                </ul>
+            </li>
+
+
+            <li class="nav-item nav-spacer"></li>
+            <li class="nav-item">
+                <a href="{% url 'admin_panel:logout' %}" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>
+

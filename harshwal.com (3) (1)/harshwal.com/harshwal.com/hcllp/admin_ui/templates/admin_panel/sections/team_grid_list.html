@@ -1,0 +1,63 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}What Drives Us Cards{% endblock %}
+
+{% block content %}
+<section class="section-manager">
+
+    <div class="section-header">
+        <div class="header-info">
+            <h2><i class="fas fa-th-large me-2"></i> What Drives Us Cards</h2>
+            <p>Manage the cards shown in the bottom grid section of the Our Team page.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn btn-gradient" href="{% url 'admin_panel:team_grid_add' %}">
+                <i class="fas fa-plus me-2"></i> Add Card
+            </a>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th class="text-center" style="width:80px;">Order</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td><strong>{{ item.title }}</strong></td>
+                            <td class="text-muted small">{{ item.description|truncatewords:12 }}</td>
+                            <td class="text-center">{{ item.order }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'admin_panel:team_grid_edit' item.pk %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-pen"></i> Edit
+                                </a>
+                                <a href="{% url 'admin_panel:team_grid_delete' item.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted">
+                                <i class="fas fa-th-large fa-2x mb-3 d-block"></i>
+                                No cards yet.
+                                <a href="{% url 'admin_panel:team_grid_add' %}">Add the first card →</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

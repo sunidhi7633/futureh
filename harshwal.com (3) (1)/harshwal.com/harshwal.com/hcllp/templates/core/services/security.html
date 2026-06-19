@@ -1,0 +1,178 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page.meta_title|default:"Security"|truncatechars:70 }} | Harshwal & Company LLP{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:page.hero_subtitle|default:"End-to-end security services — risk assessments, encryption, disaster recovery, and network defense for organizations."|truncatechars:170 }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/security.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  {% include 'partials/_navbar.html' %}
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div class="hero-breadcrumb">{{ page.hero_breadcrumb }}</div>
+        <h1>{{ page.hero_title }}</h1>
+        <a href="{{ page.hero_button_link }}" class="btn-primary">
+          {{ page.hero_button_text }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 1: INTRODUCTION -->
+<section class="screen1-section">
+  <div class="container">
+    <div class="screen1-grid">
+      <div class="screen1-content">
+        <div class="section-label">{{ page.screen1_label }}</div>
+        <h2>{{ page.screen1_title }}</h2>
+        {% if page.screen1_paragraph1 %}<p>{{ page.screen1_paragraph1 }}</p>{% endif %}
+        {% if page.screen1_paragraph2 %}<p>{{ page.screen1_paragraph2 }}</p>{% endif %}
+        
+        {% if page.screen1_benefits_title %}
+        <h3 class="benefits-title">{{ page.screen1_benefits_title }}</h3>
+        {% endif %}
+        
+        {% if benefits %}
+        <ul class="benefits-list">
+          {% for benefit in benefits %}
+          <li><i class="fa-solid fa-check"></i> {{ benefit.text }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      <div class="screen1-image-wrap">
+        {% if page.screen1_image %}
+          <img src="{{ page.screen1_image.url }}" alt="{{ page.screen1_title }}">
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 2: OUR PRIMARY GOAL -->
+<section class="screen2-section">
+  <div class="container">
+    <div class="screen2-grid">
+      <div class="screen2-image-wrap">
+        {% if page.screen2_image %}
+          <img src="{{ page.screen2_image.url }}" alt="{{ page.screen2_title }}">
+        {% endif %}
+      </div>
+      <div class="screen2-content">
+        <div class="section-label">{{ page.screen2_label }}</div>
+        <h2>{{ page.screen2_title }}</h2>
+        {% if page.screen2_paragraph %}<p>{{ page.screen2_paragraph }}</p>{% endif %}
+        
+        {% if page.screen2_focus_title %}
+        <h3 class="focus-title">{{ page.screen2_focus_title }}</h3>
+        {% endif %}
+        
+        {% if focus_points %}
+        <ul class="focus-list">
+          {% for point in focus_points %}
+          <li><i class="fa-solid fa-arrow-right"></i> {{ point.text }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        
+        {% if page.screen2_objective %}
+        <div class="objective-box">
+          <p>{{ page.screen2_objective }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 3: IT AUDIT PROCESS -->
+<section class="screen3-section">
+  <div class="container">
+    <div class="section-label center">{{ page.screen3_label }}</div>
+    <h2>{{ page.screen3_title }}</h2>
+    
+    {% if audit_processes %}
+    <div class="audit-grid">
+      {% for process in audit_processes %}
+      <div class="audit-card">
+        <div class="audit-icon">
+          {% if forloop.counter == 1 %}
+            <i class="fa-solid fa-fingerprint"></i>
+          {% elif forloop.counter == 2 %}
+            <i class="fa-solid fa-network-wired"></i>
+          {% elif forloop.counter == 3 %}
+            <i class="fa-solid fa-server"></i>
+          {% elif forloop.counter == 4 %}
+            <i class="fa-solid fa-globe"></i>
+          {% elif forloop.counter == 5 %}
+            <i class="fa-solid fa-code"></i>
+          {% elif forloop.counter == 6 %}
+            <i class="fa-solid fa-users"></i>
+          {% else %}
+            <i class="fa-solid fa-shield-halved"></i>
+          {% endif %}
+        </div>
+        <h3>{{ process.title }}</h3>
+        <p>{{ process.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- SCREEN 4: DELIVERABLES & TOOLS -->
+<section class="screen4-section">
+  <div class="container">
+    <div class="screen4-grid">
+      <!-- Deliverables -->
+      <div class="deliverables-box">
+        <h2>{{ page.screen4_deliverables_title }}</h2>
+        {% if deliverables %}
+        <ul class="deliverables-list">
+          {% for item in deliverables %}
+          <li><i class="fa-solid fa-check-circle"></i> {{ item.text }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      
+      <!-- Tools -->
+      <div class="tools-box">
+        <h2>{{ page.screen4_tools_title }}</h2>
+        {% if tools %}
+        <ul class="tools-list">
+          {% for tool in tools %}
+          <li><i class="fa-solid fa-bolt"></i> {{ tool.name }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if page.screen4_tools_link_text %}
+        <a href="{{ page.screen4_tools_link_url }}" class="tools-link">{{ page.screen4_tools_link_text }} <i class="fa-solid fa-arrow-right"></i></a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="container">
+    <h2>{{ page.cta_title }}</h2>
+    <p>{{ page.cta_description }}</p>
+    <div class="cta-buttons">
+      <a href="{{ page.cta_button_link }}" class="btn-primary">{{ page.cta_button_text }}</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
